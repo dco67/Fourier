@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.36">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>5&nbsp; L’analyse spectrale – La Transformée de Fourier</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./ch05_filtrage.html" rel="next">
+<link href="./ch03_signal.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ffc4c3fc79587ee79da4865b6a08975e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch04_analyse.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">L’analyse spectrale</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Recherche" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">La Transformée de Fourier</a> 
+        <div class="sidebar-tools-main">
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./ManuelFFT.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./ManuelFFT.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Recherche"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Préface</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch01_introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch02_concepts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Les concepts fondamentaux</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch03_signal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Construire et reconstruire un signal</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch04_analyse.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">L’analyse spectrale</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch05_filtrage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Le filtrage fréquentiel</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch06_theoremes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Les théorèmes fondamentaux</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch07_avance.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Analyses avancées</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch08_reel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Analyser un signal réel</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Annexes</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Basculer la section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./annexe_solutions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Solutionnaire des exercices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Références</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table des matières</h2>
+   
+  <ul>
+  <li><a href="#sec-spectres" id="toc-sec-spectres" class="nav-link active" data-scroll-target="#sec-spectres"><span class="header-section-number">5.1</span> Le spectre d’amplitude et de puissance</a>
+  <ul class="collapse">
+  <li><a href="#lire-un-spectre-damplitude" id="toc-lire-un-spectre-damplitude" class="nav-link" data-scroll-target="#lire-un-spectre-damplitude"><span class="header-section-number">5.1.1</span> Lire un spectre d’amplitude</a></li>
+  <li><a href="#la-résolution-fréquentielle" id="toc-la-résolution-fréquentielle" class="nav-link" data-scroll-target="#la-résolution-fréquentielle"><span class="header-section-number">5.1.2</span> La résolution fréquentielle</a></li>
+  <li><a href="#le-spectre-de-puissance" id="toc-le-spectre-de-puissance" class="nav-link" data-scroll-target="#le-spectre-de-puissance"><span class="header-section-number">5.1.3</span> Le spectre de puissance</a></li>
+  <li><a href="#la-détection-des-pics" id="toc-la-détection-des-pics" class="nav-link" data-scroll-target="#la-détection-des-pics"><span class="header-section-number">5.1.4</span> La détection des pics</a></li>
+  </ul></li>
+  <li><a href="#sec-fuite" id="toc-sec-fuite" class="nav-link" data-scroll-target="#sec-fuite"><span class="header-section-number">5.2</span> La fuite spectrale</a>
+  <ul class="collapse">
+  <li><a href="#le-problème" id="toc-le-problème" class="nav-link" data-scroll-target="#le-problème"><span class="header-section-number">5.2.1</span> Le problème</a></li>
+  <li><a href="#les-remèdes-et-un-faux-remède" id="toc-les-remèdes-et-un-faux-remède" class="nav-link" data-scroll-target="#les-remèdes-et-un-faux-remède"><span class="header-section-number">5.2.2</span> Les remèdes, et un faux remède</a></li>
+  </ul></li>
+  <li><a href="#sec-repliement" id="toc-sec-repliement" class="nav-link" data-scroll-target="#sec-repliement"><span class="header-section-number">5.3</span> Le repliement</a></li>
+  <li><a href="#sec-phase" id="toc-sec-phase" class="nav-link" data-scroll-target="#sec-phase"><span class="header-section-number">5.4</span> Le spectre de phase</a>
+  <ul class="collapse">
+  <li><a href="#pourquoi-la-phase-est-elle-importante" id="toc-pourquoi-la-phase-est-elle-importante" class="nav-link" data-scroll-target="#pourquoi-la-phase-est-elle-importante"><span class="header-section-number">5.4.1</span> Pourquoi la phase est-elle importante?</a></li>
+  <li><a href="#lire-le-spectre-de-phase" id="toc-lire-le-spectre-de-phase" class="nav-link" data-scroll-target="#lire-le-spectre-de-phase"><span class="header-section-number">5.4.2</span> Lire le spectre de phase</a></li>
+  <li><a href="#la-représentation-polaire" id="toc-la-représentation-polaire" class="nav-link" data-scroll-target="#la-représentation-polaire"><span class="header-section-number">5.4.3</span> La représentation polaire</a></li>
+  </ul></li>
+  <li><a href="#sec-stationnarite" id="toc-sec-stationnarite" class="nav-link" data-scroll-target="#sec-stationnarite"><span class="header-section-number">5.5</span> La stationnarité</a>
+  <ul class="collapse">
+  <li><a href="#pourquoi-la-stationnarité-est-elle-cruciale" id="toc-pourquoi-la-stationnarité-est-elle-cruciale" class="nav-link" data-scroll-target="#pourquoi-la-stationnarité-est-elle-cruciale"><span class="header-section-number">5.5.1</span> Pourquoi la stationnarité est-elle cruciale?</a></li>
+  <li><a href="#les-tests-statistiques-de-stationnarité" id="toc-les-tests-statistiques-de-stationnarité" class="nav-link" data-scroll-target="#les-tests-statistiques-de-stationnarité"><span class="header-section-number">5.5.2</span> Les tests statistiques de stationnarité</a></li>
+  <li><a href="#que-faire-si-le-signal-est-non-stationnaire" id="toc-que-faire-si-le-signal-est-non-stationnaire" class="nav-link" data-scroll-target="#que-faire-si-le-signal-est-non-stationnaire"><span class="header-section-number">5.5.3</span> Que faire si le signal est non-stationnaire?</a></li>
+  </ul></li>
+  <li><a href="#à-retenir" id="toc-à-retenir" class="nav-link" data-scroll-target="#à-retenir">À retenir</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices"><span class="header-section-number">5.6</span> Exercices</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-analyse" class="quarto-section-identifier"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">L’analyse spectrale</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Ce chapitre correspond à l’onglet <strong>📊 Analyse spectrale</strong> de l’application, qui contient cinq sous-onglets : <strong>Amplitude &amp; Puissance</strong>, <strong>Phase</strong>, <strong>Fuite spectrale</strong>, <strong>Repliement</strong> et <strong>Stationnarité</strong>. C’est le cœur analytique de l’application — la TF y est appliquée au signal simulé et ses résultats sont présentés sous plusieurs angles complémentaires.</p>
+<section id="sec-spectres" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="sec-spectres"><span class="header-section-number">5.1</span> Le spectre d’amplitude et de puissance</h2>
+<section id="lire-un-spectre-damplitude" class="level3" data-number="5.1.1">
+<h3 data-number="5.1.1" class="anchored" data-anchor-id="lire-un-spectre-damplitude"><span class="header-section-number">5.1.1</span> Lire un spectre d’amplitude</h3>
+<p>Le <strong>spectre d’amplitude</strong> <span class="math inline">\(|X(f)|\)</span> est le graphique le plus courant en analyse de Fourier. Il répond à la question fondamentale : <em>quelles fréquences sont présentes dans le signal, et avec quelle intensité?</em></p>
+<p>Chaque point du spectre correspond à une fréquence <span class="math inline">\(f\)</span> et indique l’amplitude de la composante sinusoïdale à cette fréquence dans le signal. Les caractéristiques à observer sont :</p>
+<p><strong>Les pics</strong> : chaque pic correspond à une composante sinusoïdale. Pour un signal simulé, le nombre de pics devrait correspondre au nombre de composantes définies dans le sidebar. Pour un signal réel, le nombre et la position des pics révèlent la structure fréquentielle du phénomène étudié.</p>
+<p><strong>La hauteur des pics</strong> : proportionnelle à l’amplitude <span class="math inline">\(A_i\)</span> de la composante. Un pic deux fois plus haut qu’un autre indique une composante deux fois plus intense.</p>
+<p><strong>Le plancher spectral</strong> : entre les pics, le spectre n’est jamais exactement nul. Ce plancher correspond au bruit — plus le bruit est élevé, plus le plancher est haut. Un seuil de détection minimal des pics dépend de la hauteur de ce plancher.</p>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Observer les annotations du spectre">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Observer les annotations du spectre
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Dans l’onglet <strong>Amplitude &amp; Puissance</strong>, des annotations rouges indiquent les fréquences théoriques définies dans le sidebar. Comparez leur position avec les pics réels du spectre. Coïncident-ils exactement?</p>
+<p>Les pics peuvent être légèrement décalés par rapport aux fréquences théoriques, et moins hauts que l’amplitude <span class="math inline">\(A\)</span> prévue. La raison : la FFT ne calcule le spectre qu’aux fréquences de sa <strong>grille</strong>, <span class="math inline">\(k/N\)</span>. Avec <span class="math inline">\(N = 512\)</span>, la fréquence 0,05 tombe entre deux points de la grille (<span class="math inline">\(0{,}05 \times 512 = 25{,}6\)</span>) ; son énergie se répartit sur les fréquences voisines. C’est la <strong>fuite spectrale</strong> (<a href="#sec-fuite" class="quarto-xref"><span>Section 5.2</span></a>).</p>
+<div id="fig-spectre-amplitude" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-spectre-amplitude-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap4/f41.jpg" class="img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-spectre-amplitude-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.1: Spectre d’amplitude d’un signal composé de deux sinusoïdes
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="la-résolution-fréquentielle" class="level3" data-number="5.1.2">
+<h3 data-number="5.1.2" class="anchored" data-anchor-id="la-résolution-fréquentielle"><span class="header-section-number">5.1.2</span> La résolution fréquentielle</h3>
+<p>La <strong>résolution fréquentielle</strong> est l’espacement minimal entre deux fréquences que la TF peut distinguer. Pour un signal de <span class="math inline">\(N\)</span> points :</p>
+<p><span class="math display">\[\Delta f = \frac{1}{N}\]</span></p>
+<p>Avec <span class="math inline">\(N = 512\)</span> points, <span class="math inline">\(\Delta f = 1/512 \approx 0{,}002\)</span> cycle/point. Deux composantes séparées de moins de <span class="math inline">\(\Delta f\)</span> apparaîtront comme un seul pic élargi ; en pratique, à cause de la fuite spectrale, il faut un écart de quelques <span class="math inline">\(\Delta f\)</span> pour les séparer nettement. Pour améliorer la résolution fréquentielle, il faut augmenter <span class="math inline">\(N\)</span> — ce qui peut nécessiter des signaux plus longs.</p>
+<div class="callout callout-style-simple callout-note callout-titled" title="Le compromis résolution-durée">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Le compromis résolution-durée
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Une meilleure résolution fréquentielle (<span class="math inline">\(\Delta f\)</span> plus petit) nécessite plus de points (<span class="math inline">\(N\)</span> plus grand), donc des signaux plus longs. C’est la manifestation discrète du <strong>principe d’incertitude de Heisenberg-Gabor</strong> : il est impossible d’avoir simultanément une haute résolution temporelle et fréquentielle. Nous y reviendrons en détail au Chapitre 7.</p>
+</div>
+</div>
+</section>
+<section id="le-spectre-de-puissance" class="level3" data-number="5.1.3">
+<h3 data-number="5.1.3" class="anchored" data-anchor-id="le-spectre-de-puissance"><span class="header-section-number">5.1.3</span> Le spectre de puissance</h3>
+<p>Le <strong>spectre de puissance</strong> <span class="math inline">\(|X(f)|^2\)</span> est simplement le carré du spectre d’amplitude. Il mesure l’<strong>énergie</strong> de chaque composante plutôt que son amplitude. Il est préféré dans deux situations :</p>
+<ul>
+<li>Quand on s’intéresse à la contribution énergétique de chaque fréquence (analyse de la variance, rapport signal/bruit)</li>
+<li>Quand les amplitudes sont très petites — le carré amplifie les différences et rend les pics plus visibles relativement au plancher</li>
+</ul>
+<p>En pratique, les deux spectres véhiculent la même information structurelle. Le spectre de puissance a cependant une interprétation statistique plus directe : par le théorème de Parseval, sa somme est proportionnelle à la variance du signal (pour un signal centré). C’est la base de la lecture « décomposition de la variance par fréquence » de l’analyse spectrale.</p>
+<div id="fig-puissance" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-puissance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap4/f43.jpg" class="img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-puissance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.2: Spectre de puissance d’un signal composé de deux sinusoïdes
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="la-détection-des-pics" class="level3" data-number="5.1.4">
+<h3 data-number="5.1.4" class="anchored" data-anchor-id="la-détection-des-pics"><span class="header-section-number">5.1.4</span> La détection des pics</h3>
+<p>L’application détecte automatiquement les pics du spectre de puissance (les maxima locaux qui dépassent nettement la moyenne). Le <strong>tableau des pics</strong> (bas de l’onglet) les classe par puissance décroissante :</p>
+<div id="tbl-pics" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tableau&nbsp;5.1: Structure du tableau des pics
+</figcaption>
+<div aria-describedby="tbl-pics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Colonne</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Rang</td>
+<td style="text-align: left;">Ordre d’importance (1 = pic le plus puissant)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Fréquence</td>
+<td style="text-align: left;">Position du pic (fréquence normalisée)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Amplitude</td>
+<td style="text-align: left;">Hauteur du pic dans le spectre d’amplitude</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Puissance</td>
+<td style="text-align: left;">Amplitude au carré</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">% énergie</td>
+<td style="text-align: left;">Part de l’énergie totale portée par cette fréquence</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>La colonne <strong>% énergie</strong> est calculée exactement (Parseval) : la somme sur toutes les fréquences fait 100 %. À cause de la fuite spectrale, la part d’énergie d’une composante se répartit sur son pic <em>et</em> sur ses voisines : le pic seul en porte souvent moins que prévu.</p>
+<div class="callout callout-style-simple callout-note callout-titled" title="Pics, harmoniques et formants">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Pics, harmoniques et formants
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Pour un son voisé (voyelle, note de musique), les pics du spectre sont la <strong>fondamentale</strong> F0 et ses <strong>harmoniques</strong> <span class="math inline">\(2F_0, 3F_0, \ldots\)</span> Les <strong>formants</strong> — les résonances du conduit vocal qui distinguent un /a/ d’un /i/ — ne sont pas des pics : ce sont les régions où l’<strong>enveloppe</strong> du spectre est haute. L’onglet <strong>📂 Signal réel</strong> sépare les deux : il estime F0 par autocorrélation, indique le rang <span class="math inline">\(k\)</span> de chaque harmonique et estime les formants par prédiction linéaire (<a href="ch08_reel.html" class="quarto-xref"><span>Chapitre 9</span></a>).</p>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-fuite" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="sec-fuite"><span class="header-section-number">5.2</span> La fuite spectrale</h2>
+<section id="le-problème" class="level3" data-number="5.2.1">
+<h3 data-number="5.2.1" class="anchored" data-anchor-id="le-problème"><span class="header-section-number">5.2.1</span> Le problème</h3>
+<p>La FFT de <span class="math inline">\(N\)</span> points suppose implicitement que ces <span class="math inline">\(N\)</span> points forment <strong>une période complète</strong> d’un signal qui se répète. Si une sinusoïde accomplit un nombre entier de cycles sur les <span class="math inline">\(N\)</span> points (<span class="math inline">\(f \cdot N\)</span> entier), tout se raccorde parfaitement : toute son énergie tombe sur <strong>une seule</strong> fréquence de la grille. Sinon, la répétition crée une cassure à la jonction, et l’énergie « fuit » vers toutes les fréquences : un pic unique devient une bosse entourée de <strong>lobes</strong>.</p>
+<p>Le sous-onglet <strong>Fuite spectrale</strong> isole le phénomène sur une seule sinusoïde, affichée en décibels pour voir les lobes faibles. Les points rouges marquent la grille FFT d’origine.</p>
+<div id="fig-fuite" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fuite-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap4/f45.png" class="img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fuite-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.3: Fuite spectrale : sinusoïde <span class="math inline">\(f = 0{,}05\)</span>, <span class="math inline">\(N = 512\)</span> (25,6 cycles), sans fenêtre
+</figcaption>
+</figure>
+</div>
+<p>Les chiffres sont parlants. Pour <span class="math inline">\(f = 0{,}05\)</span> :</p>
+<div id="tbl-fuite" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fuite-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tableau&nbsp;5.2: Fuite spectrale d’une sinusoïde pure selon N
+</figcaption>
+<div aria-describedby="tbl-fuite-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;"><span class="math inline">\(N\)</span></th>
+<th style="text-align: center;">Cycles (<span class="math inline">\(f \cdot N\)</span>)</th>
+<th style="text-align: center;">Part de la fréquence principale</th>
+<th style="text-align: center;">Fréquences pour 95 %</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">512</td>
+<td style="text-align: center;">25,6</td>
+<td style="text-align: center;">56,6 %</td>
+<td style="text-align: center;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">640</td>
+<td style="text-align: center;">32</td>
+<td style="text-align: center;">100,0 %</td>
+<td style="text-align: center;">1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>C’est pourquoi l’exemple <em>Simple</em>, fait de deux sinusoïdes, exige 14 fréquences pour atteindre 95 % de son énergie (<a href="ch03_signal.html#sec-parseval" class="quarto-xref"><span>Section 4.3</span></a>).</p>
+</section>
+<section id="les-remèdes-et-un-faux-remède" class="level3" data-number="5.2.2">
+<h3 data-number="5.2.2" class="anchored" data-anchor-id="les-remèdes-et-un-faux-remède"><span class="header-section-number">5.2.2</span> Les remèdes, et un faux remède</h3>
+<p><strong>Les fenêtres</strong> (Hanning, Hamming, Blackman) multiplient le signal par une courbe qui s’annule doucement aux deux bouts : la cassure disparaît, et les lobes éloignés chutent de plusieurs dizaines de décibels. En contrepartie, le pic principal s’élargit. Nous les étudions au <a href="ch05_filtrage.html#sec-fenetrage" class="quarto-xref"><span>Section 6.4</span></a>.</p>
+<p><strong>Allonger le signal</strong> (augmenter <span class="math inline">\(N\)</span>) resserre la grille et affine les pics.</p>
+<p><strong>Le bourrage de zéros</strong> (<em>zero-padding</em>) — ajouter des zéros à la fin du signal avant la FFT — semble aussi affiner le spectre : la courbe devient plus lisse. Mais c’est une <strong>interpolation</strong> : on calcule plus de points de la même courbe, sans ajouter d’information. Deux pics trop proches pour être séparés ne le seront pas davantage.</p>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Manipulation — fuite et fenêtres">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Manipulation — fuite et fenêtres
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Dans <strong>Analyse spectrale → Fuite spectrale</strong> :</p>
+<ol type="1">
+<li>Avec <span class="math inline">\(f = 0{,}05\)</span> et <span class="math inline">\(N = 512\)</span>, notez le diagnostic, puis passez à <span class="math inline">\(N = 640\)</span> : la fuite disparaît.</li>
+<li>Revenez à <span class="math inline">\(N = 512\)</span> et essayez les quatre fenêtres : comparez la hauteur des lobes à 0,02 du pic.</li>
+<li>Montez le bourrage de zéros à 8 : la courbe devient lisse, mais la largeur du pic ne change pas.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-simple callout-warning callout-titled" title="Fuite spectrale ou phénomène de Gibbs ?">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Avertissement</span>Fuite spectrale ou phénomène de Gibbs ?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Les deux phénomènes sont souvent confondus, car ils ont la même cause mathématique : une <strong>coupure brutale</strong>. Mais ils sont <em>duaux</em> :</p>
+<ul>
+<li>la <strong>fuite spectrale</strong> vient d’une coupure brutale du <strong>signal</strong> dans le temps (les bords du segment) et se voit dans le <strong>spectre</strong> ; on la réduit avec une fenêtre appliquée au signal ;</li>
+<li>le <strong>phénomène de Gibbs</strong> vient d’une coupure brutale du <strong>spectre</strong> (un filtre rectangulaire) et se voit dans le <strong>signal</strong> reconstruit ; on le réduit avec un masque à transition douce (<a href="ch05_filtrage.html#sec-gibbs" class="quarto-xref"><span>Section 6.3</span></a>).</li>
+</ul>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-repliement" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="sec-repliement"><span class="header-section-number">5.3</span> Le repliement</h2>
+<p>Un signal échantillonné ne garde qu’une valeur par point. Or une sinusoïde de fréquence <span class="math inline">\(f\)</span> et une sinusoïde de fréquence <span class="math inline">\(f + 1\)</span> (ou <span class="math inline">\(1 - f\)</span>) passent <strong>exactement par les mêmes points</strong> : impossible de les distinguer après échantillonnage. Toute fréquence supérieure à la <strong>fréquence de Nyquist</strong> (0,5 cycle par point) se « replie » donc et apparaît à la fréquence apparente</p>
+<p><span class="math display">\[f_{\text{app}} = |f - \text{arrondi}(f)|\]</span></p>
+<p>C’est le <strong>repliement</strong> (<em>aliasing</em>). Par exemple, une oscillation de 0,9 cycle par point apparaît à 0,1 ; une oscillation de 1,2, à 0,2.</p>
+<div id="fig-repliement" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-repliement-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap4/f46.png" class="img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-repliement-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.4: Repliement : une sinusoïde de fréquence 0,9 (gris) et ses échantillons (points), identiques à ceux d’une sinusoïde de fréquence 0,1 (tirets)
+</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-simple callout-note callout-titled" title="Le théorème d'échantillonnage">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Le théorème d’échantillonnage
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Pour représenter fidèlement un signal, il faut l’échantillonner à une fréquence <span class="math inline">\(f_s\)</span> <strong>plus de deux fois supérieure</strong> à la plus haute fréquence qu’il contient (Nyquist–Shannon). C’est pourquoi l’audio CD est échantillonné à 44 100 Hz : la plus haute fréquence audible, environ 20 000 Hz, reste sous la fréquence de Nyquist de 22 050 Hz. Avant d’échantillonner, les appareils appliquent un <strong>filtre anti-repliement</strong> (passe-bas analogique) : une fois le repliement produit, aucun traitement ne peut le défaire.</p>
+</div>
+</div>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Manipulation — le repliement">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Manipulation — le repliement
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Dans <strong>Analyse spectrale → Repliement</strong>, montez progressivement la fréquence vraie de 0,1 à 1,5. Observez que le pic du spectre monte jusqu’à 0,5, puis <strong>redescend</strong> ; à <span class="math inline">\(f = 1\)</span>, les échantillons sont tous identiques (fréquence apparente nulle). Le même phénomène apparaît au <a href="ch06_theoremes.html#sec-dualite" class="quarto-xref"><span>Section 7.2</span></a>, quand on comprime un signal dans le temps.</p>
+</div>
+</div>
+</section>
+<section id="sec-phase" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="sec-phase"><span class="header-section-number">5.4</span> Le spectre de phase</h2>
+<section id="pourquoi-la-phase-est-elle-importante" class="level3" data-number="5.4.1">
+<h3 data-number="5.4.1" class="anchored" data-anchor-id="pourquoi-la-phase-est-elle-importante"><span class="header-section-number">5.4.1</span> Pourquoi la phase est-elle importante?</h3>
+<p>Le spectre d’amplitude répond à <em>quelles fréquences</em> sont présentes et <em>avec quelle intensité</em>. Le <strong>spectre de phase</strong> <span class="math inline">\(\arg X(f)\)</span> répond à <em>quand</em> chaque composante commence dans son cycle.</p>
+<p>La phase est souvent négligée en pratique, car :</p>
+<ul>
+<li>Elle est difficile à interpréter intuitivement</li>
+<li>Beaucoup de systèmes de mesure ne la préservent pas fidèlement</li>
+<li>Pour des signaux stationnaires et ergodiques, les statistiques d’amplitude suffisent souvent</li>
+</ul>
+<p>Cependant, la phase est indispensable pour la <strong>reconstruction exacte</strong> du signal — comme le démontre le sous-onglet Phase.</p>
+<div class="callout callout-style-simple callout-warning callout-titled" title="Reconstruction sans phase">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Avertissement</span>Reconstruction sans phase
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Si vous calculez la TFI en utilisant seulement le spectre d’amplitude (en ignorant la phase, c’est-à-dire en supposant <span class="math inline">\(\phi = 0\)</span> pour toutes les fréquences), vous obtenez un signal de même structure fréquentielle que l’original, mais de forme temporelle très différente. La phase encode l’organisation temporelle des composantes — leur synchronisation.</p>
+<p>C’est le principe des <strong>systèmes à réponse de phase linéaire</strong> en traitement du signal audio : ils préservent la forme temporelle du signal en ne modifiant pas la phase. Les systèmes à phase non-linéaire déforment le signal même s’ils ne modifient pas son spectre d’amplitude.</p>
+</div>
+</div>
+</section>
+<section id="lire-le-spectre-de-phase" class="level3" data-number="5.4.2">
+<h3 data-number="5.4.2" class="anchored" data-anchor-id="lire-le-spectre-de-phase"><span class="header-section-number">5.4.2</span> Lire le spectre de phase</h3>
+<p>Dans le sous-onglet <strong>Phase</strong>, le graphique du spectre de phase affiche <span class="math inline">\(\arg X(f)\)</span> en fonction de <span class="math inline">\(f\)</span>. Les valeurs sont comprises dans <span class="math inline">\([-\pi, \pi]\)</span> (c’est la plage naturelle de la fonction arctangente).</p>
+<p>Le spectre de phase d’un signal simulé simple (sinusoïdes pures) présente des discontinuités apparentes à certaines fréquences — ce sont des sauts de <span class="math inline">\(2\pi\)</span> (le <strong>repliement de phase</strong>), non pas des discontinuités réelles dans le signal.</p>
+<p><strong>Ce qu’on observe dans le graphique de gauche</strong> :</p>
+<ul>
+<li>L’axe vertical est en radians, borné entre <span class="math inline">\(-\pi \approx -3{,}14\)</span> et <span class="math inline">\(\pi \approx 3{,}14\)</span></li>
+<li>Aux fréquences où le signal a peu d’énergie (entre les pics), la phase est aléatoire et fluctue rapidement — c’est normal et sans signification</li>
+<li>Aux fréquences des composantes dominantes (les pics du spectre d’amplitude), la phase prend une valeur stable et interprétable — c’est le déphasage initial <span class="math inline">\(\phi_i\)</span> de cette composante</li>
+<li>Les lignes verticales apparentes sont des sauts de <span class="math inline">\(2\pi\)</span> dus au repliement — mathématiquement, <span class="math inline">\(3{,}1\)</span> rad et <span class="math inline">\(3{,}1 - 2\pi \approx -3{,}18\)</span> rad représentent le même angle</li>
+</ul>
+</section>
+<section id="la-représentation-polaire" class="level3" data-number="5.4.3">
+<h3 data-number="5.4.3" class="anchored" data-anchor-id="la-représentation-polaire"><span class="header-section-number">5.4.3</span> La représentation polaire</h3>
+<p>Le sous-onglet Phase propose également une <strong>représentation polaire</strong> de <span class="math inline">\(X(f)\)</span>, où chaque fréquence est représentée comme un point dans le plan complexe :</p>
+<ul>
+<li>La <strong>distance à l’origine</strong> est <span class="math inline">\(|X(f)|\)</span> (amplitude)</li>
+<li>L’<strong>angle</strong> est <span class="math inline">\(\arg X(f)\)</span> (phase)</li>
+</ul>
+<p><strong>Ce qu’on observe dans le graphique de droite</strong> :</p>
+<ul>
+<li>La majorité des points se concentrent <strong>près de l’origine</strong> — ce sont toutes les fréquences avec peu d’énergie (bruit)</li>
+<li>Les <strong>points éloignés de l’origine</strong> correspondent aux composantes dominantes du signal — leur distance à l’origine est proportionnelle à leur amplitude</li>
+<li>L’<strong>angle</strong> de chaque point éloigné correspond à la phase <span class="math inline">\(\phi_i\)</span> de cette composante</li>
+<li>Pour un signal à deux composantes bien séparées, deux points distincts apparaissent clairement loin de l’origine, à des angles différents</li>
+</ul>
+<p>Cette représentation illustre visuellement que <span class="math inline">\(X(f)\)</span> est un nombre complexe — ni une amplitude seule ni une phase seule, mais les deux simultanément.</p>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-phase-spectre" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-phase-spectre-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap4/f44a.jpg" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-phase-spectre-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.5: Spectre de phase <span class="math inline">\(\arg X(f)\)</span> — valeurs dans <span class="math inline">\([-\pi, \pi]\)</span>, fluctuations aux fréquences sans énergie
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-phase-polaire" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-phase-polaire-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap4/f44b.jpg" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-phase-polaire-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.6: Représentation polaire <span class="math inline">\(X(f)\)</span> — distance = amplitude, angle = phase
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Observer la phase sous le décalage temporel">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Observer la phase sous le décalage temporel
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Pour comprendre intuitivement le spectre de phase, allez dans <strong>Théorèmes → Décalage temporel</strong>. Décalez le signal de <span class="math inline">\(\tau\)</span> points et comparez les spectres de phase original et décalé. Vous observerez que la phase change linéairement avec la fréquence — exactement comme le prédit la formule :</p>
+<p><span class="math display">\[\mathcal{F}\{x(t - \tau)\} = e^{-2\pi i f \tau} \cdot X(f)\]</span></p>
+<p>La multiplication par <span class="math inline">\(e^{-2\pi i f \tau}\)</span> ajoute <span class="math inline">\(-2\pi f \tau\)</span> à la phase de chaque composante — un déphasage proportionnel à la fréquence.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-stationnarite" class="level2" data-number="5.5">
+<h2 data-number="5.5" class="anchored" data-anchor-id="sec-stationnarite"><span class="header-section-number">5.5</span> La stationnarité</h2>
+<section id="pourquoi-la-stationnarité-est-elle-cruciale" class="level3" data-number="5.5.1">
+<h3 data-number="5.5.1" class="anchored" data-anchor-id="pourquoi-la-stationnarité-est-elle-cruciale"><span class="header-section-number">5.5.1</span> Pourquoi la stationnarité est-elle cruciale?</h3>
+<p>La TF suppose implicitement que le signal est <strong>stationnaire</strong> — ses propriétés statistiques (moyenne, variance, structure spectrale) restent constantes dans le temps. Si le signal est non-stationnaire, la TF calcule un spectre <em>moyen</em> sur toute la durée du signal, qui peut masquer des changements importants.</p>
+<div class="callout callout-style-simple callout-note callout-titled" title="Stationnarité — définition formelle">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Stationnarité — définition formelle
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Un processus stochastique <span class="math inline">\(x(t)\)</span> est dit <strong>stationnaire au sens large</strong> si :</p>
+<ol type="1">
+<li><span class="math inline">\(E[x(t)] = \mu\)</span> (moyenne constante)</li>
+<li><span class="math inline">\(\text{Cov}[x(t), x(t+\ell)] = \gamma(\ell)\)</span> (covariance qui ne dépend que du lag <span class="math inline">\(\ell\)</span>, pas du temps <span class="math inline">\(t\)</span>)</li>
+</ol>
+<p>En pratique, deux écarts à la stationnarité sont fréquents : une <strong>moyenne qui dérive</strong> (tendance) et une <strong>variance qui change</strong> dans le temps (hétéroscédasticité). La TF est sensible aux deux. On appelle « stationnaire autour d’une tendance » un signal qui devient stationnaire une fois sa tendance déterministe retirée.</p>
+</div>
+</div>
+<p>Exemples de signaux non-stationnaires courants :</p>
+<ul>
+<li><strong>La parole</strong> : les formants changent à chaque phonème — un /a/ puis un /i/ ont des spectres très différents. Un spectre global mélange les deux.</li>
+<li><strong>Un séisme</strong> : les ondes P (haute fréquence) précèdent les ondes S (basse fréquence). Un spectre global ne montre pas cette évolution.</li>
+<li><strong>Un signal financier</strong> : la volatilité varie dans le temps (clusters de volatilité). Un spectre global ne capture pas les régimes.</li>
+<li><strong>Un ECG pathologique</strong> : une arythmie introduit des changements locaux que le spectre global atténue.</li>
+</ul>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Tester la stationnarité">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Tester la stationnarité
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Chargez le preset <strong>Marché boursier</strong> et allez dans <strong>Analyse spectrale → Stationnarité</strong>. Observez :</p>
+<ul>
+<li>La <strong>moyenne mobile</strong> : une tendance visible indique une non-stationnarité en moyenne</li>
+<li>L’<strong>ACF</strong> : des autocorrélations significatives aux grands lags indiquent une structure temporelle persistante</li>
+<li>Les <strong>résultats des tests</strong> ADF et KPSS</li>
+</ul>
+<div id="fig-station" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-station-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap4/f42.jpg" class="img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-station-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.7: Analyse de stationnarité pour l’exemple Marché boursier
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="les-tests-statistiques-de-stationnarité" class="level3" data-number="5.5.2">
+<h3 data-number="5.5.2" class="anchored" data-anchor-id="les-tests-statistiques-de-stationnarité"><span class="header-section-number">5.5.2</span> Les tests statistiques de stationnarité</h3>
+<p>L’application implémente deux tests complémentaires dont les hypothèses sont <em>opposées</em> — cette complémentarité est intentionnelle et pédagogiquement importante.</p>
+<section id="le-test-adf-augmented-dickey-fuller" class="level4" data-number="5.5.2.1">
+<h4 data-number="5.5.2.1" class="anchored" data-anchor-id="le-test-adf-augmented-dickey-fuller"><span class="header-section-number">5.5.2.1</span> Le test ADF (Augmented Dickey-Fuller)</h4>
+<p>Le test ADF vérifie la présence d’une <strong>racine unitaire</strong> — le mécanisme générateur de la non-stationnarité la plus courante :</p>
+<p><span class="math display">\[H_0 : \text{le signal contient une racine unitaire (non-stationnaire)}\]</span> <span class="math display">\[H_1 : \text{le signal est stationnaire}\]</span></p>
+<p>Un <span class="math inline">\(p &lt; 0{,}05\)</span> conduit au <strong>rejet de <span class="math inline">\(H_0\)</span></strong> → le signal est stationnaire.</p>
+<p>La statistique ADF est construite en estimant le modèle autorégressif :</p>
+<p><span class="math display">\[\Delta x_t = \alpha + \beta t + \gamma x_{t-1} + \sum_{j=1}^p \delta_j \Delta x_{t-j} + \varepsilon_t\]</span></p>
+<p>et en testant si <span class="math inline">\(\gamma = 0\)</span>. Si <span class="math inline">\(\gamma &lt; 0\)</span>, le signal est stationnaire autour d’une tendance déterministe.</p>
+</section>
+<section id="le-test-kpss-kwiatkowski-phillips-schmidt-shin" class="level4" data-number="5.5.2.2">
+<h4 data-number="5.5.2.2" class="anchored" data-anchor-id="le-test-kpss-kwiatkowski-phillips-schmidt-shin"><span class="header-section-number">5.5.2.2</span> Le test KPSS (Kwiatkowski-Phillips-Schmidt-Shin)</h4>
+<p>Le test KPSS a des hypothèses inverses à l’ADF :</p>
+<p><span class="math display">\[H_0 : \text{le signal est stationnaire}\]</span> <span class="math display">\[H_1 : \text{le signal contient une racine unitaire (non-stationnaire)}\]</span></p>
+<p>Un <span class="math inline">\(p &lt; 0{,}05\)</span> conduit au <strong>rejet de <span class="math inline">\(H_0\)</span></strong> → le signal est non-stationnaire.</p>
+<div class="callout callout-style-simple callout-warning callout-titled" title="Interpréter les deux tests conjointement">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Avertissement</span>Interpréter les deux tests conjointement
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Utiliser l’ADF seul (ou le KPSS seul) peut être trompeur. Les deux tests ont des puissances statistiques différentes et des sensibilités à des types distincts de non-stationnarité. La combinaison des deux donne un diagnostic plus fiable.</p>
+<div id="tbl-stationnarite" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-stationnarite-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tableau&nbsp;5.3: Interprétation combinée ADF et KPSS
+</figcaption>
+<div aria-describedby="tbl-stationnarite-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 35%">
+<col style="width: 35%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">ADF</th>
+<th style="text-align: center;">KPSS</th>
+<th style="text-align: left;">Interprétation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">Stationnaire (<span class="math inline">\(p &lt; 0{,}05\)</span>)</td>
+<td style="text-align: center;">Stationnaire (<span class="math inline">\(p \geq 0{,}05\)</span>)</td>
+<td style="text-align: left;">✔ Convergence — signal stationnaire</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">Non-stat. (<span class="math inline">\(p \geq 0{,}05\)</span>)</td>
+<td style="text-align: center;">Non-stat. (<span class="math inline">\(p &lt; 0{,}05\)</span>)</td>
+<td style="text-align: left;">✘ Convergence — signal non-stationnaire</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">Stationnaire (<span class="math inline">\(p &lt; 0{,}05\)</span>)</td>
+<td style="text-align: center;">Non-stat. (<span class="math inline">\(p &lt; 0{,}05\)</span>)</td>
+<td style="text-align: left;">⚠ Discordance — stationnarité fragile</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">Non-stat. (<span class="math inline">\(p \geq 0{,}05\)</span>)</td>
+<td style="text-align: center;">Stationnaire (<span class="math inline">\(p \geq 0{,}05\)</span>)</td>
+<td style="text-align: left;">⚠ Discordance — signal court ou limite</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>La <strong>conclusion dynamique</strong> en bas de l’onglet analyse automatiquement les quatre cas et formule une recommandation adaptée.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="que-faire-si-le-signal-est-non-stationnaire" class="level3" data-number="5.5.3">
+<h3 data-number="5.5.3" class="anchored" data-anchor-id="que-faire-si-le-signal-est-non-stationnaire"><span class="header-section-number">5.5.3</span> Que faire si le signal est non-stationnaire?</h3>
+<p>Plusieurs stratégies sont possibles selon la nature de la non-stationnarité :</p>
+<p><strong>Tendance déterministe</strong> : si la moyenne dérive lentement, soustrayez une tendance (polynomiale ou par lissage). L’application affiche une <strong>moyenne mobile</strong> qui permet de visualiser cette tendance.</p>
+<p><strong>Racine unitaire</strong> : si le signal est intégré d’ordre 1 (marche aléatoire), la <strong>différenciation</strong> <span class="math inline">\(\Delta x_t = x_t - x_{t-1}\)</span> produit souvent un signal stationnaire.</p>
+<p><strong>Non-stationnarité locale</strong> : si la structure spectrale évolue dans le temps, le <strong>spectrogramme</strong> (Chapitre 7) est plus approprié que la TF globale. L’ondelette (aussi au Chapitre 7) offre une résolution temps-fréquence variable, adaptée aux signaux à structure évolutive.</p>
+<div class="callout callout-style-simple callout-note callout-titled" title="Stationnarité et signaux simulés">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Stationnarité et signaux simulés
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Les signaux simulés dans l’application (sommes de sinusoïdes à amplitudes constantes) sont <strong>stationnaires par construction</strong> : leurs propriétés statistiques ne changent pas dans le temps. Les tests ADF et KPSS concluent donc généralement à la stationnarité.</p>
+<p>Il y a une exception instructive : l’exemple <em>Marché boursier</em> contient une composante de fréquence 0,002, soit à peine un cycle sur 512 points. Sur une fenêtre aussi courte, cette oscillation lente est indiscernable d’une <strong>tendance</strong> : avec la graine 2026, l’ADF donne <span class="math inline">\(p = 0,33\)</span> (racine unitaire non rejetée) et le KPSS <span class="math inline">\(p = 0,01\)</span> (stationnarité rejetée). Les tests ne se trompent pas : ils répondent à la question posée <em>sur ces 512 points</em>. Augmentez <span class="math inline">\(N\)</span> à 2048 et refaites les tests.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="à-retenir" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="à-retenir">À retenir</h2>
+<div class="callout callout-style-simple callout-note callout-titled" title="À retenir">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>À retenir
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Le spectre d’amplitude dit quelles fréquences sont présentes ; le spectre de puissance, quelle part de l’énergie (de la variance) chacune porte.</li>
+<li>La résolution fréquentielle vaut <span class="math inline">\(1/N\)</span> : pour séparer deux fréquences proches, il faut un signal long.</li>
+<li><strong>Fuite spectrale</strong> : si une sinusoïde n’accomplit pas un nombre entier de cycles, son énergie se répartit sur les fréquences voisines. Les fenêtres la réduisent ; le bourrage de zéros ne fait qu’interpoler.</li>
+<li><strong>Repliement</strong> : une fréquence au-delà de 0,5 apparaît à <span class="math inline">\(|f - \text{arrondi}(f)|\)</span>.</li>
+<li>La phase porte l’information de position temporelle ; elle est indispensable pour reconstruire le signal.</li>
+<li>ADF et KPSS testent des hypothèses opposées : on les lit ensemble.</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Testez-vous (cliquez pour afficher les réponses)">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Testez-vous (cliquez pour afficher les réponses)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><em>Une sinusoïde <span class="math inline">\(f = 0{,}1\)</span> sur <span class="math inline">\(N = 512\)</span> points présente-t-elle de la fuite ?</em> — Oui : <span class="math inline">\(0{,}1 \times 512 = 51{,}2\)</span> cycles, nombre non entier.</li>
+<li><em>Le bourrage de zéros permet-il de séparer deux pics trop proches ?</em> — Non : il interpole la même courbe sans ajouter d’information.</li>
+<li><em>Une vibration à 0,8 cycle par point est échantillonnée. Où apparaît-elle ?</em> — À <span class="math inline">\(|0{,}8 - 1| = 0{,}2\)</span>.</li>
+<li><em>ADF : <span class="math inline">\(p = 0{,}01\)</span> ; KPSS : <span class="math inline">\(p = 0{,}10\)</span>. Conclusion ?</em> — Les deux tests concluent à la stationnarité.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+<section id="exercices" class="level2" data-number="5.6">
+<h2 data-number="5.6" class="anchored" data-anchor-id="exercices"><span class="header-section-number">5.6</span> Exercices</h2>
+<p><strong>Exercice 4.1 — Résolution fréquentielle</strong></p>
+<p>Créez un signal avec deux composantes à <span class="math inline">\(f_1 = 0{,}10\)</span> et <span class="math inline">\(f_2 = 0{,}12\)</span>, sans bruit. Augmentez progressivement <span class="math inline">\(N\)</span> (128, 256, 512, 1024). À partir de quelle valeur de <span class="math inline">\(N\)</span> les deux pics sont-ils clairement distincts dans le spectre ? Vérifiez votre réponse avec la formule <span class="math inline">\(\Delta f = 1/N\)</span>.</p>
+<p><strong>Exercice 4.2 — Amplitude et puissance</strong></p>
+<p>Pour un signal à deux composantes avec <span class="math inline">\(A_1 = 2\)</span> et <span class="math inline">\(A_2 = 1\)</span> : (a) Quel devrait être le rapport des hauteurs de pics dans le spectre d’amplitude? (b) Quel devrait être le rapport dans le spectre de puissance? (c) Vérifiez numériquement dans le tableau des pics.</p>
+<p><strong>Exercice 4.3 — Phase et décalage</strong></p>
+<p>Dans l’onglet Théorèmes → Décalage temporel, réglez <span class="math inline">\(\tau = 25\)</span>. (a) Le spectre d’amplitude change-t-il? (b) Le spectre de phase change-t-il? Dans quel sens? (c) Pour une composante à <span class="math inline">\(f = 0{,}05\)</span>, calculez le déphasage théorique <span class="math inline">\(-2\pi f \tau\)</span> et comparez avec le graphique.</p>
+<p><strong>Exercice 4.4 — Stationnarité des exemples</strong></p>
+<p>Appliquez les tests ADF et KPSS aux cinq premiers exemples (graine 2026). Remplissez le tableau :</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Preset</th>
+<th style="text-align: center;">ADF (<span class="math inline">\(p\)</span>)</th>
+<th style="text-align: center;">KPSS (<span class="math inline">\(p\)</span>)</th>
+<th style="text-align: left;">Conclusion</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Simple (2 composantes)</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ECG</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Signal sismique</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Marché boursier</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Signal chaotique</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<p>Lequel des exemples présente le comportement le plus proche de la non-stationnarité ? Expliquez pourquoi en termes de construction du signal.</p>
+<p><strong>Exercice 4.5 — Fuite et repliement</strong></p>
+<ol type="a">
+<li>Dans <strong>Fuite spectrale</strong>, réglez <span class="math inline">\(f = 0{,}06\)</span>. Trouvez la plus petite valeur de <span class="math inline">\(N\)</span> permise (multiple de 64) pour laquelle la sinusoïde ne présente aucune fuite. À quelle condition sur <span class="math inline">\(f \cdot N\)</span> la fuite disparaît-elle ?</li>
+<li>Dans <strong>Repliement</strong>, à quelle fréquence apparente se trouve une sinusoïde de fréquence vraie 0,7 ? et 1,3 ? Vérifiez avec la formule <span class="math inline">\(f_{\text{app}} = |f - \text{arrondi}(f)|\)</span>.</li>
+</ol>
+<p><strong>Exercice 4.6 — Votre voix</strong></p>
+<p>Si vous avez un enregistrement vocal (voyez l’encadré du <a href="ch01_introduction.html" class="quarto-xref"><span>Chapitre 2</span></a>), chargez-le dans l’onglet <strong>📂 Signal réel</strong>. Relevez la fondamentale F0, puis vérifiez dans le tableau des pics que les pics principaux sont bien des harmoniques (rang <span class="math inline">\(k\)</span> entier). Comparez F0 avec les plages typiques du <a href="ch08_reel.html" class="quarto-xref"><span>Chapitre 9</span></a>.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-3blue1brown2018" class="csl-entry" role="listitem">
+3Blue1Brown. 2018. <em>But what is the <span>Fourier</span> Transform? A visual introduction</em>. <a href="https://www.youtube.com/watch?v=spUNpyF58BY">https://www.youtube.com/watch?v=spUNpyF58BY</a>.
+</div>
+<div id="ref-wavelets2021" class="csl-entry" role="listitem">
+Aldrich, Eric. 2021. <em>wavelets: Functions for Computing Wavelet Filters, Wavelet Transforms and Multiresolution Analyses</em>. <a href="https://CRAN.R-project.org/package=wavelets">https://CRAN.R-project.org/package=wavelets</a>.
+</div>
+<div id="ref-bracewell2000" class="csl-entry" role="listitem">
+Bracewell, Ronald N. 2000. <em>The Fourier Transform and Its Applications</em>. 3ᵉ éd. McGraw-Hill.
+</div>
+<div id="ref-shiny2023" class="csl-entry" role="listitem">
+<span class="nocase">Chang, Winston et al.</span> 2023. <em>shiny: Web Application Framework for R</em>. Posit Software, PBC. <a href="https://CRAN.R-project.org/package=shiny">https://CRAN.R-project.org/package=shiny</a>.
+</div>
+<div id="ref-cooley1965" class="csl-entry" role="listitem">
+Cooley, James W., et John W. Tukey. 1965. <span>«&nbsp;An Algorithm for the Machine Calculation of Complex <span>Fourier</span> Series&nbsp;»</span>. <em>Mathematics of Computation</em> 19 (90): 297‑301. <a href="https://doi.org/10.2307/2003354">https://doi.org/10.2307/2003354</a>.
+</div>
+<div id="ref-dcstats2026" class="csl-entry" role="listitem">
+Coulombe, Daniel. 2026. <em><span>DCStats</span> — Portail de formation statistique</em>. <a href="https://dcstats.org">https://dcstats.org</a>.
+</div>
+<div id="ref-dickey1979" class="csl-entry" role="listitem">
+Dickey, David A., et Wayne A. Fuller. 1979. <span>«&nbsp;Distribution of the Estimators for Autoregressive Time Series with a Unit Root&nbsp;»</span>. <em>Journal of the American Statistical Association</em> 74 (366): 427‑31.
+</div>
+<div id="ref-gabor1946" class="csl-entry" role="listitem">
+Gabor, Dennis. 1946. <span>«&nbsp;Theory of Communication&nbsp;»</span>. <em>Journal of the Institution of Electrical Engineers</em> 93 (26): 429‑57.
+</div>
+<div id="ref-physionet2000" class="csl-entry" role="listitem">
+<span class="nocase">Goldberger, Ary L. et al.</span> 2000. <span>«&nbsp;<span>PhysioBank</span>, <span>PhysioToolkit</span>, and <span>PhysioNet</span>: Components of a New Research Resource for Complex Physiologic Signals&nbsp;»</span>. In <em>Circulation</em>, No. 23, vol. 101. <a href="https://physionet.org">https://physionet.org</a>.
+</div>
+<div id="ref-hamilton1994" class="csl-entry" role="listitem">
+Hamilton, James D. 1994. <em>Time Series Analysis</em>. Princeton University Press.
+</div>
+<div id="ref-numpy2020" class="csl-entry" role="listitem">
+<span class="nocase">Harris, Charles R. et al.</span> 2020. <em><span>NumPy</span>: Array Computing for Python</em>. <a href="https://numpy.org/doc/stable/reference/routines.fft.html">https://numpy.org/doc/stable/reference/routines.fft.html</a>.
+</div>
+<div id="ref-harris1978" class="csl-entry" role="listitem">
+Harris, Fredric J. 1978. <span>«&nbsp;On the Use of Windows for Harmonic Analysis with the Discrete <span>F</span>ourier Transform&nbsp;»</span>. <em>Proceedings of the IEEE</em> 66 (1): 51‑83. <a href="https://doi.org/10.1109/PROC.1978.10837">https://doi.org/10.1109/PROC.1978.10837</a>.
+</div>
+<div id="ref-kwiatkowski1992" class="csl-entry" role="listitem">
+Kwiatkowski, Denis, Peter C. B. Phillips, Peter Schmidt, et Yongcheol Shin. 1992. <span>«&nbsp;Testing the Null Hypothesis of Stationarity Against the Alternative of a Unit Root&nbsp;»</span>. <em>Journal of Econometrics</em> 54: 159‑78.
+</div>
+<div id="ref-signal2023" class="csl-entry" role="listitem">
+<span class="nocase">Ligges, Uwe et al.</span> 2023. <em>signal: Signal Processing</em>. <a href="https://CRAN.R-project.org/package=signal">https://CRAN.R-project.org/package=signal</a>.
+</div>
+<div id="ref-tuneR2023" class="csl-entry" role="listitem">
+Ligges, Uwe. 2023. <em>tuneR: Analysis of Music and Speech</em>. <a href="https://CRAN.R-project.org/package=tuneR">https://CRAN.R-project.org/package=tuneR</a>.
+</div>
+<div id="ref-mallat2009" class="csl-entry" role="listitem">
+Mallat, Stéphane. 2009. <em>A Wavelet Tour of Signal Processing : The Sparse Way</em>. 3ᵉ éd. Academic Press.
+</div>
+<div id="ref-markel1976" class="csl-entry" role="listitem">
+Markel, John D., et Augustine H. Gray. 1976. <em>Linear Prediction of Speech</em>. Springer.
+</div>
+<div id="ref-librosa2015" class="csl-entry" role="listitem">
+<span class="nocase">McFee, Brian et al.</span> 2015. <em>librosa: Audio and Music Signal Analysis in Python</em>. <a href="https://librosa.org">https://librosa.org</a>.
+</div>
+<div id="ref-oppenheim2010" class="csl-entry" role="listitem">
+Oppenheim, Alan V., et Ronald W. Schafer. 2010. <em>Discrete-Time Signal Processing</em>. 3ᵉ éd. Prentice Hall.
+</div>
+<div id="ref-percival1993" class="csl-entry" role="listitem">
+Percival, Donald B., et Andrew T. Walden. 1993. <em>Spectral Analysis for Physical Applications</em>. Cambridge University Press.
+</div>
+<div id="ref-proakis2021" class="csl-entry" role="listitem">
+Proakis, John G., et Dimitris G. Manolakis. 2021. <em>Digital Signal Processing : Principles, Algorithms, and Applications</em>. 5ᵉ éd. Prentice Hall.
+</div>
+<div id="ref-rcore2024" class="csl-entry" role="listitem">
+R Core Team. 2024. <em>R: A Language and Environment for Statistical Computing</em>. R Foundation for Statistical Computing. <a href="https://www.R-project.org">https://www.R-project.org</a>.
+</div>
+<div id="ref-shannon1948" class="csl-entry" role="listitem">
+Shannon, Claude E. 1948. <span>«&nbsp;A Mathematical Theory of Communication&nbsp;»</span>. <em>Bell System Technical Journal</em> 27: 379‑423.
+</div>
+<div id="ref-smith1997" class="csl-entry" role="listitem">
+Smith, Steven W. 1997. <em>The Scientist and Engineer’s Guide to Digital Signal Processing</em>. California Technical Publishing. <a href="https://www.dspguide.com">https://www.dspguide.com</a>.
+</div>
+<div id="ref-takens1981" class="csl-entry" role="listitem">
+Takens, Floris. 1981. <span>«&nbsp;Detecting Strange Attractors in Turbulence&nbsp;»</span>. In <em>Dynamical Systems and Turbulence, Warwick 1980</em>, vol. 898. Lecture Notes in Mathematics. Springer.
+</div>
+<div id="ref-tseries2023" class="csl-entry" role="listitem">
+Trapletti, Adrian, et Kurt Hornik. 2023. <em>tseries: Time Series Analysis and Computational Finance</em>. <a href="https://CRAN.R-project.org/package=tseries">https://CRAN.R-project.org/package=tseries</a>.
+</div>
+<div id="ref-scipy2020" class="csl-entry" role="listitem">
+<span class="nocase">Virtanen, Pauli et al.</span> 2020. <em><span>SciPy</span>: Fundamental Algorithms for Scientific Computing in Python</em>. <a href="https://docs.scipy.org/doc/scipy/reference/signal.html">https://docs.scipy.org/doc/scipy/reference/signal.html</a>.
+</div>
+<div id="ref-voss1975" class="csl-entry" role="listitem">
+Voss, Richard F., et John Clarke. 1975. <span>«&nbsp;<span>"</span><span class="math inline">\(1/f\)</span> noise<span>"</span> in Music and Speech&nbsp;»</span>. <em>Nature</em> 258: 317‑18. <a href="https://doi.org/10.1038/258317a0">https://doi.org/10.1038/258317a0</a>.
+</div>
+<div id="ref-welch1967" class="csl-entry" role="listitem">
+Welch, Peter D. 1967. <span>«&nbsp;The Use of Fast <span>F</span>ourier Transform for the Estimation of Power Spectra: A Method Based on Time Averaging over Short, Modified Periodograms&nbsp;»</span>. <em>IEEE Transactions on Audio and Electroacoustics</em> 15 (2): 70‑73. <a href="https://doi.org/10.1109/TAU.1967.1161901">https://doi.org/10.1109/TAU.1967.1161901</a>.
+</div>
+<div id="ref-wiener1949" class="csl-entry" role="listitem">
+Wiener, Norbert. 1949. <em>Extrapolation, Interpolation, and Smoothing of Stationary Time Series</em>. MIT Press.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./ch03_signal.html" class="pagination-link" aria-label="Construire et reconstruire un signal">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Construire et reconstruire un signal</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./ch05_filtrage.html" class="pagination-link" aria-label="Le filtrage fréquentiel">
+        <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Le filtrage fréquentiel</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

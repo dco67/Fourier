@@ -1,0 +1,548 @@
+# L'analyse spectrale {#sec-analyse}
+
+```{r}
+#| include: false
+source("_common.R")
+fuite <- function(f, n, win = "rect") {
+  sp <- compute_spectrum(sin(2*pi*f*(0:(n-1))) * win_fn(win, n))
+  list(k95 = k_energie(sp), emax = 100 * max(sp$energie))
+}
+fu512 <- fuite(0.05, 512); fu640 <- fuite(0.05, 640)
+```
+
+Ce chapitre correspond à l'onglet **📊 Analyse spectrale** de l'application,
+qui contient cinq sous-onglets : **Amplitude & Puissance**, **Phase**,
+**Fuite spectrale**, **Repliement** et **Stationnarité**. C'est le cœur analytique de l'application — la TF
+y est appliquée au signal simulé et ses résultats sont présentés sous
+plusieurs angles complémentaires.
+
+## Le spectre d'amplitude et de puissance {#sec-spectres}
+
+### Lire un spectre d'amplitude
+
+Le **spectre d'amplitude** $|X(f)|$ est le graphique le plus courant en
+analyse de Fourier. Il répond à la question fondamentale : *quelles
+fréquences sont présentes dans le signal, et avec quelle intensité?*
+
+Chaque point du spectre correspond à une fréquence $f$ et indique l'amplitude
+de la composante sinusoïdale à cette fréquence dans le signal. Les
+caractéristiques à observer sont :
+
+**Les pics** : chaque pic correspond à une composante sinusoïdale. Pour un
+signal simulé, le nombre de pics devrait correspondre au nombre de composantes
+définies dans le sidebar. Pour un signal réel, le nombre et la position des
+pics révèlent la structure fréquentielle du phénomène étudié.
+
+**La hauteur des pics** : proportionnelle à l'amplitude $A_i$ de la
+composante. Un pic deux fois plus haut qu'un autre indique une composante
+deux fois plus intense.
+
+**Le plancher spectral** : entre les pics, le spectre n'est jamais exactement
+nul. Ce plancher correspond au bruit — plus le bruit est élevé, plus le
+plancher est haut. Un seuil de détection minimal des pics dépend de la
+hauteur de ce plancher.
+
+::: {.callout-tip title="Observer les annotations du spectre"}
+Dans l'onglet **Amplitude & Puissance**, des annotations rouges indiquent
+les fréquences théoriques définies dans le sidebar. Comparez leur position
+avec les pics réels du spectre. Coïncident-ils exactement?
+
+Les pics peuvent être légèrement décalés par rapport aux fréquences
+théoriques, et moins hauts que l'amplitude $A$ prévue. La raison : la FFT ne
+calcule le spectre qu'aux fréquences de sa **grille**, $k/N$. Avec
+$N = 512$, la fréquence 0,05 tombe entre deux points de la grille
+($0{,}05 \times 512 = 25{,}6$) ; son énergie se répartit sur les fréquences
+voisines. C'est la **fuite spectrale** (@sec-fuite).
+
+![Spectre d'amplitude d'un signal composé de deux sinusoïdes](./images/Chap4/f41.jpg){#fig-spectre-amplitude width=90%}
+:::
+
+### La résolution fréquentielle
+
+La **résolution fréquentielle** est l'espacement minimal entre deux
+fréquences que la TF peut distinguer. Pour un signal de $N$ points :
+
+$$\Delta f = \frac{1}{N}$$
+
+Avec $N = 512$ points, $\Delta f = 1/512 \approx 0{,}002$ cycle/point. Deux
+composantes séparées de moins de $\Delta f$ apparaîtront comme un seul pic
+élargi ; en pratique, à cause de la fuite spectrale, il faut un écart de
+quelques $\Delta f$ pour les séparer nettement. Pour améliorer la résolution fréquentielle, il faut augmenter $N$ —
+ce qui peut nécessiter des signaux plus longs.
+
+::: {.callout-note title="Le compromis résolution-durée"}
+Une meilleure résolution fréquentielle ($\Delta f$ plus petit) nécessite
+plus de points ($N$ plus grand), donc des signaux plus longs. C'est la
+manifestation discrète du **principe d'incertitude de Heisenberg-Gabor** :
+il est impossible d'avoir simultanément une haute résolution temporelle
+et fréquentielle. Nous y reviendrons en détail au Chapitre 7.
+:::
+
+### Le spectre de puissance
+
+Le **spectre de puissance** $|X(f)|^2$ est simplement le carré du spectre
+d'amplitude. Il mesure l'**énergie** de chaque composante plutôt que son
+amplitude. Il est préféré dans deux situations :
+
+- Quand on s'intéresse à la contribution énergétique de chaque fréquence
+  (analyse de la variance, rapport signal/bruit)
+- Quand les amplitudes sont très petites — le carré amplifie les différences
+  et rend les pics plus visibles relativement au plancher
+
+En pratique, les deux spectres véhiculent la même information structurelle.
+Le spectre de puissance a cependant une interprétation statistique plus
+directe : par le théorème de Parseval, sa somme est proportionnelle à la
+variance du signal (pour un signal centré). C'est la base de la lecture
+« décomposition de la variance par fréquence » de l'analyse spectrale.
+
+![Spectre de puissance d'un signal composé de deux sinusoïdes](./images/Chap4/f43.jpg){#fig-puissance width=90%}
+
+### La détection des pics
+
+L'application détecte automatiquement les pics du spectre de puissance (les
+maxima locaux qui dépassent nettement la moyenne). Le **tableau des pics**
+(bas de l'onglet) les classe par puissance décroissante :
+
+| Colonne | Description |
+|:---|:---|
+| Rang | Ordre d'importance (1 = pic le plus puissant) |
+| Fréquence | Position du pic (fréquence normalisée) |
+| Amplitude | Hauteur du pic dans le spectre d'amplitude |
+| Puissance | Amplitude au carré |
+| % énergie | Part de l'énergie totale portée par cette fréquence |
+
+: Structure du tableau des pics {#tbl-pics}
+
+La colonne **% énergie** est calculée exactement (Parseval) : la somme sur
+toutes les fréquences fait 100 %. À cause de la fuite spectrale, la part
+d'énergie d'une composante se répartit sur son pic *et* sur ses voisines :
+le pic seul en porte souvent moins que prévu.
+
+::: {.callout-note title="Pics, harmoniques et formants"}
+Pour un son voisé (voyelle, note de musique), les pics du spectre sont la
+**fondamentale** F0 et ses **harmoniques** $2F_0, 3F_0, \ldots$ Les
+**formants** — les résonances du conduit vocal qui distinguent un /a/ d'un
+/i/ — ne sont pas des pics : ce sont les régions où l'**enveloppe** du
+spectre est haute. L'onglet **📂 Signal réel** sépare les deux : il estime F0
+par autocorrélation, indique le rang $k$ de chaque harmonique et estime les
+formants par prédiction linéaire (@sec-reel).
+:::
+
+## La fuite spectrale {#sec-fuite}
+
+### Le problème
+
+La FFT de $N$ points suppose implicitement que ces $N$ points forment **une
+période complète** d'un signal qui se répète. Si une sinusoïde accomplit un
+nombre entier de cycles sur les $N$ points ($f \cdot N$ entier), tout se
+raccorde parfaitement : toute son énergie tombe sur **une seule** fréquence
+de la grille. Sinon, la répétition crée une cassure à la jonction, et
+l'énergie « fuit » vers toutes les fréquences : un pic unique devient une
+bosse entourée de **lobes**.
+
+Le sous-onglet **Fuite spectrale** isole le phénomène sur une seule
+sinusoïde, affichée en décibels pour voir les lobes faibles. Les points
+rouges marquent la grille FFT d'origine.
+
+![Fuite spectrale : sinusoïde $f = 0{,}05$, $N = 512$ (25,6 cycles), sans fenêtre](./images/Chap4/f45.png){#fig-fuite width=90%}
+
+Les chiffres sont parlants. Pour $f = 0{,}05$ :
+
+| $N$ | Cycles ($f \cdot N$) | Part de la fréquence principale | Fréquences pour 95 % |
+|:---:|:---:|:---:|:---:|
+| 512 | 25,6 | `r pct(fu512$emax)` | `r fu512$k95` |
+| 640 | 32 | `r pct(fu640$emax)` | `r fu640$k95` |
+
+: Fuite spectrale d'une sinusoïde pure selon N {#tbl-fuite}
+
+C'est pourquoi l'exemple *Simple*, fait de deux sinusoïdes, exige
+`r IND[["Simple (2 composantes)"]]$k95` fréquences pour atteindre 95 % de son
+énergie (@sec-parseval).
+
+### Les remèdes, et un faux remède
+
+**Les fenêtres** (Hanning, Hamming, Blackman) multiplient le signal par une
+courbe qui s'annule doucement aux deux bouts : la cassure disparaît, et les
+lobes éloignés chutent de plusieurs dizaines de décibels. En contrepartie,
+le pic principal s'élargit. Nous les étudions au @sec-fenetrage.
+
+**Allonger le signal** (augmenter $N$) resserre la grille et affine les pics.
+
+**Le bourrage de zéros** (*zero-padding*) — ajouter des zéros à la fin du
+signal avant la FFT — semble aussi affiner le spectre : la courbe devient plus
+lisse. Mais c'est une **interpolation** : on calcule plus de points de la même
+courbe, sans ajouter d'information. Deux pics trop proches pour être séparés
+ne le seront pas davantage.
+
+::: {.callout-tip title="Manipulation — fuite et fenêtres"}
+Dans **Analyse spectrale → Fuite spectrale** :
+
+1. Avec $f = 0{,}05$ et $N = 512$, notez le diagnostic, puis passez à
+   $N = 640$ : la fuite disparaît.
+2. Revenez à $N = 512$ et essayez les quatre fenêtres : comparez la hauteur
+   des lobes à 0,02 du pic.
+3. Montez le bourrage de zéros à 8 : la courbe devient lisse, mais la
+   largeur du pic ne change pas.
+:::
+
+::: {.callout-warning title="Fuite spectrale ou phénomène de Gibbs ?"}
+Les deux phénomènes sont souvent confondus, car ils ont la même cause
+mathématique : une **coupure brutale**. Mais ils sont *duaux* :
+
+- la **fuite spectrale** vient d'une coupure brutale du **signal** dans le
+  temps (les bords du segment) et se voit dans le **spectre** ; on la réduit
+  avec une fenêtre appliquée au signal ;
+- le **phénomène de Gibbs** vient d'une coupure brutale du **spectre** (un
+  filtre rectangulaire) et se voit dans le **signal** reconstruit ; on le
+  réduit avec un masque à transition douce (@sec-gibbs).
+:::
+
+## Le repliement {#sec-repliement}
+
+Un signal échantillonné ne garde qu'une valeur par point. Or une sinusoïde
+de fréquence $f$ et une sinusoïde de fréquence $f + 1$ (ou $1 - f$) passent
+**exactement par les mêmes points** : impossible de les distinguer après
+échantillonnage. Toute fréquence supérieure à la **fréquence de Nyquist**
+(0,5 cycle par point) se « replie » donc et apparaît à la fréquence
+apparente
+
+$$f_{\text{app}} = |f - \text{arrondi}(f)|$$
+
+C'est le **repliement** (*aliasing*). Par exemple, une oscillation de 0,9
+cycle par point apparaît à 0,1 ; une oscillation de 1,2, à 0,2.
+
+![Repliement : une sinusoïde de fréquence 0,9 (gris) et ses échantillons (points), identiques à ceux d'une sinusoïde de fréquence 0,1 (tirets)](./images/Chap4/f46.png){#fig-repliement width=90%}
+
+::: {.callout-note title="Le théorème d'échantillonnage"}
+Pour représenter fidèlement un signal, il faut l'échantillonner à une
+fréquence $f_s$ **plus de deux fois supérieure** à la plus haute fréquence
+qu'il contient (Nyquist–Shannon). C'est pourquoi l'audio CD est échantillonné
+à 44 100 Hz : la plus haute fréquence audible, environ 20 000 Hz, reste sous
+la fréquence de Nyquist de 22 050 Hz. Avant d'échantillonner, les appareils
+appliquent un **filtre anti-repliement** (passe-bas analogique) : une fois
+le repliement produit, aucun traitement ne peut le défaire.
+:::
+
+::: {.callout-tip title="Manipulation — le repliement"}
+Dans **Analyse spectrale → Repliement**, montez progressivement la fréquence
+vraie de 0,1 à 1,5. Observez que le pic du spectre monte jusqu'à 0,5, puis
+**redescend** ; à $f = 1$, les échantillons sont tous identiques (fréquence
+apparente nulle). Le même phénomène apparaît au @sec-dualite, quand on
+comprime un signal dans le temps.
+:::
+
+## Le spectre de phase {#sec-phase}
+
+### Pourquoi la phase est-elle importante?
+
+Le spectre d'amplitude répond à *quelles fréquences* sont présentes et
+*avec quelle intensité*. Le **spectre de phase** $\arg X(f)$ répond à
+*quand* chaque composante commence dans son cycle.
+
+La phase est souvent négligée en pratique, car :
+
+- Elle est difficile à interpréter intuitivement
+- Beaucoup de systèmes de mesure ne la préservent pas fidèlement
+- Pour des signaux stationnaires et ergodiques, les statistiques d'amplitude
+  suffisent souvent
+
+Cependant, la phase est indispensable pour la **reconstruction exacte** du
+signal — comme le démontre le sous-onglet Phase.
+
+::: {.callout-warning title="Reconstruction sans phase"}
+Si vous calculez la TFI en utilisant seulement le spectre d'amplitude (en
+ignorant la phase, c'est-à-dire en supposant $\phi = 0$ pour toutes les
+fréquences), vous obtenez un signal de même structure fréquentielle que
+l'original, mais de forme temporelle très différente. La phase encode
+l'organisation temporelle des composantes — leur synchronisation.
+
+C'est le principe des **systèmes à réponse de phase linéaire** en traitement
+du signal audio : ils préservent la forme temporelle du signal en ne
+modifiant pas la phase. Les systèmes à phase non-linéaire déforment le
+signal même s'ils ne modifient pas son spectre d'amplitude.
+:::
+
+### Lire le spectre de phase
+
+Dans le sous-onglet **Phase**, le graphique du spectre de phase affiche
+$\arg X(f)$ en fonction de $f$. Les valeurs sont comprises dans $[-\pi, \pi]$
+(c'est la plage naturelle de la fonction arctangente).
+
+Le spectre de phase d'un signal simulé simple (sinusoïdes pures) présente
+des discontinuités apparentes à certaines fréquences — ce sont des sauts de
+$2\pi$ (le **repliement de phase**), non pas des discontinuités réelles dans
+le signal.
+
+**Ce qu'on observe dans le graphique de gauche** :
+
+- L'axe vertical est en radians, borné entre $-\pi \approx -3{,}14$ et
+  $\pi \approx 3{,}14$
+- Aux fréquences où le signal a peu d'énergie (entre les pics), la phase
+  est aléatoire et fluctue rapidement — c'est normal et sans signification
+- Aux fréquences des composantes dominantes (les pics du spectre d'amplitude),
+  la phase prend une valeur stable et interprétable — c'est le déphasage
+  initial $\phi_i$ de cette composante
+- Les lignes verticales apparentes sont des sauts de $2\pi$ dus au
+  repliement — mathématiquement, $3{,}1$ rad et $3{,}1 - 2\pi \approx -3{,}18$ rad
+  représentent le même angle
+
+### La représentation polaire
+
+Le sous-onglet Phase propose également une **représentation polaire** de
+$X(f)$, où chaque fréquence est représentée comme un point dans le plan
+complexe :
+
+- La **distance à l'origine** est $|X(f)|$ (amplitude)
+- L'**angle** est $\arg X(f)$ (phase)
+
+**Ce qu'on observe dans le graphique de droite** :
+
+- La majorité des points se concentrent **près de l'origine** — ce sont
+  toutes les fréquences avec peu d'énergie (bruit)
+- Les **points éloignés de l'origine** correspondent aux composantes
+  dominantes du signal — leur distance à l'origine est proportionnelle
+  à leur amplitude
+- L'**angle** de chaque point éloigné correspond à la phase $\phi_i$ de
+  cette composante
+- Pour un signal à deux composantes bien séparées, deux points distincts
+  apparaissent clairement loin de l'origine, à des angles différents
+
+Cette représentation illustre visuellement que $X(f)$ est un nombre complexe
+— ni une amplitude seule ni une phase seule, mais les deux simultanément.
+
+::: {layout-ncol=2}
+![Spectre de phase $\arg X(f)$ — valeurs dans $[-\pi, \pi]$, fluctuations aux fréquences sans énergie](./images/Chap4/f44a.jpg){#fig-phase-spectre}
+
+![Représentation polaire $X(f)$ — distance = amplitude, angle = phase](./images/Chap4/f44b.jpg){#fig-phase-polaire}
+:::
+
+::: {.callout-tip title="Observer la phase sous le décalage temporel"}
+Pour comprendre intuitivement le spectre de phase, allez dans
+**Théorèmes → Décalage temporel**. Décalez le signal de $\tau$ points et
+comparez les spectres de phase original et décalé. Vous observerez que la
+phase change linéairement avec la fréquence — exactement comme le prédit
+la formule :
+
+$$\mathcal{F}\{x(t - \tau)\} = e^{-2\pi i f \tau} \cdot X(f)$$
+
+La multiplication par $e^{-2\pi i f \tau}$ ajoute $-2\pi f \tau$ à la phase
+de chaque composante — un déphasage proportionnel à la fréquence.
+:::
+
+## La stationnarité {#sec-stationnarite}
+
+### Pourquoi la stationnarité est-elle cruciale?
+
+La TF suppose implicitement que le signal est **stationnaire** — ses
+propriétés statistiques (moyenne, variance, structure spectrale) restent
+constantes dans le temps. Si le signal est non-stationnaire, la TF calcule
+un spectre *moyen* sur toute la durée du signal, qui peut masquer des
+changements importants.
+
+::: {.callout-note title="Stationnarité — définition formelle"}
+Un processus stochastique $x(t)$ est dit **stationnaire au sens large** si :
+
+1. $E[x(t)] = \mu$ (moyenne constante)
+2. $\text{Cov}[x(t), x(t+\ell)] = \gamma(\ell)$ (covariance qui ne dépend
+   que du lag $\ell$, pas du temps $t$)
+
+En pratique, deux écarts à la stationnarité sont fréquents : une **moyenne
+qui dérive** (tendance) et une **variance qui change** dans le temps
+(hétéroscédasticité). La TF est sensible aux deux. On appelle
+« stationnaire autour d'une tendance » un signal qui devient stationnaire
+une fois sa tendance déterministe retirée.
+:::
+
+Exemples de signaux non-stationnaires courants :
+
+- **La parole** : les formants changent à chaque phonème — un /a/ puis un
+  /i/ ont des spectres très différents. Un spectre global mélange les deux.
+- **Un séisme** : les ondes P (haute fréquence) précèdent les ondes S
+  (basse fréquence). Un spectre global ne montre pas cette évolution.
+- **Un signal financier** : la volatilité varie dans le temps (clusters
+  de volatilité). Un spectre global ne capture pas les régimes.
+- **Un ECG pathologique** : une arythmie introduit des changements locaux
+  que le spectre global atténue.
+
+::: {.callout-tip title="Tester la stationnarité"}
+Chargez le preset **Marché boursier** et allez dans
+**Analyse spectrale → Stationnarité**. Observez :
+
+- La **moyenne mobile** : une tendance visible indique une non-stationnarité
+  en moyenne
+- L'**ACF** : des autocorrélations significatives aux grands lags indiquent
+  une structure temporelle persistante
+- Les **résultats des tests** ADF et KPSS
+
+![Analyse de stationnarité pour l'exemple Marché boursier](./images/Chap4/f42.jpg){#fig-station width=90%}
+:::
+
+### Les tests statistiques de stationnarité
+
+L'application implémente deux tests complémentaires dont les hypothèses
+sont *opposées* — cette complémentarité est intentionnelle et pédagogiquement
+importante.
+
+#### Le test ADF (Augmented Dickey-Fuller)
+
+Le test ADF vérifie la présence d'une **racine unitaire** — le mécanisme
+générateur de la non-stationnarité la plus courante :
+
+$$H_0 : \text{le signal contient une racine unitaire (non-stationnaire)}$$
+$$H_1 : \text{le signal est stationnaire}$$
+
+Un $p < 0{,}05$ conduit au **rejet de $H_0$** → le signal est stationnaire.
+
+La statistique ADF est construite en estimant le modèle autorégressif :
+
+$$\Delta x_t = \alpha + \beta t + \gamma x_{t-1} + \sum_{j=1}^p \delta_j \Delta x_{t-j} + \varepsilon_t$$
+
+et en testant si $\gamma = 0$. Si $\gamma < 0$, le signal est stationnaire
+autour d'une tendance déterministe.
+
+#### Le test KPSS (Kwiatkowski-Phillips-Schmidt-Shin)
+
+Le test KPSS a des hypothèses inverses à l'ADF :
+
+$$H_0 : \text{le signal est stationnaire}$$
+$$H_1 : \text{le signal contient une racine unitaire (non-stationnaire)}$$
+
+Un $p < 0{,}05$ conduit au **rejet de $H_0$** → le signal est non-stationnaire.
+
+::: {.callout-warning title="Interpréter les deux tests conjointement"}
+Utiliser l'ADF seul (ou le KPSS seul) peut être trompeur. Les deux tests
+ont des puissances statistiques différentes et des sensibilités à des types
+distincts de non-stationnarité. La combinaison des deux donne un diagnostic
+plus fiable.
+
+| ADF | KPSS | Interprétation |
+|:---:|:---:|:---|
+| Stationnaire ($p < 0{,}05$) | Stationnaire ($p \geq 0{,}05$) | ✔ Convergence — signal stationnaire |
+| Non-stat. ($p \geq 0{,}05$) | Non-stat. ($p < 0{,}05$) | ✘ Convergence — signal non-stationnaire |
+| Stationnaire ($p < 0{,}05$) | Non-stat. ($p < 0{,}05$) | ⚠ Discordance — stationnarité fragile |
+| Non-stat. ($p \geq 0{,}05$) | Stationnaire ($p \geq 0{,}05$) | ⚠ Discordance — signal court ou limite |
+
+: Interprétation combinée ADF et KPSS {#tbl-stationnarite}
+
+La **conclusion dynamique** en bas de l'onglet analyse automatiquement
+les quatre cas et formule une recommandation adaptée.
+:::
+
+### Que faire si le signal est non-stationnaire?
+
+Plusieurs stratégies sont possibles selon la nature de la non-stationnarité :
+
+**Tendance déterministe** : si la moyenne dérive lentement, soustrayez une
+tendance (polynomiale ou par lissage). L'application affiche une **moyenne
+mobile** qui permet de visualiser cette tendance.
+
+**Racine unitaire** : si le signal est intégré d'ordre 1 (marche aléatoire),
+la **différenciation** $\Delta x_t = x_t - x_{t-1}$ produit souvent un
+signal stationnaire.
+
+**Non-stationnarité locale** : si la structure spectrale évolue dans le
+temps, le **spectrogramme** (Chapitre 7) est plus approprié que la TF globale.
+L'ondelette (aussi au Chapitre 7) offre une résolution temps-fréquence
+variable, adaptée aux signaux à structure évolutive.
+
+::: {.callout-note title="Stationnarité et signaux simulés"}
+Les signaux simulés dans l'application (sommes de sinusoïdes à amplitudes
+constantes) sont **stationnaires par construction** : leurs propriétés
+statistiques ne changent pas dans le temps. Les tests ADF et KPSS concluent
+donc généralement à la stationnarité.
+
+Il y a une exception instructive : l'exemple *Marché boursier* contient une
+composante de fréquence 0,002, soit à peine un cycle sur 512 points. Sur une
+fenêtre aussi courte, cette oscillation lente est indiscernable d'une
+**tendance** : avec la graine 2026, l'ADF donne $p = `r fr(IND[["Marché boursier"]]$adf, 2)`$
+(racine unitaire non rejetée) et le KPSS $p = `r fr(IND[["Marché boursier"]]$kpss, 2)`$
+(stationnarité rejetée). Les tests ne se trompent pas : ils répondent à la
+question posée *sur ces 512 points*. Augmentez $N$ à 2048 et refaites les
+tests.
+:::
+
+## À retenir {.unnumbered}
+
+::: {.callout-note title="À retenir"}
+- Le spectre d'amplitude dit quelles fréquences sont présentes ; le spectre de
+  puissance, quelle part de l'énergie (de la variance) chacune porte.
+- La résolution fréquentielle vaut $1/N$ : pour séparer deux fréquences
+  proches, il faut un signal long.
+- **Fuite spectrale** : si une sinusoïde n'accomplit pas un nombre entier de
+  cycles, son énergie se répartit sur les fréquences voisines. Les fenêtres la
+  réduisent ; le bourrage de zéros ne fait qu'interpoler.
+- **Repliement** : une fréquence au-delà de 0,5 apparaît à $|f - \text{arrondi}(f)|$.
+- La phase porte l'information de position temporelle ; elle est indispensable
+  pour reconstruire le signal.
+- ADF et KPSS testent des hypothèses opposées : on les lit ensemble.
+:::
+
+::: {.callout-tip title="Testez-vous (cliquez pour afficher les réponses)" collapse="true"}
+1. *Une sinusoïde $f = 0{,}1$ sur $N = 512$ points présente-t-elle de la fuite ?*
+   — Oui : $0{,}1 \times 512 = 51{,}2$ cycles, nombre non entier.
+2. *Le bourrage de zéros permet-il de séparer deux pics trop proches ?* — Non :
+   il interpole la même courbe sans ajouter d'information.
+3. *Une vibration à 0,8 cycle par point est échantillonnée. Où apparaît-elle ?*
+   — À $|0{,}8 - 1| = 0{,}2$.
+4. *ADF : $p = 0{,}01$ ; KPSS : $p = 0{,}10$. Conclusion ?* — Les deux tests
+   concluent à la stationnarité.
+:::
+
+## Exercices
+
+**Exercice 4.1 — Résolution fréquentielle**
+
+Créez un signal avec deux composantes à $f_1 = 0{,}10$ et $f_2 = 0{,}12$, sans
+bruit. Augmentez progressivement $N$ (128, 256, 512, 1024). À partir de
+quelle valeur de $N$ les deux pics sont-ils clairement distincts dans le
+spectre ? Vérifiez votre réponse avec la formule $\Delta f = 1/N$.
+
+**Exercice 4.2 — Amplitude et puissance**
+
+Pour un signal à deux composantes avec $A_1 = 2$ et $A_2 = 1$ :
+(a) Quel devrait être le rapport des hauteurs de pics dans le spectre
+    d'amplitude?
+(b) Quel devrait être le rapport dans le spectre de puissance?
+(c) Vérifiez numériquement dans le tableau des pics.
+
+**Exercice 4.3 — Phase et décalage**
+
+Dans l'onglet Théorèmes → Décalage temporel, réglez $\tau = 25$.
+(a) Le spectre d'amplitude change-t-il?
+(b) Le spectre de phase change-t-il? Dans quel sens?
+(c) Pour une composante à $f = 0{,}05$, calculez le déphasage théorique
+    $-2\pi f \tau$ et comparez avec le graphique.
+
+**Exercice 4.4 — Stationnarité des exemples**
+
+Appliquez les tests ADF et KPSS aux cinq premiers exemples (graine 2026).
+Remplissez le tableau :
+
+| Preset | ADF ($p$) | KPSS ($p$) | Conclusion |
+|:---|:---:|:---:|:---|
+| Simple (2 composantes) | | | |
+| ECG | | | |
+| Signal sismique | | | |
+| Marché boursier | | | |
+| Signal chaotique | | | |
+
+Lequel des exemples présente le comportement le plus proche de la
+non-stationnarité ? Expliquez pourquoi en termes de construction du signal.
+
+**Exercice 4.5 — Fuite et repliement**
+
+(a) Dans **Fuite spectrale**, réglez $f = 0{,}06$. Trouvez la plus petite
+    valeur de $N$ permise (multiple de 64) pour laquelle la sinusoïde ne
+    présente aucune fuite. À quelle condition sur $f \cdot N$ la fuite
+    disparaît-elle ?
+(b) Dans **Repliement**, à quelle fréquence apparente se trouve une
+    sinusoïde de fréquence vraie 0,7 ? et 1,3 ? Vérifiez avec la formule
+    $f_{\text{app}} = |f - \text{arrondi}(f)|$.
+
+**Exercice 4.6 — Votre voix**
+
+Si vous avez un enregistrement vocal (voyez l'encadré du @sec-introduction),
+chargez-le dans l'onglet **📂 Signal réel**. Relevez la fondamentale F0, puis
+vérifiez dans le tableau des pics que les pics principaux sont bien des
+harmoniques (rang $k$ entier). Comparez F0 avec les plages typiques du
+@sec-reel.

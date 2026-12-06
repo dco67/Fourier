@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.36">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>9&nbsp; Analyser un signal réel – La Transformée de Fourier</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./annexe_solutions.html" rel="next">
+<link href="./ch07_avance.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ffc4c3fc79587ee79da4865b6a08975e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch08_reel.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Analyser un signal réel</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Recherche" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">La Transformée de Fourier</a> 
+        <div class="sidebar-tools-main">
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./ManuelFFT.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./ManuelFFT.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Recherche"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Préface</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch01_introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch02_concepts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Les concepts fondamentaux</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch03_signal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Construire et reconstruire un signal</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch04_analyse.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">L’analyse spectrale</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch05_filtrage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Le filtrage fréquentiel</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch06_theoremes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Les théorèmes fondamentaux</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch07_avance.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Analyses avancées</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch08_reel.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Analyser un signal réel</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Annexes</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Basculer la section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./annexe_solutions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Solutionnaire des exercices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Références</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table des matières</h2>
+   
+  <ul>
+  <li><a href="#sec-chargement" id="toc-sec-chargement" class="nav-link active" data-scroll-target="#sec-chargement"><span class="header-section-number">9.1</span> Charger un signal</a>
+  <ul class="collapse">
+  <li><a href="#formats-acceptés" id="toc-formats-acceptés" class="nav-link" data-scroll-target="#formats-acceptés"><span class="header-section-number">9.1.1</span> Formats acceptés</a></li>
+  <li><a href="#la-fréquence-déchantillonnage" id="toc-la-fréquence-déchantillonnage" class="nav-link" data-scroll-target="#la-fréquence-déchantillonnage"><span class="header-section-number">9.1.2</span> La fréquence d’échantillonnage</a></li>
+  <li><a href="#la-sélection-du-segment" id="toc-la-sélection-du-segment" class="nav-link" data-scroll-target="#la-sélection-du-segment"><span class="header-section-number">9.1.3</span> La sélection du segment</a></li>
+  </ul></li>
+  <li><a href="#sec-spectre-reel" id="toc-sec-spectre-reel" class="nav-link" data-scroll-target="#sec-spectre-reel"><span class="header-section-number">9.2</span> Analyser le spectre</a>
+  <ul class="collapse">
+  <li><a href="#longlet-spectre" id="toc-longlet-spectre" class="nav-link" data-scroll-target="#longlet-spectre"><span class="header-section-number">9.2.1</span> L’onglet Spectre</a></li>
+  <li><a href="#les-formants-et-leur-signification" id="toc-les-formants-et-leur-signification" class="nav-link" data-scroll-target="#les-formants-et-leur-signification"><span class="header-section-number">9.2.2</span> Les formants et leur signification</a></li>
+  </ul></li>
+  <li><a href="#sec-filtrage-reel" id="toc-sec-filtrage-reel" class="nav-link" data-scroll-target="#sec-filtrage-reel"><span class="header-section-number">9.3</span> Filtrer le signal réel</a>
+  <ul class="collapse">
+  <li><a href="#appliquer-un-filtre" id="toc-appliquer-un-filtre" class="nav-link" data-scroll-target="#appliquer-un-filtre"><span class="header-section-number">9.3.1</span> Appliquer un filtre</a></li>
+  <li><a href="#loption-de-fenêtrage" id="toc-loption-de-fenêtrage" class="nav-link" data-scroll-target="#loption-de-fenêtrage"><span class="header-section-number">9.3.2</span> L’option de fenêtrage</a></li>
+  </ul></li>
+  <li><a href="#sec-spectro-reel" id="toc-sec-spectro-reel" class="nav-link" data-scroll-target="#sec-spectro-reel"><span class="header-section-number">9.4</span> Le spectrogramme du signal réel</a>
+  <ul class="collapse">
+  <li><a href="#quand-utiliser-le-spectrogramme" id="toc-quand-utiliser-le-spectrogramme" class="nav-link" data-scroll-target="#quand-utiliser-le-spectrogramme"><span class="header-section-number">9.4.1</span> Quand utiliser le spectrogramme</a></li>
+  </ul></li>
+  <li><a href="#sec-interpretation" id="toc-sec-interpretation" class="nav-link" data-scroll-target="#sec-interpretation"><span class="header-section-number">9.5</span> L’interprétation automatique</a>
+  <ul class="collapse">
+  <li><a href="#le-rapport-danalyse" id="toc-le-rapport-danalyse" class="nav-link" data-scroll-target="#le-rapport-danalyse"><span class="header-section-number">9.5.1</span> Le rapport d’analyse</a></li>
+  <li><a href="#section-1-caractéristiques-générales" id="toc-section-1-caractéristiques-générales" class="nav-link" data-scroll-target="#section-1-caractéristiques-générales"><span class="header-section-number">9.5.2</span> Section 1 — Caractéristiques générales</a></li>
+  <li><a href="#section-2-structure-fréquentielle" id="toc-section-2-structure-fréquentielle" class="nav-link" data-scroll-target="#section-2-structure-fréquentielle"><span class="header-section-number">9.5.3</span> Section 2 — Structure fréquentielle</a></li>
+  <li><a href="#section-3-complexité-spectrale" id="toc-section-3-complexité-spectrale" class="nav-link" data-scroll-target="#section-3-complexité-spectrale"><span class="header-section-number">9.5.4</span> Section 3 — Complexité spectrale</a></li>
+  <li><a href="#section-4-recommandations" id="toc-section-4-recommandations" class="nav-link" data-scroll-target="#section-4-recommandations"><span class="header-section-number">9.5.5</span> Section 4 — Recommandations</a></li>
+  </ul></li>
+  <li><a href="#sec-protocole" id="toc-sec-protocole" class="nav-link" data-scroll-target="#sec-protocole"><span class="header-section-number">9.6</span> Protocole d’analyse recommandé</a></li>
+  <li><a href="#à-retenir" id="toc-à-retenir" class="nav-link" data-scroll-target="#à-retenir">À retenir</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices"><span class="header-section-number">9.7</span> Exercices</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-reel" class="quarto-section-identifier"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Analyser un signal réel</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Ce chapitre correspond à l’onglet <strong>📂 Signal réel</strong> de l’application — l’aboutissement pédagogique du manuel. Jusqu’ici, nous avons travaillé avec des signaux simulés dont nous connaissions exactement la composition. Dans la pratique, les signaux sont mesurés, bruités, parfois non-stationnaires, et leur structure fréquentielle est précisément ce qu’on cherche à découvrir. Cet onglet permet d’appliquer l’ensemble des outils vus aux chapitres précédents à vos propres données.</p>
+<section id="sec-chargement" class="level2" data-number="9.1">
+<h2 data-number="9.1" class="anchored" data-anchor-id="sec-chargement"><span class="header-section-number">9.1</span> Charger un signal</h2>
+<section id="formats-acceptés" class="level3" data-number="9.1.1">
+<h3 data-number="9.1.1" class="anchored" data-anchor-id="formats-acceptés"><span class="header-section-number">9.1.1</span> Formats acceptés</h3>
+<p>L’application accepte quatre formats de fichiers :</p>
+<p><strong>CSV et TXT</strong> : le format le plus universel. Le fichier doit contenir une ou plusieurs colonnes numériques. Si plusieurs colonnes sont présentes (par exemple : temps, signal, température), l’application propose de sélectionner la colonne à analyser.</p>
+<p>Exemple de CSV minimal (une colonne) :</p>
+<pre><code>0.234
+0.891
+1.203
+0.756
+-0.341</code></pre>
+<p>Exemple de CSV multi-colonnes :</p>
+<pre><code>t,signal,bruit
+0,0.234,0.012
+1,0.891,0.034
+2,1.203,-0.008</code></pre>
+<p><strong>WAV</strong> : fichier audio standard. La fréquence d’échantillonnage est lue automatiquement dans les métadonnées — vous n’avez pas besoin de la saisir manuellement. L’application analyse le canal gauche du signal stéréo.</p>
+<p><strong>RDS</strong> : format natif de R pour sauvegarder des objets. Accepte un vecteur numérique ou un data.frame.</p>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Obtenir des signaux réels facilement">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Obtenir des signaux réels facilement
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Voix</strong> : enregistrez avec <strong>Audacity</strong> (gratuit) — Fichier → Exporter → Exporter en WAV. Une voyelle tenue (« aaa », 3-5 secondes) donne un signal riche en formants.</p>
+<p><strong>ECG</strong> : le site <strong>PhysioNet</strong> (physionet.org) offre des milliers d’ECG en format libre, téléchargeables en CSV.</p>
+<p><strong>Données financières</strong> : <strong>Yahoo Finance</strong> → sélectionnez une action → Données historiques → Télécharger en CSV. Utilisez la colonne « Clôture ».</p>
+<p><strong>Météo</strong> : <strong>Environnement Canada</strong> → Données climatiques → Télécharger les données horaires (température, pression) en CSV.</p>
+<p><strong>Accéléromètre</strong> : la plupart des smartphones peuvent exporter les données d’accéléromètre en CSV avec des applications dédiées (Physics Toolbox, Sensor Logger).</p>
+</div>
+</div>
+</section>
+<section id="la-fréquence-déchantillonnage" class="level3" data-number="9.1.2">
+<h3 data-number="9.1.2" class="anchored" data-anchor-id="la-fréquence-déchantillonnage"><span class="header-section-number">9.1.2</span> La fréquence d’échantillonnage</h3>
+<p>Le champ <strong>Fréquence d’échantillonnage (Hz)</strong> est optionnel mais fortement recommandé si vous connaissez la valeur :</p>
+<ul>
+<li><strong>Renseigné</strong> : les axes s’affichent en <strong>secondes</strong> (axe temporel) et en <strong>Hz</strong> (axe fréquentiel). Les fréquences des pics s’expriment en Hz, directement interprétables.</li>
+<li><strong>Non renseigné</strong> : les axes s’affichent en <strong>points</strong> et en <strong>fréquences normalisées</strong> [0 ; 0,5]. Vous devrez convertir manuellement.</li>
+<li><strong>Fichier WAV</strong> : <span class="math inline">\(f_s\)</span> est lu automatiquement dans l’en-tête du fichier.</li>
+</ul>
+<div class="callout callout-style-simple callout-note callout-titled" title="Fréquences d'échantillonnage courantes">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Fréquences d’échantillonnage courantes
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div id="tbl-fs" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tableau&nbsp;9.1: Fréquences d’échantillonnage typiques par domaine
+</figcaption>
+<div aria-describedby="tbl-fs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Signal</th>
+<th style="text-align: center;"><span class="math inline">\(f_s\)</span> typique</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Audio CD</td>
+<td style="text-align: center;">44 100 Hz</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Audio téléphonique</td>
+<td style="text-align: center;">8 000 Hz</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ECG clinique</td>
+<td style="text-align: center;">500 – 1 000 Hz</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Accéléromètre smartphone</td>
+<td style="text-align: center;">100 – 400 Hz</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Données météo horaires</td>
+<td style="text-align: center;">1/3600 Hz ≈ 0,000278 Hz</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Données boursières quotidiennes</td>
+<td style="text-align: center;">1/86400 Hz ≈ 0,0000116 Hz</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="la-sélection-du-segment" class="level3" data-number="9.1.3">
+<h3 data-number="9.1.3" class="anchored" data-anchor-id="la-sélection-du-segment"><span class="header-section-number">9.1.3</span> La sélection du segment</h3>
+<p>Pour les signaux longs (audio, données financières), le sélecteur de segment permet de choisir les points de début et de fin de la portion à analyser. La FFT est plus efficace sur des segments dont la longueur est une puissance de 2 — l’application accepte n’importe quelle longueur mais les puissances de 2 (1024, 2048, 4096…) donnent les meilleures performances.</p>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Choisir un bon segment">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Choisir un bon segment
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Pour un signal vocal, sélectionnez un segment contenant une voyelle tenue (partie stable, sans transition). Évitez les silences en début et fin d’enregistrement — ils diluent le signal et augmentent le plancher spectral.</p>
+<p>Pour un signal ECG, sélectionnez un segment de 5 à 10 battements complets, loin des artefacts de début et fin.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-spectre-reel" class="level2" data-number="9.2">
+<h2 data-number="9.2" class="anchored" data-anchor-id="sec-spectre-reel"><span class="header-section-number">9.2</span> Analyser le spectre</h2>
+<section id="longlet-spectre" class="level3" data-number="9.2.1">
+<h3 data-number="9.2.1" class="anchored" data-anchor-id="longlet-spectre"><span class="header-section-number">9.2.1</span> L’onglet Spectre</h3>
+<p>Une fois le fichier chargé et le segment sélectionné, l’onglet <strong>Spectre</strong> affiche les mêmes graphiques que l’onglet Analyse spectrale des chapitres précédents — mais maintenant avec vos propres données.</p>
+<p>La <strong>card d’information</strong> en haut résume les caractéristiques du signal : nombre de points, durée (si <span class="math inline">\(f_s\)</span> est fourni), fréquence de Nyquist, et plage amplitude (min/max).</p>
+<p>Le <strong>tableau des pics</strong> est particulièrement utile ici. Quand <span class="math inline">\(f_s\)</span> est connu, l’application l’enrichit de trois façons :</p>
+<ul>
+<li><strong>F0 (autocorrélation)</strong> : la fondamentale est estimée par l’<strong>autocorrélation</strong> du signal, entre 60 et 500 Hz — le décalage pour lequel le signal ressemble le plus à lui-même donne la période. Cette méthode est plus fiable que de prendre le premier pic du spectre, qui peut être faible ou absent (on entend la hauteur d’une voix au téléphone même si sa fondamentale est filtrée).</li>
+<li><strong>Rang des harmoniques</strong> : chaque pic est comparé aux multiples de F0 ; il est étiqueté « Fondamentale (k = 1) », « Harmonique k = 2 », etc., ou « Pic non harmonique » s’il ne tombe près d’aucun multiple.</li>
+<li><strong>Formants (enveloppe LPC)</strong> : pour un son (<span class="math inline">\(f_s \geq 8000\)</span> Hz), les formants sont estimés par <strong>prédiction linéaire</strong> (LPC) : on ajuste au signal un modèle autorégressif, dont la réponse en fréquence est une courbe lisse, l’<strong>enveloppe spectrale</strong> <span class="citation" data-cites="markel1976">(<a href="references.html#ref-markel1976" role="doc-biblioref">Markel et Gray 1976</a>)</span>. Les formants sont les bosses de cette enveloppe, tracée en orange sur le spectre d’amplitude.</li>
+</ul>
+<div class="callout callout-style-simple callout-warning callout-titled" title="Les formants ne sont pas des pics">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Avertissement</span>Les formants ne sont pas des pics
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Une erreur fréquente — que commettait la version précédente de l’application — consiste à appeler « F1, F2, F3 » les deuxième, troisième et quatrième pics du spectre. Or, pour une voix, ces pics sont des <strong>harmoniques</strong> de F0, simplement espacés de F0 Hz. Les formants sont les <em>zones</em> où ces harmoniques sont renforcées par les résonances du conduit vocal. Un formant peut tomber entre deux harmoniques ; il n’est visible qu’à travers l’enveloppe.</p>
+</div>
+</div>
+<p>Pour la voyelle /a/ synthétique du <a href="ch01_introduction.html" class="quarto-xref"><span>Chapitre 2</span></a> (fondamentale 120 Hz, résonances à 700, 1200 et 2600 Hz), l’application estime F0 = 120,3 Hz et des formants à 704, 1 202 et 2 606 Hz.</p>
+<div id="fig-spectre-voix" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-spectre-voix-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap8/f81.png" class="img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-spectre-voix-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.1: Spectre d’une voyelle /a/ synthétique : harmoniques de 120 Hz (bleu), enveloppe LPC et formants F1 à F3 (orange), et tableau des pics
+</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Analyser votre propre voix">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Analyser votre propre voix
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Si vous avez enregistré votre voix en WAV :</p>
+<ol type="1">
+<li>Chargez le fichier — <span class="math inline">\(f_s\)</span> (souvent 44 100 Hz) est détecté automatiquement</li>
+<li>Sélectionnez un segment de 0,5 à 2 secondes sur une voyelle stable</li>
+<li>Dans l’onglet <strong>Spectre</strong>, relevez F0 (première ligne du tableau des pics) et vérifiez que les pics suivants sont bien ses harmoniques</li>
+<li>Comparez avec les plages typiques du tableau ci-dessous</li>
+</ol>
+<div id="tbl-registres" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-registres-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tableau&nbsp;9.2: Plages de fréquence fondamentale par registre vocal
+</figcaption>
+<div aria-describedby="tbl-registres-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Registre vocal</th>
+<th style="text-align: left;">Plage F0</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Basse</td>
+<td style="text-align: left;">75 – 150 Hz</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Baryton</td>
+<td style="text-align: left;">100 – 180 Hz</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Ténor</td>
+<td style="text-align: left;">130 – 250 Hz</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mezzo-soprano</td>
+<td style="text-align: left;">175 – 250 Hz</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Soprano</td>
+<td style="text-align: left;">200 – 400 Hz</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="les-formants-et-leur-signification" class="level3" data-number="9.2.2">
+<h3 data-number="9.2.2" class="anchored" data-anchor-id="les-formants-et-leur-signification"><span class="header-section-number">9.2.2</span> Les formants et leur signification</h3>
+<p>Pour les signaux vocaux, les formants F1 et F2 sont les principaux indicateurs linguistiques : F1 est surtout lié à l’ouverture de la bouche (plus elle est ouverte, plus F1 est haut), F2 à la position de la langue, d’avant en arrière. Le tableau ci-dessous donne des ordres de grandeur pour un locuteur masculin :</p>
+<div id="tbl-formants" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-formants-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tableau&nbsp;9.3: Formants typiques des voyelles françaises
+</figcaption>
+<div aria-describedby="tbl-formants-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Voyelle</th>
+<th style="text-align: center;">F1 (Hz)</th>
+<th style="text-align: center;">F2 (Hz)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">/a/ (« patte »)</td>
+<td style="text-align: center;">700 – 900</td>
+<td style="text-align: center;">1200 – 1400</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">/e/ (« fée »)</td>
+<td style="text-align: center;">350 – 500</td>
+<td style="text-align: center;">2000 – 2500</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">/i/ (« vie »)</td>
+<td style="text-align: center;">250 – 400</td>
+<td style="text-align: center;">2300 – 2800</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">/o/ (« mot »)</td>
+<td style="text-align: center;">400 – 600</td>
+<td style="text-align: center;">700 – 1000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">/u/ (« vous »)</td>
+<td style="text-align: center;">300 – 450</td>
+<td style="text-align: center;">600 – 900</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Ces valeurs varient selon le locuteur (homme, femme, enfant) et l’accent, mais la <em>relation</em> entre les formants reste stable : le /i/ a toujours un F2 beaucoup plus élevé que le /u/, quelle que soit la voix.</p>
+</section>
+</section>
+<section id="sec-filtrage-reel" class="level2" data-number="9.3">
+<h2 data-number="9.3" class="anchored" data-anchor-id="sec-filtrage-reel"><span class="header-section-number">9.3</span> Filtrer le signal réel</h2>
+<section id="appliquer-un-filtre" class="level3" data-number="9.3.1">
+<h3 data-number="9.3.1" class="anchored" data-anchor-id="appliquer-un-filtre"><span class="header-section-number">9.3.1</span> Appliquer un filtre</h3>
+<p>L’onglet <strong>Filtrage</strong> du Signal réel reprend exactement les outils du Chapitre 5, maintenant appliqués à vos données. Les bornes de fréquence s’expriment en Hz si <span class="math inline">\(f_s\)</span> est fourni.</p>
+<p>Quelques applications typiques :</p>
+<p><strong>Débruitage d’un ECG</strong> : appliquer un filtre passe-bas à 40 Hz supprime le bruit haute fréquence (interférences électriques, artefacts musculaires) tout en conservant les ondes P, QRS et T.</p>
+<p><strong>Élimination de la tendance</strong> : un filtre passe-haut à 0,5 Hz élimine la dérive lente de la ligne de base dans un ECG, sans affecter les composantes cliniquement significatives.</p>
+<p><strong>Isolation d’une bande d’intérêt</strong> : en neurosciences, les rythmes EEG sont définis par bandes : delta (0,5–4 Hz), thêta (4–8 Hz), alpha (8–13 Hz), bêta (13–30 Hz). Un filtre passe-bande isole chaque rythme.</p>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Débruitage d'un signal vocal">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Débruitage d’un signal vocal
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Sur votre enregistrement vocal, appliquez un filtre passe-bas à 8000 Hz (au-delà, la voix ne contient guère que des sifflantes et du souffle). Observez que le signal filtré semble moins « cru » : le bruit de fond haute fréquence est réduit. Le résidu contient principalement le souffle et le bruit de la pièce.</p>
+<p>Essayez ensuite un filtre passe-haut à 80 Hz pour éliminer la rumeur basse fréquence (vibrations du bâtiment). Le signal résultant est nettoyé des deux extrémités du spectre.</p>
+<div id="fig-filtre-bas" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-filtre-bas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap8/f82.jpg" class="img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-filtre-bas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.2: Filtrage du signal : passe-bas à 1000 Hz
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="loption-de-fenêtrage" class="level3" data-number="9.3.2">
+<h3 data-number="9.3.2" class="anchored" data-anchor-id="loption-de-fenêtrage"><span class="header-section-number">9.3.2</span> L’option de fenêtrage</h3>
+<p>La case <strong>Spectre affiché avec fenêtre de Hanning</strong> est utile pour les signaux réels qui ne commencent pas et ne se terminent pas à zéro — c’est-à-dire presque tous les signaux pratiques. Sans fenêtre, la discontinuité aux bords du segment génère de la fuite spectrale (<a href="ch04_analyse.html#sec-fuite" class="quarto-xref"><span>Section 5.2</span></a>) qui peut masquer des composantes de faible amplitude. Les amplitudes affichées sont corrigées du gain moyen de la fenêtre.</p>
+<p>La fenêtre n’est appliquée qu’au <strong>spectre affiché</strong>, jamais au signal filtré : elle écraserait ses bords vers zéro, et ce défaut se retrouverait dans le résidu. Le filtrage utilise le spectre brut, avec un masque correct quelle que soit la parité de <span class="math inline">\(N\)</span>.</p>
+</section>
+</section>
+<section id="sec-spectro-reel" class="level2" data-number="9.4">
+<h2 data-number="9.4" class="anchored" data-anchor-id="sec-spectro-reel"><span class="header-section-number">9.4</span> Le spectrogramme du signal réel</h2>
+<section id="quand-utiliser-le-spectrogramme" class="level3" data-number="9.4.1">
+<h3 data-number="9.4.1" class="anchored" data-anchor-id="quand-utiliser-le-spectrogramme"><span class="header-section-number">9.4.1</span> Quand utiliser le spectrogramme</h3>
+<p>Après avoir examiné le spectre global, le spectrogramme révèle l’évolution temporelle de la structure fréquentielle. Il est particulièrement informatif pour :</p>
+<ul>
+<li>Les signaux vocaux (évolution des formants de phonème en phonème)</li>
+<li>Les signaux sismiques (arrivée successive des ondes P et S)</li>
+<li>Les signaux biomédicaux pathologiques (arythmies, crises épileptiques)</li>
+<li>Les données économiques pendant des régimes de marché changeants</li>
+</ul>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Spectrogramme d'un enregistrement vocal">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Spectrogramme d’un enregistrement vocal
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Sur un enregistrement d’une phrase (pas une voyelle seule), le spectrogramme révèle les <strong>formants</strong> comme des bandes claires dont la position verticale change à chaque phonème. Avec une fenêtre courte (128 points), les harmoniques se fondent et les formants ressortent ; avec une fenêtre longue (1024 points), on distingue les harmoniques une à une. C’est exactement la représentation utilisée par les systèmes de reconnaissance vocale.</p>
+<p>Essayez avec différentes tailles de fenêtre (128, 512, 1024) pour trouver le meilleur compromis temps-fréquence pour votre signal.</p>
+<div id="fig-phrase" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-phrase-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap8/f83.jpg" class="img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-phrase-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.3: Spectrogramme d’une voix humaine : phrase complète
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-interpretation" class="level2" data-number="9.5">
+<h2 data-number="9.5" class="anchored" data-anchor-id="sec-interpretation"><span class="header-section-number">9.5</span> L’interprétation automatique</h2>
+<section id="le-rapport-danalyse" class="level3" data-number="9.5.1">
+<h3 data-number="9.5.1" class="anchored" data-anchor-id="le-rapport-danalyse"><span class="header-section-number">9.5.1</span> Le rapport d’analyse</h3>
+<p>L’onglet <strong>🔍 Interprétation</strong> génère automatiquement un rapport structuré en quatre sections. C’est l’outil de synthèse de tout le manuel — il mobilise simultanément les concepts de tous les chapitres précédents.</p>
+</section>
+<section id="section-1-caractéristiques-générales" class="level3" data-number="9.5.2">
+<h3 data-number="9.5.2" class="anchored" data-anchor-id="section-1-caractéristiques-générales"><span class="header-section-number">9.5.2</span> Section 1 — Caractéristiques générales</h3>
+<div id="fig-interpr-gen" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-interpr-gen-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap8/f84a.jpg" class="img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-interpr-gen-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.4: Interprétation des résultats de l’analyse spectrale : caractéristiques générales
+</figcaption>
+</figure>
+</div>
+<p>Cette section rapporte les statistiques descriptives de base : nombre de points, durée, fréquence de Nyquist, moyenne, écart-type, asymétrie et kurtosis avec interprétation qualitative.</p>
+<p>Un <strong>avertissement de composante continue</strong> est affiché si la moyenne du signal est non nulle et représente une fraction significative de l’énergie. Une composante DC élevée indique que le signal doit être centré avant l’analyse spectrale.</p>
+<div class="callout callout-style-simple callout-note callout-titled" title="Asymétrie et kurtosis dans les signaux">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Asymétrie et kurtosis dans les signaux
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Pour une sinusoïde pure : asymétrie ≈ 0 (distribution symétrique) et kurtosis ≈ −1,5 (distribution platykurtique — la sinusoïde passe plus de temps près de ses extrema qu’autour de zéro).</p>
+<p>Pour un bruit gaussien : asymétrie ≈ 0 et kurtosis ≈ 0 (par définition de la distribution normale).</p>
+<p>Des valeurs d’asymétrie ou de kurtosis élevées dans un signal réel peuvent indiquer des artefacts (pics transitoires, saturation du capteur) qu’il faut investiguer avant l’analyse spectrale.</p>
+</div>
+</div>
+</section>
+<section id="section-2-structure-fréquentielle" class="level3" data-number="9.5.3">
+<h3 data-number="9.5.3" class="anchored" data-anchor-id="section-2-structure-fréquentielle"><span class="header-section-number">9.5.3</span> Section 2 — Structure fréquentielle</h3>
+<div id="fig-interpr-struct" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-interpr-struct-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap8/f84b.png" class="img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-interpr-struct-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.5: Interprétation des résultats de l’analyse spectrale : structure fréquentielle (voyelle synthétique)
+</figcaption>
+</figure>
+</div>
+<p>Cette section identifie la fréquence dominante et sa part d’énergie, et le nombre de fréquences nécessaires pour expliquer 95 % de l’énergie (indicateur de complexité). Quand <span class="math inline">\(f_s\)</span> est connu et qu’une périodicité nette est détectée, elle ajoute :</p>
+<ul>
+<li>F0 et la hauteur correspondante (registre typique d’une voix d’homme, de femme ou d’enfant) ;</li>
+<li>un rappel que les pics sont les harmoniques <span class="math inline">\(k \times F_0\)</span> ;</li>
+<li>pour un son (<span class="math inline">\(f_s \geq 8000\)</span> Hz), les formants F1 à F3 estimés par LPC, avec l’ordre du modèle utilisé.</li>
+</ul>
+<p>Si aucune périodicité n’est détectée entre 60 et 500 Hz (bruit, consonne, signal non vocal), la section le signale au lieu d’inventer une fondamentale.</p>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Retour sur l'exemple fil rouge">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Retour sur l’exemple fil rouge
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Si vous avez analysé votre voix, la Section 2 de l’interprétation situe votre hauteur d’après F0. Pour la voyelle synthétique (F0 ≈ 120 Hz), l’application indique « grave (registre typique d’une voix d’homme) » ; pour F0 = 220 Hz, elle indiquerait « moyenne (registre typique d’une voix de femme) ».</p>
+</div>
+</div>
+</section>
+<section id="section-3-complexité-spectrale" class="level3" data-number="9.5.4">
+<h3 data-number="9.5.4" class="anchored" data-anchor-id="section-3-complexité-spectrale"><span class="header-section-number">9.5.4</span> Section 3 — Complexité spectrale</h3>
+<div id="fig-interpr-complex" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-interpr-complex-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap8/f84c.jpg" class="img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-interpr-complex-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.6: Interprétation des résultats de l’analyse spectrale : complexité spectrale
+</figcaption>
+</figure>
+</div>
+<p>L’entropie spectrale H est calculée et présentée avec une barre de progression colorée (vert → orange → rouge) indiquant le niveau de complexité relatif au maximum théorique.</p>
+<p>Cette section permet de répondre à des questions comme : « Mon signal est-il structuré ou proche du bruit? » et « Quelle fraction du spectre est réellement occupée par des composantes significatives? »</p>
+</section>
+<section id="section-4-recommandations" class="level3" data-number="9.5.5">
+<h3 data-number="9.5.5" class="anchored" data-anchor-id="section-4-recommandations"><span class="header-section-number">9.5.5</span> Section 4 — Recommandations</h3>
+<div id="fig-interpr-recommand" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-interpr-recommand-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap8/f84d.jpg" class="img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-interpr-recommand-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.7: Interprétation des résultats de l’analyse spectrale : recommandations
+</figcaption>
+</figure>
+</div>
+<p>La section de recommandations est générée dynamiquement en fonction des caractéristiques observées. Elle couvre systématiquement :</p>
+<p><strong>Composante continue</strong> : si la DC est &gt; 2 %, recommande de centrer le signal.</p>
+<p><strong>Stationnarité</strong> : rappelle que la FFT suppose la stationnarité et suggère le spectrogramme si le signal évolue dans le temps.</p>
+<p><strong>Résolution fréquentielle</strong> : calcule <span class="math inline">\(\Delta f = f_s / N\)</span> en Hz (si <span class="math inline">\(f_s\)</span> est fourni) et indique comment l’améliorer.</p>
+<p><strong>Fuite spectrale</strong> : suggère de cocher l’affichage du spectre avec fenêtre de Hanning si des lobes secondaires sont visibles autour des pics.</p>
+<p><strong>Reconstruction</strong> : indique le nombre de fréquences qui portent 95 % de l’énergie et la plus haute d’entre elles. Ces fréquences ne sont pas forcément les plus basses : un passe-bas ne les conserve que si sa coupure dépasse cette plus haute fréquence.</p>
+<p><strong>Signal audio</strong> : pour les enregistrements sonores, rappelle la plage de Nyquist et si la totalité de la plage audible (20–20 000 Hz) est couverte.</p>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Utiliser les recommandations comme liste de vérification">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Utiliser les recommandations comme liste de vérification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Avant de publier une analyse spectrale dans un article ou un rapport, passez en revue les quatre sections du rapport d’interprétation :</p>
+<ol type="1">
+<li>Y a-t-il une composante DC à retirer?</li>
+<li>Le signal est-il stationnaire? Sinon, le spectre global suffit-il?</li>
+<li>La résolution fréquentielle est-elle suffisante pour distinguer les composantes d’intérêt?</li>
+<li>Ai-je appliqué un fenêtrage approprié?</li>
+</ol>
+<p>Ces questions correspondent aux étapes standard d’un protocole d’analyse spectrale rigoureux en traitement du signal.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-protocole" class="level2" data-number="9.6">
+<h2 data-number="9.6" class="anchored" data-anchor-id="sec-protocole"><span class="header-section-number">9.6</span> Protocole d’analyse recommandé</h2>
+<p>Voici une séquence d’analyse complète, applicable à n’importe quel signal réel avec cette application :</p>
+<p><strong>Étape 1 — Chargement et inspection</strong></p>
+<p>Chargez le signal, vérifiez la card d’information (durée, plage d’amplitude), et examinez le graphique temporel. Cherchez les artefacts évidents (pics isolés, saturation, segments manquants).</p>
+<p><strong>Étape 2 — Vérification de la stationnarité</strong></p>
+<p>Revenez à l’onglet <strong>Analyse spectrale → Stationnarité</strong>. Si les tests concluent à la non-stationnarité, passez directement au spectrogramme pour une analyse locale.</p>
+<p><strong>Étape 3 — Analyse spectrale globale</strong></p>
+<p>Examinez les spectres d’amplitude et de puissance. Identifiez les pics principaux dans le tableau. Notez les fréquences dominantes et leurs parts d’énergie.</p>
+<p><strong>Étape 4 — Filtrage si nécessaire</strong></p>
+<p>Appliquez un filtre pour isoler la bande d’intérêt ou éliminer le bruit. Vérifiez que le signal filtré a le comportement attendu et que le résidu contient principalement du bruit.</p>
+<p><strong>Étape 5 — Analyse temps-fréquence</strong></p>
+<p>Examinez le spectrogramme pour détecter les évolutions temporelles. Complétez avec la décomposition en ondelettes si le signal est multi-échelles.</p>
+<p><strong>Étape 6 — Interprétation</strong></p>
+<p>Lisez le rapport d’interprétation automatique. Complétez avec votre connaissance du domaine pour interpréter les fréquences identifiées dans leur contexte physique, biologique ou économique.</p>
+</section>
+<section id="à-retenir" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="à-retenir">À retenir</h2>
+<div class="callout callout-style-simple callout-note callout-titled" title="À retenir">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>À retenir
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Renseignez <span class="math inline">\(f_s\)</span> : les axes passent en secondes et en hertz.</li>
+<li>Pour un son voisé, les pics du spectre sont la fondamentale et ses <strong>harmoniques</strong> ; les <strong>formants</strong> sont les bosses de l’enveloppe (LPC).</li>
+<li>F0 s’estime mieux par autocorrélation que par le premier pic du spectre.</li>
+<li>La fenêtre de Hanning sert à afficher un spectre plus propre, pas à filtrer.</li>
+<li>Suivez le protocole : inspection, stationnarité, spectre, filtrage, temps-fréquence, interprétation.</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Testez-vous (cliquez pour afficher les réponses)">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Testez-vous (cliquez pour afficher les réponses)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><em>F0 = 150 Hz. Où se trouvent les trois premières harmoniques ?</em> — 150, 300 et 450 Hz.</li>
+<li><em>Un pic à 750 Hz dans le spectre d’une voix à F0 = 150 Hz est-il un formant ?</em> — C’est l’harmonique k = 5 ; il peut se trouver <em>dans</em> un formant, mais le formant se lit sur l’enveloppe.</li>
+<li><em>Pourquoi ne pas filtrer un signal après l’avoir multiplié par une fenêtre ?</em> — La fenêtre écrase ses bords : le signal reconstruit serait déformé.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+<section id="exercices" class="level2" data-number="9.7">
+<h2 data-number="9.7" class="anchored" data-anchor-id="exercices"><span class="header-section-number">9.7</span> Exercices</h2>
+<p><strong>Exercice 8.1 — Signal vocal</strong></p>
+<p>Enregistrez 5 secondes de votre voix (voyelle « a » tenue) avec Audacity et exportez en WAV.</p>
+<ol type="a">
+<li>Chargez le fichier dans l’application. Quelle est la <span class="math inline">\(f_s\)</span> détectée?</li>
+<li>Relevez F0 et les formants F1, F2 dans le tableau des pics. Les pics principaux sont-ils bien des harmoniques de F0 ? Quel est votre registre vocal selon F0 ?</li>
+<li>Appliquez un filtre passe-bas à 4000 Hz. Le signal filtré sonne-t-il différemment à l’oreille si vous l’écoutez dans Audacity?</li>
+<li>Comparez l’entropie spectrale de votre voyelle avec celle d’un segment de silence. Laquelle est plus élevée? Pourquoi?</li>
+</ol>
+<p><strong>Exercice 8.2 — Données financières</strong></p>
+<p>Téléchargez 2 ans de données boursières quotidiennes d’une action de votre choix depuis Yahoo Finance (CSV, colonne « Clôture »).</p>
+<ol type="a">
+<li>Chargez le CSV. Quelle est la fréquence d’échantillonnage appropriée (1 donnée par jour de bourse)?</li>
+<li>Testez la stationnarité. Résultat des tests ADF et KPSS?</li>
+<li>Si le signal est non-stationnaire, différenciez-le (<span class="math inline">\(\Delta x_t =
+x_t - x_{t-1}\)</span> — vous pouvez le faire en R et recharger le CSV). Les rendements journaliers sont-ils stationnaires?</li>
+<li>Dans le spectre des rendements, y a-t-il des fréquences dominantes? Correspondent-elles à des cycles économiques connus (semaine, mois, trimestre)?</li>
+</ol>
+<p><strong>Exercice 8.3 — Signal ECG</strong></p>
+<p>Téléchargez un ECG court depuis PhysioNet (physionet.org → MIT-BIH Arrhythmia Database → n’importe quel enregistrement en CSV).</p>
+<ol type="a">
+<li>Chargez le fichier avec <span class="math inline">\(f_s = 360\)</span> Hz (fréquence standard de cette base).</li>
+<li>Repérez le pic le plus bas du spectre (vers 1 Hz) : c’est la fréquence cardiaque <span class="math inline">\(f_c\)</span>. L’estimateur automatique de F0 ne s’applique pas ici, car il cherche une voix (60 à 500 Hz). Calculez la fréquence cardiaque en battements par minute : <span class="math inline">\(\text{BPM} = f_c \times 60\)</span>.</li>
+<li>Appliquez un filtre passe-bande [0,5 ; 40] Hz — le filtre standard pour l’ECG clinique. Le complexe QRS est-il encore visible?</li>
+<li>Examinez le spectrogramme avec une fenêtre de 256 points. La structure spectrale est-elle stable dans le temps (stationnarité) ou varie-t-elle?</li>
+</ol>
+<p><strong>Exercice 8.4 — Signal de votre choix</strong></p>
+<p>Choisissez un signal issu de votre domaine de recherche ou d’intérêt. Appliquez le <strong>protocole d’analyse complet</strong> en 6 étapes (<a href="#sec-protocole" class="quarto-xref"><span>Section 9.6</span></a>). Rédigez un paragraphe d’interprétation des résultats comme vous le feriez dans un article scientifique, en précisant :</p>
+<ol type="a">
+<li>La nature du signal et sa provenance</li>
+<li>Les fréquences dominantes et leur interprétation physique/biologique/économique</li>
+<li>La stationnarité du signal et ses implications</li>
+<li>Les recommandations issues du rapport d’interprétation automatique que vous avez appliquées</li>
+</ol>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-3blue1brown2018" class="csl-entry" role="listitem">
+3Blue1Brown. 2018. <em>But what is the <span>Fourier</span> Transform? A visual introduction</em>. <a href="https://www.youtube.com/watch?v=spUNpyF58BY">https://www.youtube.com/watch?v=spUNpyF58BY</a>.
+</div>
+<div id="ref-wavelets2021" class="csl-entry" role="listitem">
+Aldrich, Eric. 2021. <em>wavelets: Functions for Computing Wavelet Filters, Wavelet Transforms and Multiresolution Analyses</em>. <a href="https://CRAN.R-project.org/package=wavelets">https://CRAN.R-project.org/package=wavelets</a>.
+</div>
+<div id="ref-bracewell2000" class="csl-entry" role="listitem">
+Bracewell, Ronald N. 2000. <em>The Fourier Transform and Its Applications</em>. 3ᵉ éd. McGraw-Hill.
+</div>
+<div id="ref-shiny2023" class="csl-entry" role="listitem">
+<span class="nocase">Chang, Winston et al.</span> 2023. <em>shiny: Web Application Framework for R</em>. Posit Software, PBC. <a href="https://CRAN.R-project.org/package=shiny">https://CRAN.R-project.org/package=shiny</a>.
+</div>
+<div id="ref-cooley1965" class="csl-entry" role="listitem">
+Cooley, James W., et John W. Tukey. 1965. <span>«&nbsp;An Algorithm for the Machine Calculation of Complex <span>Fourier</span> Series&nbsp;»</span>. <em>Mathematics of Computation</em> 19 (90): 297‑301. <a href="https://doi.org/10.2307/2003354">https://doi.org/10.2307/2003354</a>.
+</div>
+<div id="ref-dcstats2026" class="csl-entry" role="listitem">
+Coulombe, Daniel. 2026. <em><span>DCStats</span> — Portail de formation statistique</em>. <a href="https://dcstats.org">https://dcstats.org</a>.
+</div>
+<div id="ref-dickey1979" class="csl-entry" role="listitem">
+Dickey, David A., et Wayne A. Fuller. 1979. <span>«&nbsp;Distribution of the Estimators for Autoregressive Time Series with a Unit Root&nbsp;»</span>. <em>Journal of the American Statistical Association</em> 74 (366): 427‑31.
+</div>
+<div id="ref-gabor1946" class="csl-entry" role="listitem">
+Gabor, Dennis. 1946. <span>«&nbsp;Theory of Communication&nbsp;»</span>. <em>Journal of the Institution of Electrical Engineers</em> 93 (26): 429‑57.
+</div>
+<div id="ref-physionet2000" class="csl-entry" role="listitem">
+<span class="nocase">Goldberger, Ary L. et al.</span> 2000. <span>«&nbsp;<span>PhysioBank</span>, <span>PhysioToolkit</span>, and <span>PhysioNet</span>: Components of a New Research Resource for Complex Physiologic Signals&nbsp;»</span>. In <em>Circulation</em>, No. 23, vol. 101. <a href="https://physionet.org">https://physionet.org</a>.
+</div>
+<div id="ref-hamilton1994" class="csl-entry" role="listitem">
+Hamilton, James D. 1994. <em>Time Series Analysis</em>. Princeton University Press.
+</div>
+<div id="ref-numpy2020" class="csl-entry" role="listitem">
+<span class="nocase">Harris, Charles R. et al.</span> 2020. <em><span>NumPy</span>: Array Computing for Python</em>. <a href="https://numpy.org/doc/stable/reference/routines.fft.html">https://numpy.org/doc/stable/reference/routines.fft.html</a>.
+</div>
+<div id="ref-harris1978" class="csl-entry" role="listitem">
+Harris, Fredric J. 1978. <span>«&nbsp;On the Use of Windows for Harmonic Analysis with the Discrete <span>F</span>ourier Transform&nbsp;»</span>. <em>Proceedings of the IEEE</em> 66 (1): 51‑83. <a href="https://doi.org/10.1109/PROC.1978.10837">https://doi.org/10.1109/PROC.1978.10837</a>.
+</div>
+<div id="ref-kwiatkowski1992" class="csl-entry" role="listitem">
+Kwiatkowski, Denis, Peter C. B. Phillips, Peter Schmidt, et Yongcheol Shin. 1992. <span>«&nbsp;Testing the Null Hypothesis of Stationarity Against the Alternative of a Unit Root&nbsp;»</span>. <em>Journal of Econometrics</em> 54: 159‑78.
+</div>
+<div id="ref-signal2023" class="csl-entry" role="listitem">
+<span class="nocase">Ligges, Uwe et al.</span> 2023. <em>signal: Signal Processing</em>. <a href="https://CRAN.R-project.org/package=signal">https://CRAN.R-project.org/package=signal</a>.
+</div>
+<div id="ref-tuneR2023" class="csl-entry" role="listitem">
+Ligges, Uwe. 2023. <em>tuneR: Analysis of Music and Speech</em>. <a href="https://CRAN.R-project.org/package=tuneR">https://CRAN.R-project.org/package=tuneR</a>.
+</div>
+<div id="ref-mallat2009" class="csl-entry" role="listitem">
+Mallat, Stéphane. 2009. <em>A Wavelet Tour of Signal Processing : The Sparse Way</em>. 3ᵉ éd. Academic Press.
+</div>
+<div id="ref-markel1976" class="csl-entry" role="listitem">
+Markel, John D., et Augustine H. Gray. 1976. <em>Linear Prediction of Speech</em>. Springer.
+</div>
+<div id="ref-librosa2015" class="csl-entry" role="listitem">
+<span class="nocase">McFee, Brian et al.</span> 2015. <em>librosa: Audio and Music Signal Analysis in Python</em>. <a href="https://librosa.org">https://librosa.org</a>.
+</div>
+<div id="ref-oppenheim2010" class="csl-entry" role="listitem">
+Oppenheim, Alan V., et Ronald W. Schafer. 2010. <em>Discrete-Time Signal Processing</em>. 3ᵉ éd. Prentice Hall.
+</div>
+<div id="ref-percival1993" class="csl-entry" role="listitem">
+Percival, Donald B., et Andrew T. Walden. 1993. <em>Spectral Analysis for Physical Applications</em>. Cambridge University Press.
+</div>
+<div id="ref-proakis2021" class="csl-entry" role="listitem">
+Proakis, John G., et Dimitris G. Manolakis. 2021. <em>Digital Signal Processing : Principles, Algorithms, and Applications</em>. 5ᵉ éd. Prentice Hall.
+</div>
+<div id="ref-rcore2024" class="csl-entry" role="listitem">
+R Core Team. 2024. <em>R: A Language and Environment for Statistical Computing</em>. R Foundation for Statistical Computing. <a href="https://www.R-project.org">https://www.R-project.org</a>.
+</div>
+<div id="ref-shannon1948" class="csl-entry" role="listitem">
+Shannon, Claude E. 1948. <span>«&nbsp;A Mathematical Theory of Communication&nbsp;»</span>. <em>Bell System Technical Journal</em> 27: 379‑423.
+</div>
+<div id="ref-smith1997" class="csl-entry" role="listitem">
+Smith, Steven W. 1997. <em>The Scientist and Engineer’s Guide to Digital Signal Processing</em>. California Technical Publishing. <a href="https://www.dspguide.com">https://www.dspguide.com</a>.
+</div>
+<div id="ref-takens1981" class="csl-entry" role="listitem">
+Takens, Floris. 1981. <span>«&nbsp;Detecting Strange Attractors in Turbulence&nbsp;»</span>. In <em>Dynamical Systems and Turbulence, Warwick 1980</em>, vol. 898. Lecture Notes in Mathematics. Springer.
+</div>
+<div id="ref-tseries2023" class="csl-entry" role="listitem">
+Trapletti, Adrian, et Kurt Hornik. 2023. <em>tseries: Time Series Analysis and Computational Finance</em>. <a href="https://CRAN.R-project.org/package=tseries">https://CRAN.R-project.org/package=tseries</a>.
+</div>
+<div id="ref-scipy2020" class="csl-entry" role="listitem">
+<span class="nocase">Virtanen, Pauli et al.</span> 2020. <em><span>SciPy</span>: Fundamental Algorithms for Scientific Computing in Python</em>. <a href="https://docs.scipy.org/doc/scipy/reference/signal.html">https://docs.scipy.org/doc/scipy/reference/signal.html</a>.
+</div>
+<div id="ref-voss1975" class="csl-entry" role="listitem">
+Voss, Richard F., et John Clarke. 1975. <span>«&nbsp;<span>"</span><span class="math inline">\(1/f\)</span> noise<span>"</span> in Music and Speech&nbsp;»</span>. <em>Nature</em> 258: 317‑18. <a href="https://doi.org/10.1038/258317a0">https://doi.org/10.1038/258317a0</a>.
+</div>
+<div id="ref-welch1967" class="csl-entry" role="listitem">
+Welch, Peter D. 1967. <span>«&nbsp;The Use of Fast <span>F</span>ourier Transform for the Estimation of Power Spectra: A Method Based on Time Averaging over Short, Modified Periodograms&nbsp;»</span>. <em>IEEE Transactions on Audio and Electroacoustics</em> 15 (2): 70‑73. <a href="https://doi.org/10.1109/TAU.1967.1161901">https://doi.org/10.1109/TAU.1967.1161901</a>.
+</div>
+<div id="ref-wiener1949" class="csl-entry" role="listitem">
+Wiener, Norbert. 1949. <em>Extrapolation, Interpolation, and Smoothing of Stationary Time Series</em>. MIT Press.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./ch07_avance.html" class="pagination-link" aria-label="Analyses avancées">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Analyses avancées</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./annexe_solutions.html" class="pagination-link" aria-label="Solutionnaire des exercices">
+        <span class="nav-page-text">Solutionnaire des exercices</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

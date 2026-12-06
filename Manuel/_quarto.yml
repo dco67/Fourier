@@ -1,0 +1,85 @@
+
+project:
+  type: book
+  output-dir: _book
+
+lang: fr
+
+crossref:
+  fig-title: Figure
+  tbl-title: Tableau
+  fig-prefix: figure
+  tbl-prefix: tableau
+
+book:
+  title: "La Transformée de Fourier"
+  subtitle: "Guide d'utilisation de l'application Shiny"
+  output-file: "ManuelFFT"
+  author: "Daniel Coulombe, Ph.D."
+  date: "2026-12-06"
+  date-format: "MMMM YYYY"
+  language: fr
+
+  cover-image: cover.png
+  cover-image-alt: "Couverture du manuel La Transformée de Fourier"
+
+  downloads: [pdf, epub]
+
+  chapters:
+    - index.qmd
+    - ch01_introduction.qmd
+    - ch02_concepts.qmd
+    - ch03_signal.qmd
+    - ch04_analyse.qmd
+    - ch05_filtrage.qmd
+    - ch06_theoremes.qmd
+    - ch07_avance.qmd
+    - ch08_reel.qmd
+
+  appendices:
+    - annexe_solutions.qmd
+    - references.qmd
+
+format:
+  html:
+    theme: flatly
+    code-fold: false
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    lang: fr
+    fig-align: center
+    fig-cap-location: bottom
+    callout-appearance: simple
+
+  pdf:
+    lang: fr
+    documentclass: scrbook
+    prefer-html: true
+    papersize: letter
+    geometry:
+      - top=2.5cm
+      - bottom=2.5cm
+      - left=3cm
+      - right=2cm
+    toc: true
+    number-sections: true
+    colorlinks: true
+    fig-align: center
+    include-in-header:
+      text: |
+        \usepackage{eso-pic}
+    include-before-body: cover.tex
+
+  epub:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+
+execute:
+  echo: false
+  warning: false
+  message: false
+
+bibliography: references.bib
+nocite: '@*'

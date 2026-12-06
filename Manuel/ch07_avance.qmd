@@ -1,0 +1,616 @@
+# Analyses avancées {#sec-avance}
+
+```{r}
+#| include: false
+source("_common.R")
+G <- setNames(lapply(c(8, 64, 256, 512), function(n) gabor_widths(win_hanning(n))), c(8, 64, 256, 512))
+BR <- setNames(lapply(c(-2, -1, 0, 1, 2), bruit_rep), c(-2, -1, 0, 1, 2))
+wn <- mean(sapply(1:200, function(i) { set.seed(i); entropie_spectrale(compute_spectrum(rnorm(512)))$H_norm }))
+Hs05 <- entropie_spectrale(compute_spectrum(sig_preset("Simple (2 composantes)", bruit = 0.5)$signal))$H_norm
+Hal  <- entropie_spectrale(compute_spectrum(sig_preset("Simple (2 composantes)", bruit = 0, aligner = TRUE)$signal))$H_norm
+```
+
+Ce chapitre correspond à l'onglet **🔬 Avancé** de l'application, qui
+contient sept sous-onglets : **Spectrogramme**, **Principe d'incertitude**,
+**Ondelettes**, **Attracteur & Phase**, **Entropie spectrale**,
+**Bruit coloré**, et **Comparaison**. Ces outils s'adressent aux signaux
+qui dépassent les hypothèses de la TF classique — non-stationnarité,
+comportement chaotique, complexité variable — et aux chercheurs qui ont besoin
+d'un diagnostic spectral approfondi.
+
+## Le spectrogramme (TFCT) {#sec-spectrogramme}
+
+### Motivation — la TF ne suffit plus
+
+La TF calcule un spectre *global* sur toute la durée du signal. Pour un
+signal dont la structure fréquentielle évolue dans le temps — la parole,
+un séisme, un signal cardiaque pathologique — ce spectre global efface
+l'information dynamique. On a besoin d'une représentation **temps-fréquence**.
+
+### La Transformée de Fourier à Court Terme
+
+La **Transformée de Fourier à Court Terme** (TFCT, ou STFT en anglais)
+divise le signal en segments courts qui se chevauchent et calcule une FFT
+sur chacun :
+
+$$\text{TFCT}(t, f) = \int_{-\infty}^{+\infty} x(\tau)\, w(\tau - t)\, e^{-2\pi i f \tau}\, d\tau$$
+
+où $w(\tau - t)$ est une fenêtre glissante centrée en $t$. Le résultat est
+une fonction de **deux variables** : le temps $t$ et la fréquence $f$.
+
+Le **spectrogramme** est la représentation visuelle de $|\text{TFCT}(t,f)|^2$
+sous forme de carte de chaleur : l'axe horizontal est le temps, l'axe
+vertical est la fréquence, et la couleur indique la puissance locale.
+
+::: {.callout-tip title="Lire un spectrogramme"}
+Dans le sous-onglet **Spectrogramme**, chargez l'exemple **Signal sismique**.
+Les **lignes horizontales jaunes** révèlent les fréquences dominantes du
+signal — constantes dans le temps, puisque nos exemples sont des sommes de
+sinusoïdes stationnaires. Un vrai séisme, où les ondes P précèdent les
+ondes S, donnerait au contraire des bandes qui apparaissent et disparaissent.
+
+La couleur indique l'intensité :
+- **Jaune/vert vif** = fréquence fortement présente
+- **Bleu/violet** = fréquence absente ou très faible
+
+Pour observer une vraie évolution temporelle des fréquences, utilisez
+l'onglet **📂 Signal réel** avec un enregistrement vocal: les formants
+se déplacent verticalement d'un phonème à l'autre. Pour un signal vocal
+(fs = 44 100 Hz), réglez la **fréquence max à 5 000 Hz**: l'essentiel
+de l'information vocale se trouve dans cette plage.
+
+![Spectrogramme du signal sismique — lignes horizontales jaunes 
+correspondant aux composantes sinusoïdales stationnaires
+](./images/Chap7/f71.jpg){#fig-spectrogramme width=90%}
+:::
+
+### Le paramètre clé — la taille de fenêtre
+
+Le contrôle **Taille de fenêtre** détermine le compromis temps-fréquence
+(principe d'incertitude, Section suivante) :
+
+- **Fenêtre courte** : bonne résolution temporelle (on voit précisément
+  *quand* quelque chose se passe), mauvaise résolution fréquentielle (les
+  fréquences sont floues)
+- **Fenêtre longue** : bonne résolution fréquentielle (les fréquences sont
+  précises), mauvaise résolution temporelle (on ne voit plus *quand*)
+
+Il n'y a pas de valeur universellement optimale — le choix dépend de ce
+qu'on cherche à observer dans le signal.
+
+## Le principe d'incertitude de Gabor {#sec-incertitude}
+
+### Énoncé
+
+$$\boxed{\Delta t \cdot \Delta f \geq \frac{1}{4\pi} \approx 0{,}080}$$
+
+Le produit de la **résolution temporelle** $\Delta t$ et de la **résolution
+fréquentielle** $\Delta f$ ne peut jamais être inférieur à $1/(4\pi)$.
+Cette borne est atteinte uniquement par la gaussienne.
+
+### Ce que le slider démontre
+
+Dans le sous-onglet **Principe d'incertitude**, le slider contrôle la taille
+de la fenêtre d'analyse. Trois graphiques s'affichent :
+
+**Fenêtre temporelle** : la forme de la fenêtre de Hann et sa largeur
+effective $\Delta t$, l'**écart-type** de $t$ pondéré par $w(t)^2$.
+
+**Résolution fréquentielle** : la réponse en fréquence de la fenêtre et sa
+largeur $\Delta f$, l'**écart-type** de $f$ pondéré par $|W(f)|^2$ sur tout
+le spectre (fréquences négatives comprises).
+
+**Produit $\Delta t \cdot \Delta f$** : l'évolution du produit en fonction
+de la taille de fenêtre. La ligne pointillée indique la borne $1/(4\pi)$.
+
+Mesurées ainsi, les deux largeurs sont exactement celles de l'inégalité de
+Gabor. Le résultat est frappant : le produit est **pratiquement constant**.
+
+| Taille | $\Delta t$ (points) | $\Delta f$ (cycle/point) | $\Delta t \cdot \Delta f$ |
+|:---:|:---:|:---:|:---:|
+| 8 | `r fr(G[["8"]]$dt, 2)` | `r fr(G[["8"]]$df, 5)` | `r fr(G[["8"]]$prod, 4)` |
+| 64 | `r fr(G[["64"]]$dt, 2)` | `r fr(G[["64"]]$df, 5)` | `r fr(G[["64"]]$prod, 4)` |
+| 256 | `r fr(G[["256"]]$dt, 2)` | `r fr(G[["256"]]$df, 5)` | `r fr(G[["256"]]$prod, 4)` |
+| 512 | `r fr(G[["512"]]$dt, 2)` | `r fr(G[["512"]]$df, 5)` | `r fr(G[["512"]]$prod, 4)` |
+
+: Largeurs de la fenêtre de Hann et leur produit {#tbl-gabor}
+
+Allonger la fenêtre ne « bat » pas la borne : on échange simplement de la
+résolution temporelle contre de la résolution fréquentielle, à produit
+constant. C'est la **forme** de la fenêtre, et non sa longueur, qui fixe le
+produit ; celui de Hann est environ 3 % au-dessus de la borne.
+
+::: {.callout-note title="Analogie avec la mécanique quantique"}
+En mécanique quantique, le principe d'incertitude de Heisenberg stipule que
+la position $\Delta x$ et la quantité de mouvement $\Delta p$ d'une particule
+satisfont $\Delta x \cdot \Delta p \geq \hbar/2$. Ce n'est pas une coïncidence
+— les deux principes découlent de la même propriété mathématique de la TF
+appliquée aux fonctions d'onde quantiques et aux signaux temporels.
+
+La TF est profondément inscrite dans la structure de la physique — pas
+seulement comme outil de calcul, mais comme contrainte fondamentale de la
+nature.
+:::
+
+::: {.callout-tip title="Vérifier la borne de Gabor-Heisenberg"}
+Déplacez le curseur de la valeur minimale (8 points) à la valeur maximale
+(512 points). Observez que $\Delta t$ grandit et que $\Delta f$ rétrécit
+dans la même proportion, tandis que le produit reste collé à environ 0,082,
+juste au-dessus de la ligne pointillée ($1/(4\pi) \approx 0{,}0796$).
+
+![Principe d'incertitude : fenêtre temporelle, résolution fréquentielle et produit $\Delta t \cdot \Delta f$ en fonction de la taille de fenêtre (fenêtre de 64 points)](./images/Chap7/f72.png){#fig-incertitude width=90%}
+:::
+
+## La décomposition en ondelettes {#sec-ondelettes}
+
+### Limitation du spectrogramme
+
+Le spectrogramme utilise des fenêtres de taille fixe — le même compromis
+temps-fréquence pour toutes les fréquences. Or, pour analyser un signal
+efficacement, on voudrait une **haute résolution temporelle aux hautes
+fréquences** (les événements rapides) et une **haute résolution fréquentielle
+aux basses fréquences** (les tendances lentes).
+
+C'est précisément ce qu'offrent les **ondelettes**.
+
+### Le principe des ondelettes
+
+Une ondelette est une petite oscillation localisée dans le temps et en
+fréquence. La décomposition en ondelettes analyse le signal à différentes
+**échelles** (inverses des fréquences), chacune avec sa propre résolution
+temps-fréquence :
+
+- **Échelles fines** (haute fréquence) : fenêtres courtes, bonne résolution
+  temporelle
+- **Échelles grossières** (basse fréquence) : fenêtres longues, bonne
+  résolution fréquentielle
+
+::: {.callout-note title="TF vs TFCT vs Ondelettes — récapitulatif"}
+| Méthode | Résolution temporelle | Résolution fréquentielle | Application typique |
+|:---|:---:|:---:|:---|
+| TF globale | Nulle | Maximale | Signal stationnaire |
+| TFCT | Fixe | Fixe | Signal localement stationnaire |
+| Ondelettes | Variable | Variable | Signal non-stationnaire multi-échelles |
+
+: Comparaison des méthodes d'analyse temps-fréquence {#tbl-methodes}
+:::
+
+### Les familles d'ondelettes
+
+L'application propose quatre familles :
+
+**Haar** : la plus simple — une fonction en escalier (montée puis descente).
+Discontinue, idéale pour les signaux carrés et les détections de ruptures
+abruptes.
+
+**Daubechies 4 (d4)** : ondelette lisse à support compact. Bon compromis
+général pour la plupart des signaux. La « valeur par défaut » de nombreuses
+applications scientifiques.
+
+**Daubechies 6 (d6)** : plus régulière que d4, meilleure approximation des
+fonctions lisses. Légèrement plus coûteuse en calcul.
+
+**LA8** (*least asymmetric*, 8 coefficients) : la version « la moins
+asymétrique » des ondelettes de Daubechies de même longueur. Presque
+symétrique, elle a une phase presque linéaire, ce qui réduit les décalages
+entre les niveaux de décomposition ; c'est un choix courant pour aligner
+les coefficients sur le temps (Percival et Walden).
+
+### Lire la carte des coefficients
+
+Le graphique du sous-onglet **Ondelettes** affiche une carte couleur :
+
+- **Axe horizontal** : le temps (comme le spectrogramme)
+- **Axe vertical** : le niveau de décomposition (1 = hautes fréquences,
+  niveau max = basses fréquences)
+- **Couleur** : l'intensité des coefficients d'ondelette (jaune = fort,
+  violet = faible)
+
+Une tache jaune au niveau 1 (haut) indique un événement rapide localisé
+dans le temps. Une tache au niveau 4 ou 5 (bas) indique une structure lente.
+
+::: {.callout-tip title="Comparer TF, spectrogramme et ondelettes"}
+Chargez l'exemple **Signal sismique** et comparez les trois représentations :
+
+- **Spectre TF** (Analyse spectrale) : cinq pics, sans information de temps
+- **Spectrogramme** (Avancé) : cinq bandes horizontales, de résolution fixe
+- **Ondelettes** (Avancé) : les composantes rapides (0,20 et 0,30)
+  apparaissent dans les niveaux fins, en haut de la carte, les lentes (0,03
+  et 0,07) dans les niveaux grossiers, en bas
+
+Comme l'exemple est stationnaire, aucune de ces représentations ne montre
+d'évolution dans le temps : c'est avec un signal réel non stationnaire que
+le spectrogramme et les ondelettes prennent tout leur intérêt.
+
+![Carte des coefficients d'ondelette (Daubechies 4) pour le preset Signal 
+sismique — les niveaux supérieurs (hautes fréquences) révèlent les 
+événements rapides, les niveaux inférieurs (basses fréquences) la structure 
+lente du signal
+](./images/Chap7/f73.jpg){#fig-Ondelettes width=90%}
+:::
+
+## L'attracteur et le phase plot {#sec-attracteur}
+
+### La reconstruction de l'espace des phases
+
+Pour un signal scalaire $x(t)$, le **théorème de Takens** [@takens1981] stipule
+qu'on peut reconstruire la géométrie de l'espace des phases du système
+sous-jacent en formant des vecteurs décalés :
+
+$$\mathbf{v}(t) = (x(t),\ x(t+\tau),\ x(t+2\tau), \ldots)$$
+
+où $\tau$ est un **délai de reconstruction**. Pour deux dimensions :
+
+$$\text{Phase plot 2D} : (x(t),\ x(t+\tau))$$
+
+### Lecture du phase plot
+
+La forme du phase plot révèle la nature du signal :
+
+- **Ellipse** : signal sinusoïdal pur (un cercle si $\tau$ vaut un quart de
+  période)
+- **Tore** : somme de deux sinusoïdes de fréquences incommensurables (sans
+  rapport rationnel) ; en projection 2D, une figure qui remplit
+  progressivement une couronne
+- **Nuage structuré** : signal stochastique avec corrélation
+- **Attracteur étrange** : système chaotique — forme complexe, auto-similaire
+
+::: {.callout-tip title="Explorer les différents types de phase plot"}
+Comparez le phase plot pour différents presets avec $\tau = 5$ :
+
+- **Simple (2 composantes)** : boucles enroulées (projection d'un tore)
+- **Signal chaotique** : figure dense — mais attention, malgré son nom, cet
+  exemple est une somme de six sinusoïdes, donc **quasi périodique** et non
+  chaotique : sa trajectoire vit sur un tore de dimension 6, pas sur un
+  attracteur étrange
+- **ECG** : forme complexe reflétant ses cinq composantes
+
+Augmentez $\tau$ progressivement. Pour un signal sinusoïdal de fréquence
+$f_0$, le $\tau$ optimal est approximativement $\tau \approx 1/(4f_0)$ —
+il maximise l'indépendance entre $x(t)$ et $x(t+\tau)$.
+
+![Phase plot de Takens pour l'exemple Signal chaotique : représentation 2D $(x(t), x(t+\tau))$ et 3D $(x(t), x(t+\tau), x(t+2\tau))$ — la trajectoire remplit densément l'espace (signal quasi périodique bruité)](./images/Chap7/f74.jpg){#fig-attracteur width=90%}
+:::
+
+### L'attracteur 3D de Takens
+
+Le graphique 3D affiche $(x(t), x(t+\tau), x(t+2\tau))$ — une représentation
+encore plus riche de la géométrie sous-jacente. La couleur indique la
+progression temporelle (violet → jaune). Pour une sinusoïde, la courbe est
+une ellipse (fermée) dans l'espace 3D ; pour deux sinusoïdes
+incommensurables, elle s'enroule sur un tore ; pour un véritable système
+chaotique (attracteur de Lorenz, par exemple), elle dessine une structure
+fractale qui ne se referme jamais.
+
+## L'entropie spectrale {#sec-entropie}
+
+### Mesurer la complexité d'un signal
+
+L'**entropie spectrale** est une mesure de la complexité ou de l'uniformité
+de la distribution d'énergie dans le spectre. Elle s'inspire de l'entropie
+de Shannon en théorie de l'information :
+
+$$H = -\sum_{k} p_k \log_2 p_k$$
+
+où $p_k$ est la fraction de l'énergie totale portée par la fréquence $k$ du
+demi-spectre (fréquences $0$ à $0{,}5$, chacune comptée avec son miroir
+négatif — les $p_k$ somment exactement à 1).
+
+### Interprétation
+
+**$H \approx 0$** : toute l'énergie est concentrée dans une seule fréquence
+— une sinusoïde dont la fréquence tombe exactement sur la grille FFT.
+
+**$H = H_{\max} = \log_2 M$** ($M$ = nombre de fréquences du demi-spectre,
+$N/2 + 1$ pour $N$ pair) : énergie parfaitement uniforme. Un bruit blanc n'y
+arrive pas tout à fait : son périodogramme fluctue d'une fréquence à l'autre
+(@sec-bruit-colore), et il atteint en moyenne `r pct(wn)` de $H_{\max}$.
+
+La valeur normalisée $H/H_{\max} \times 100\%$ permet de comparer des signaux
+de longueurs différentes.
+
+::: {.callout-note title="Applications de l'entropie spectrale"}
+**Neurosciences** : l'entropie spectrale de l'EEG (électroencéphalogramme)
+change entre les états de veille, de sommeil léger et de sommeil profond.
+Elle sert d'indicateur de la profondeur de l'anesthésie : c'est le principe
+du module « Entropy » (indices *State* et *Response Entropy*), distinct de
+l'index BIS, qui repose sur d'autres mesures, dont le bispectre.
+
+**Géophysique** : l'entropie spectrale fait partie des descripteurs utilisés
+pour classer automatiquement les signaux sismiques (séismes, explosions,
+bruit ambiant), en complément d'autres caractéristiques.
+
+**Contrôle de qualité** : une machine en bon état de fonctionnement produit
+un signal vibratoire avec une entropie spectrale stable. Un défaut (roulement
+usé, déséquilibre) introduit de nouvelles fréquences et modifie l'entropie.
+:::
+
+::: {.callout-tip title="Comparer l'entropie des exemples"}
+Examinez l'entropie spectrale pour les cinq premiers exemples. Avec la
+graine 2026, $H/H_{\max}$ vaut `r pct(IND[["Simple (2 composantes)"]]$Hn, 0)`
+pour *Simple*, `r pct(IND[["ECG (électrocardiogramme)"]]$Hn, 0)` pour l'ECG
+et `r pct(IND[["Signal chaotique"]]$Hn, 0)` pour le *Signal chaotique*.
+
+Pourquoi *Simple*, avec deux sinusoïdes seulement, n'est-il pas proche de
+0 ? À cause de la fuite spectrale : chaque sinusoïde s'étale sur des
+dizaines de fréquences. Mettez le bruit à 0 et cochez **Aligner les
+fréquences sur la grille FFT** : $H/H_{\max}$ tombe à `r pct(Hal, 1)`.
+
+Augmentez ensuite progressivement le bruit : l'entropie augmente (à 0,5,
+*Simple* atteint `r pct(Hs05, 0)`), car le bruit ajoute de l'énergie à toutes
+les fréquences, rapprochant le spectre du bruit blanc.
+
+::: {layout-ncol=2}
+![Exemple **Simple (2 composantes)** — énergie concentrée sur deux pics, entropie relativement faible](./images/Chap7/f75.png){#fig-entropie-simple}
+
+![Exemple **Signal chaotique** — énergie répartie sur six pics, entropie plus élevée](./images/Chap7/f76.png){#fig-entropie-chaos}
+:::
+:::
+
+## Les bruits colorés {#sec-bruit-colore}
+
+### La couleur du bruit
+
+Les bruits naturels ne sont pas tous « blancs ». La plupart des bruits
+physiques ont une densité spectrale de puissance qui suit une loi de puissance :
+
+$$S(f) \propto f^{-\beta}$$
+
+Le paramètre $\beta$ détermine la « couleur » du bruit :
+
+| $\beta$ | Couleur | Spectre | Occurrence |
+|:---:|:---|:---|:---|
+| $-2$ | Violet | Hautes fréquences dominantes | Bruit de quantification |
+| $-1$ | Bleu | Légèrement croissant | Bruit de certains capteurs |
+| $0$ | Blanc | Plat | Bruit thermique (Johnson) |
+| $1$ | Rose | Décroissant en $1/f$ | Fluctuations biologiques, musique, finance |
+| $2$ | Rouge | Fortement décroissant | Mouvement brownien |
+
+: Les couleurs de bruit et leurs occurrences {#tbl-bruits}
+
+::: {.callout-note title="Le bruit rose — omniprésent en nature"}
+Le bruit rose ($\beta = 1$, aussi appelé bruit $1/f$) est remarquable par
+son ubiquité : on le retrouve dans les fluctuations du battement cardiaque,
+les variations du cours des actions, les fluctuations de luminosité des
+étoiles, les courants neuronaux, et même... la musique.
+
+Les physiciens Richard Voss et John Clarke ont montré en 1975 que les
+fluctuations de hauteur et d'intensité d'un grand nombre de pièces musicales,
+de styles et d'époques variés, suivent approximativement une loi $1/f$
+[@voss1975]. Ni trop prévisible (bruit rouge) ni trop
+aléatoire (bruit blanc), le bruit rose semble correspondre à une esthétique
+naturelle universelle.
+:::
+
+### La pente spectrale comme estimateur de $\beta$
+
+En échelle log-log, la relation $\log S(f) = -\beta \log f + C$ est une
+droite de pente $-\beta$. Le sous-onglet **Bruit coloré** affiche le spectre
+en log-log avec une régression linéaire superposée.
+
+L'estimateur $\hat{\beta}$ (pente estimée) est comparé au $\beta$ théorique.
+L'écart reflète la variabilité d'un seul tirage aléatoire — générez plusieurs
+fois pour voir cette variabilité.
+
+::: {.callout-tip title="Explorer les bruits colorés"}
+Déplacez le slider $\beta$ de $-2$ à $3$ et cliquez **Générer** à chaque
+étape. Observez :
+
+- Le signal temporel : le bruit rouge est très lisse (corrélé),
+  le bruit blanc est erratique, le bruit violet est haché
+- Le spectre log-log : la pente change de signe selon $\beta$
+- Le graphique de comparaison : les cinq couleurs côte à côte
+
+![Onglet Bruit coloré avec $\beta = 1$ (bruit rose) : signal, spectre log-log avec régression, comparaison des cinq couleurs, pente estimée, et distribution du périodogramme normalisé](./images/Chap7/f77.png){#fig-bruits-colores width=90%}
+:::
+
+### Le périodogramme est une variable aléatoire
+
+En régénérant le bruit plusieurs fois, deux constats surprennent :
+
+1. la pente estimée $\hat\beta$ est **juste en moyenne** : elle fluctue
+   autour de la vraie valeur ;
+2. le $R^2$ de la régression est **faible**, parfois presque nul.
+
+Le tableau suivant résume 200 tirages de 512 points pour chaque couleur :
+
+| $\beta$ | Moyenne de $\hat\beta$ | Écart-type de $\hat\beta$ | $R^2$ moyen |
+|:---:|:---:|:---:|:---:|
+| $-2$ | `r fr(BR[["-2"]]$beta_moy, 2)` | `r fr(BR[["-2"]]$beta_sd, 3)` | `r fr(BR[["-2"]]$R2, 2)` |
+| $-1$ | `r fr(BR[["-1"]]$beta_moy, 2)` | `r fr(BR[["-1"]]$beta_sd, 3)` | `r fr(BR[["-1"]]$R2, 2)` |
+| $0$ | `r fr(BR[["0"]]$beta_moy, 2)` | `r fr(BR[["0"]]$beta_sd, 3)` | `r fr(BR[["0"]]$R2, 2)` |
+| $1$ | `r fr(BR[["1"]]$beta_moy, 2)` | `r fr(BR[["1"]]$beta_sd, 3)` | `r fr(BR[["1"]]$R2, 2)` |
+| $2$ | `r fr(BR[["2"]]$beta_moy, 2)` | `r fr(BR[["2"]]$beta_sd, 3)` | `r fr(BR[["2"]]$R2, 2)` |
+
+: Régression log-log sur 200 tirages de bruit coloré (N = 512) {#tbl-bruit-rep}
+
+L'explication relève directement de la statistique. Pour un bruit gaussien,
+chaque ordonnée du périodogramme, divisée par la puissance théorique à cette
+fréquence, suit approximativement une **loi exponentielle de moyenne 1**
+(c'est-à-dire un $\chi^2$ à 2 degrés de liberté divisé par 2). Le dernier
+graphique de l'onglet le montre : l'histogramme du périodogramme normalisé
+épouse la courbe exponentielle.
+
+Trois conséquences :
+
+- **L'écart-type d'une loi exponentielle égale sa moyenne** : chaque point du
+  spectre est aussi incertain qu'il est grand. D'où l'aspect hérissé des
+  spectres observés.
+- **Cette dispersion ne diminue pas quand $N$ augmente** : on obtient plus de
+  fréquences, mais chacune reste aussi incertaine. Le périodogramme est un
+  estimateur **non convergent** de la densité spectrale.
+- **En échelle logarithmique, la dispersion est constante** (environ
+  0,56 en $\log_{10}$), quelle que soit la couleur. L'écart-type de $\hat\beta$
+  est donc le même pour toutes les valeurs de $\beta$ — le tableau le
+  confirme. Le $R^2$, lui, dépend de la pente : pour le bruit blanc, la
+  « vraie » pente est nulle et il ne reste que la dispersion, d'où un $R^2$
+  quasi nul ; pour $|\beta| = 2$, la pente domine la dispersion et le $R^2$
+  monte vers 0,7. **Un $R^2$ faible ne signifie pas une mauvaise estimation.**
+
+La pente, elle, est estimée sans biais notable parce qu'elle combine des
+centaines de fréquences : les erreurs se compensent. Pour obtenir un spectre
+lisse et fiable, on fait de même : on **moyenne** plusieurs périodogrammes
+calculés sur des segments du signal (méthode de Welch [@welch1967]) ou on
+lisse le périodogramme sur des fréquences voisines.
+
+::: {.callout-tip title="Expérience — variabilité d'échantillonnage"}
+Avec $\beta = 1$, cliquez **Générer** dix fois de suite. Observez :
+
+- $\hat{\beta}$ fluctue autour de 1, typiquement entre 0,8 et 1,2 ;
+- le $R^2$ reste modéré (autour de 0,35) ;
+- l'histogramme du périodogramme normalisé garde toujours la même forme
+  exponentielle.
+
+Passez à $N = 4096$ : la pente devient plus stable, mais l'histogramme ne
+se resserre pas.
+:::
+
+## Le mode comparaison {#sec-comparaison}
+
+### Comparer deux signaux
+
+Le sous-onglet **Comparaison** permet d'analyser simultanément deux signaux
+indépendants — chacun défini par sa fréquence dominante, son amplitude et
+son niveau de bruit. C'est l'outil idéal pour comparer deux conditions
+expérimentales.
+
+Quatre visualisations sont proposées :
+
+**Signaux temporels superposés** : signal A en bleu, signal B en rouge.
+La différence visuelle peut être trompeuse — deux signaux d'apparence
+similaire peuvent avoir des spectres très différents.
+
+**Spectres superposés** : les spectres d'amplitude avec remplissage
+semi-transparent. Les fréquences communes et les fréquences distinctes
+sont immédiatement visibles.
+
+**Différence spectrale** $|X_A(f)| - |X_B(f)|$ : les barres bleues indiquent
+les fréquences où A domine, les rouges où B domine. Un regard rapide sur
+ce graphique suffit à identifier les différences spectrales.
+
+**Tableau comparatif** : RMS, fréquence dominante, amplitude maximale et
+entropie spectrale pour chaque signal.
+
+::: {.callout-tip title="Cas d'usage — comparaison de conditions"}
+Configurez le signal A avec $f_A = 0{,}10$ (basse fréquence) et le signal B
+avec $f_B = 0{,}30$ (haute fréquence), avec des niveaux de bruit différents.
+Observez comment la différence spectrale (graphique bas gauche) identifie
+clairement quelle condition domine à chaque fréquence.
+
+Ce type d'analyse est courant en neurosciences (comparer deux conditions
+cognitives via l'EEG) ou en biomécanique (comparer deux modes de locomotion
+via l'accéléromètre).
+
+![Mode comparaison avec signal A ($f_A = 0{,}10$, basse fréquence) et 
+signal B ($f_B = 0{,}30$, haute fréquence) : signaux temporels superposés 
+(haut gauche), spectres d'amplitude (haut droite), différence spectrale 
+$|X_A(f)| - |X_B(f)|$ en bleu/rouge selon la condition dominante (bas gauche), 
+et tableau comparatif RMS, fréquence dominante et entropie (bas droite)
+](./images/Chap7/f79.jpg){#fig-comparaison width=90%}
+:::
+
+## À retenir {.unnumbered}
+
+::: {.callout-note title="À retenir"}
+- Le **spectrogramme** applique la FFT sur des fenêtres glissantes ; la taille
+  de fenêtre fixe le compromis temps-fréquence.
+- **Gabor** : $\Delta t \cdot \Delta f \geq 1/(4\pi)$, avec des largeurs
+  mesurées comme des écarts-types ; pour une forme de fenêtre donnée, le
+  produit est constant.
+- Les **ondelettes** adaptent la résolution à l'échelle : fine en temps pour
+  les hautes fréquences, fine en fréquence pour les basses.
+- L'**entropie spectrale** mesure la dispersion de l'énergie ; la fuite
+  spectrale et le bruit l'augmentent. Un bruit blanc atteint environ 92 % du
+  maximum.
+- Le **périodogramme** suit une loi exponentielle autour de la vraie densité :
+  il ne converge pas quand $N$ augmente ; on le lisse ou on le moyenne.
+:::
+
+::: {.callout-tip title="Testez-vous (cliquez pour afficher les réponses)" collapse="true"}
+1. *Doubler la taille de la fenêtre de Hann double $\Delta t$. Que devient
+   $\Delta f$ ?* — Il est divisé par deux ; le produit ne change pas.
+2. *Pourquoi le $R^2$ de la régression log-log est-il presque nul pour un
+   bruit blanc ?* — La vraie pente est nulle : il ne reste que la dispersion
+   (exponentielle) du périodogramme.
+3. *L'exemple « Signal chaotique » est-il chaotique ?* — Non : c'est une somme
+   de sinusoïdes, donc quasi périodique.
+:::
+
+## Exercices
+
+**Exercice 7.1 — Résolution du spectrogramme**
+
+Chargez le preset **Signal sismique**. Dans le spectrogramme, essayez
+les tailles de fenêtre 32, 128, et 512.
+
+(a) Pour quelle taille de fenêtre les fréquences dominantes sont-elles
+    les plus précises?
+(b) Pour quelle taille l'évolution temporelle est-elle la mieux visible?
+(c) Existe-t-il une taille qui optimise les deux simultanément? Justifiez
+    votre réponse à la lumière du principe d'incertitude.
+
+**Exercice 7.2 — Principe d'incertitude**
+
+Dans le sous-onglet **Principe d'incertitude** :
+
+(a) Notez $\Delta t$, $\Delta f$ et leur produit pour les fenêtres de
+    taille 8, 64, 256 et 512.
+(b) Le produit est-il constant ? décroissant ? croissant ?
+(c) Comment $\Delta t$ et $\Delta f$ évoluent-ils quand la taille double ?
+(d) Que faudrait-il changer pour se rapprocher davantage de la borne
+    $1/(4\pi)$ ?
+
+**Exercice 7.3 — Ondelettes vs spectrogramme**
+
+Pour le preset **ECG**, comparez la carte des coefficients d'ondelette (Haar
+vs Daubechies 4) avec le spectrogramme (fenêtre = 64).
+
+(a) Quelle méthode révèle le mieux la structure répétitive de l'ECG?
+(b) Les composantes hautes fréquences (pic R du complexe QRS) sont-elles
+    mieux localisées dans le spectrogramme ou dans les ondelettes?
+(c) Quel niveau de la décomposition en ondelettes correspond approximativement
+    à la fréquence fondamentale de l'ECG ($f \approx 0{,}015$)?
+
+**Exercice 7.4 — Entropie et complexité**
+
+(a) Relevez l'entropie spectrale pour les cinq premiers exemples (graine
+    2026) et remplissez le tableau suivant :
+
+| Preset | H (bits) | H/H_max (%) | Interprétation |
+|:---|:---:|:---:|:---|
+| Simple (2 comp.) | | | |
+| ECG | | | |
+| Signal sismique | | | |
+| Marché boursier | | | |
+| Signal chaotique | | | |
+
+(b) L'ordre des exemples selon l'entropie est-il cohérent avec votre
+    intuition sur leur complexité ? Comment expliquer la place du *Marché
+    boursier* ?
+(c) Réglez le bruit à 0,5 pour l'exemple Simple. L'entropie change-t-elle ?
+    De combien ?
+
+**Exercice 7.5 — Bruit coloré et pente spectrale**
+
+Pour $\beta \in \{-2, -1, 0, 1, 2\}$, notez la pente estimée $\hat{\beta}$
+et le R² de la régression log-log. Générez trois fois pour chaque valeur.
+
+(a) Quelle valeur de $\beta$ donne le R² le plus élevé ? le plus faible ?
+(b) La variabilité de $\hat\beta$ d'une génération à l'autre dépend-elle
+    de $\beta$ ? Que vous apprend le dernier graphique de l'onglet ?
+(c) Pourquoi le bruit rouge ($\beta = 2$) est-il parfois appelé
+    « mouvement brownien »?
+
+**Exercice 7.6 — Comparaison expérimentale**
+
+Simulez une comparaison de deux conditions expérimentales :
+
+- **Condition A** (repos) : $f_A = 0{,}05$, $A_A = 1$, Bruit = 0,1
+- **Condition B** (activité) : $f_B = 0{,}15$, $A_B = 1{,}5$, Bruit = 0,2
+
+(a) Dans la différence spectrale, identifiez les fréquences où A domine
+    et celles où B domine.
+(b) Comparez les entropies spectrales des deux conditions. Quelle
+    condition est plus « complexe »?
+(c) Si ces signaux représentaient des enregistrements EEG, que pourrait-on
+    conclure sur l'activité cérébrale entre les deux conditions?

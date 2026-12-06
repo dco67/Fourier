@@ -1,0 +1,457 @@
+# Les théorèmes fondamentaux {#sec-theoremes}
+
+```{r}
+#| include: false
+source("_common.R")
+G <- setNames(lapply(c(8, 64, 512), function(n) gabor_widths(win_hanning(n))), c(8, 64, 512))
+```
+
+Ce chapitre correspond à l'onglet **📐 Théorèmes** de l'application, qui
+contient cinq sous-onglets : **Décalage temporel**, **Dualité
+temps-fréquence**, **Convolution = Multiplication**, **Parseval**, et
+**Linéarité**. Ces théorèmes ne sont pas de simples curiosités
+mathématiques — ils constituent le fondement conceptuel de toutes les
+applications pratiques de la TF.
+
+## Le théorème de décalage temporel {#sec-decalage}
+
+### Énoncé
+
+$$\boxed{\mathcal{F}\{x(t - \tau)\} = e^{-2\pi i f \tau} \cdot X(f)}$$
+
+Décaler un signal de $\tau$ unités de temps **ne modifie pas le spectre
+d'amplitude**, mais **ajoute une phase linéaire** $-2\pi f \tau$ à chaque
+composante fréquentielle.
+
+### Démonstration intuitive
+
+Considérons une sinusoïde pure $x(t) = A\sin(2\pi f_0 t)$. Décaler ce
+signal de $\tau$ donne :
+
+$$x(t - \tau) = A\sin(2\pi f_0 (t - \tau)) = A\sin(2\pi f_0 t - 2\pi f_0 \tau)$$
+
+La fréquence $f_0$ est inchangée (même cycle par seconde), mais la phase
+a diminué de $2\pi f_0 \tau$. Le module de la TF, qui mesure l'amplitude,
+est identique. Seul l'argument (la phase) a changé.
+
+::: {.callout-note title="Interprétation physique"}
+Le décalage temporel est universel : tout système de mesure introduit un
+délai entre l'événement et la mesure. Ce théorème garantit que ce délai
+n'affecte pas l'analyse spectrale (amplitude), mais doit être pris en compte
+si la phase est importante (comme en géophysique pour localiser l'épicentre
+d'un séisme par la différence de temps d'arrivée entre stations).
+:::
+
+### Exploration interactive
+
+Dans le sous-onglet **Décalage temporel**, le curseur $\tau$ contrôle le
+décalage en points. Le décalage y est **circulaire** : les points qui sortent
+à droite rentrent à gauche. C'est exactement le cadre où le théorème est
+vrai pour la TFD, qui traite le signal comme périodique. Le bouton **▶** à droite du slider anime le décalage
+progressivement — c'est la démonstration la plus convaincante du théorème.
+
+Pour une illustration optimale, configurez d'abord le signal :
+**1 composante**, sans bruit, fréquence très basse ($f = 0{,}016$) — vous
+obtenez une sinusoïde claire dont le décalage est immédiatement visible.
+
+Trois graphiques s'affichent côte à côte :
+
+**Signal décalé** : le signal décalé (rouge) glisse progressivement vers
+la droite par rapport à l'original (bleu) à mesure que $\tau$ augmente. La forme est rigoureusement
+identique — seule la position dans le temps change.
+
+**Spectre d'amplitude** : les deux spectres se superposent exactement,
+quelle que soit la valeur de $\tau$. C'est la démonstration visuelle
+la plus frappante : le décalage temporel ne modifie pas le contenu
+fréquentiel du signal.
+
+**Spectre de phase** : la phase tourne progressivement avec $\tau$.
+La différence est proportionnelle à la fréquence et au décalage —
+exactement comme le prédit $-2\pi f \tau$.
+
+::: {.callout-tip title="Vérification numérique du déphasage"}
+Avec $f = 0{,}016$ et $\tau = 50$, le déphasage théorique est :
+$$\Delta\phi = -2\pi \times 0{,}016 \times 50 = -2\pi \times 0{,}8
+\approx -5{,}03 \text{ rad}$$
+Après repliement dans $[-\pi, \pi]$ (modulo $2\pi$) :
+$-5{,}03 + 2\pi \approx 1{,}25$ rad.
+Vérifiez cette valeur dans le graphique de phase à la fréquence $f = 0{,}016$.
+L'accord n'est qu'approximatif : $0{,}016 \times 512 = 8{,}19$ cycles, la
+fréquence ne tombe pas sur la grille FFT et la phase lue au pic est
+légèrement affectée par la fuite spectrale.
+
+![Décalage temporel avec τ = 50,
+f = 0,016, 1 composante sans bruit](./images/Chap6/f61.png){#fig-Decalage width=90%} 
+:::
+
+## Le théorème de dualité temps-fréquence {#sec-dualite}
+
+### Énoncé
+
+$$\boxed{\mathcal{F}\{x(at)\} = \frac{1}{|a|} X\!\left(\frac{f}{a}\right)}$$
+
+Le graphique de l'application trace $x(at)$. Avec $a > 1$, le signal est
+**comprimé** dans le temps (« joué plus vite ») et son spectre est **dilaté** :
+une composante de fréquence $f_0$ se retrouve à $a f_0$. Avec $a < 1$, le
+signal est étiré et le spectre comprimé : $f_0$ devient $a f_0 < f_0$. En
+effet, $X(f/a)$ atteint son maximum là où $f/a = f_0$, c'est-à-dire en
+$f = a f_0$.
+
+### Le principe d'incertitude
+
+Ce théorème est l'expression mathématique d'une limite fondamentale :
+**il est impossible d'avoir simultanément une haute résolution temporelle
+et une haute résolution fréquentielle**. C'est le **principe d'incertitude
+de Heisenberg-Gabor** en traitement du signal, analogue au principe
+d'incertitude de Heisenberg en mécanique quantique.
+
+Formellement, si $\Delta t$ est la durée effective du signal et $\Delta f$
+la largeur effective de son spectre, toutes deux mesurées par des
+**écarts-types** (de $|x(t)|^2$ et de $|X(f)|^2$, vus comme des
+distributions) :
+
+$$\Delta t \cdot \Delta f \geq \frac{1}{4\pi}$$
+
+Cette borne inférieure n'est atteinte que par la gaussienne (dont la TF est
+aussi une gaussienne). La fenêtre de Hann en est proche : son produit vaut
+`r fr(G[["64"]]$prod, 4)`, environ 3 % au-dessus de la borne (@sec-incertitude).
+
+::: {.callout-note title="Applications du principe d'incertitude"}
+**Audio numérique** : un son très court (un clic) a un spectre très large
+(toutes les fréquences). Un son à fréquence très précise (un diapason) dure
+longtemps. On ne peut pas avoir un son à la fois instantané et à fréquence
+pure.
+
+**Radar** : une impulsion radar très courte donne une bonne résolution
+temporelle (localisation précise de la cible) mais une mauvaise résolution
+en fréquence (vitesse imprécise). L'ingénieur doit choisir selon la priorité.
+
+**Analyse musicale** : la notation musicale est une représentation
+temps-fréquence. Une croche dure moins longtemps qu'une ronde, mais sa
+hauteur (fréquence) est la même. La durée et la hauteur coexistent, au prix
+d'une résolution limitée sur chaque dimension.
+:::
+
+::: {.callout-tip title="Explorer la dualité"}
+Dans le sous-onglet **Dualité temps-fréquence**, le curseur $a$ contrôle
+le facteur d'échelle temporelle. Comparez :
+
+- $a = 0{,}5$ : signal étiré dans le temps → spectre comprimé
+  (fréquences resserrées vers 0)
+- $a = 1$ : signal original (spectre de référence en gris)
+- $a = 2$ : signal comprimé dans le temps → spectre dilaté
+  (fréquences étirées vers 0,5)
+
+Vérifiez que si le signal original a un pic à $f_0$, le signal mis à
+l'échelle par $a$ a son pic à $a f_0$ — tant que $a f_0$ ne dépasse pas 0,5.
+
+::: {layout-ncol=2}
+![Dualité avec $a = 0{,}5$ — signal étiré, spectre comprimé vers les basses fréquences](./images/Chap6/f62a.png){#fig-dualite-05}
+
+![Dualité avec $a = 2$ — signal comprimé, spectre dilaté vers les hautes fréquences](./images/Chap6/f62b.png){#fig-dualite-2}
+:::
+:::
+
+::: {.callout-warning title="Quand la dilatation rencontre la fréquence de Nyquist"}
+Un signal échantillonné ne peut pas contenir de fréquence au-delà de 0,5.
+Avec l'exemple *Simple* ($f_2 = 0{,}13$) et $a = 4$, la composante devrait
+se trouver à $0{,}52$ : elle se **replie** à $|0{,}52 - 1| = 0{,}48$
+(@sec-repliement). L'application affiche alors un avertissement.
+
+![Dualité avec $a = 4$ : la composante à 0,13 devrait passer à 0,52 ; elle se replie à 0,48](./images/Chap6/f62c.png){#fig-dualite-4 width=90%}
+:::
+
+## La convolution = multiplication {#sec-convolution}
+
+### Énoncé
+
+$$\boxed{\mathcal{F}\{x * h\} = X(f) \cdot H(f)}$$
+
+La **convolution** de deux signaux dans le domaine temporel est équivalente
+à la **multiplication** de leurs transformées de Fourier dans le domaine
+fréquentiel.
+
+### Pourquoi ce théorème est-il si important?
+
+La convolution est l'opération fondamentale du traitement du signal : elle
+décrit comment un système linéaire (un filtre) transforme un signal d'entrée.
+Si $h(t)$ est la réponse impulsionnelle du filtre, alors la sortie est la
+convolution $x * h$.
+
+Le problème est que la convolution directe en temps nécessite $O(N^2)$
+opérations — prohibitif pour de grands $N$. Le théorème de convolution offre
+une alternative en $O(N \log N)$ via la FFT :
+
+$$x * h = \mathcal{F}^{-1}\{\mathcal{F}\{x\} \cdot \mathcal{F}\{h\}\}$$
+
+::: {.callout-note title="Applications concrètes"}
+**Filtrage numérique** : au lieu de convoluer le signal avec la réponse
+impulsionnelle du filtre (lente), on multiplie leurs spectres (rapide).
+C'est la base de tout filtre numérique moderne.
+
+**Traitement d'image** : la détection de contours, le flou gaussien, et la
+netteté sont des convolutions 2D. En passant dans le domaine de Fourier,
+ces opérations sont accélérées considérablement.
+
+**Traitement acoustique** : la réverbération d'une salle est modélisée par
+une réponse impulsionnelle. Convoluer un signal sec avec cette réponse
+impulsionnelle simule l'effet de la salle — c'est la base des algorithmes
+de réverbération artificielle.
+:::
+
+### La vérification numérique
+
+Dans le sous-onglet **Convolution = Multiplication**, deux méthodes de
+calcul sont comparées :
+
+**Méthode directe** (domaine temporel) : `convolve(x, h)` — calcul explicite
+terme à terme, $O(N^2)$ opérations.
+
+**Méthode FFT** (domaine fréquentiel) : $\mathcal{F}^{-1}\{X(f) \cdot H(f)\}$
+— via la FFT, $O(N \log N)$ opérations.
+
+Le filtre utilisé dans l'application est une **gaussienne normalisée** :
+$$h(t) = \frac{1}{\sigma\sqrt{2\pi}} e^{-\frac{(t - N/2)^2}{2\sigma^2}}$$
+
+Ce filtre lisse le signal dans le temps — il « étale » chaque point sur ses
+voisins avec des poids gaussiens. Sa TF est aussi une gaussienne (centrée
+à $f = 0$), ce qui confirme qu'il se comporte comme un filtre passe-bas.
+
+::: {.callout-tip title="Observer l'équivalence numérique"}
+Dans le sous-onglet **Convolution = Multiplication**, deux méthodes
+calculent le même résultat :
+
+- **Convolution $x*h$** (graphique central, orange) : calcul direct
+  terme à terme dans le domaine temporel
+- **$\mathcal{F}^{-1}\{X \cdot H\}$** (graphique droite, violet) :
+  passage par le domaine fréquentiel via la FFT
+
+Les deux graphiques ont exactement la même forme. La **carte d'erreur**
+(bas droite) confirme que l'écart maximal entre les deux méthodes est de
+l'ordre de $10^{-16}$, la limite de l'arithmétique flottante
+en double précision. Ce n'est pas une erreur mathématique : les deux
+méthodes sont **rigoureusement équivalentes**.
+
+![Les cinq éléments de l'onglet Convolution : signal $x(t)$ (bleu),
+filtre gaussien $h(t)$ (vert), convolution directe (orange), méthode FFT
+(violet) (formes identiques), et erreur maximale de $1{,}01 \times 10^{-16}$
+](./images/Chap6/f63.jpg){#fig-convolution-equiv width=90%}
+:::
+
+## Le théorème de Parseval {#sec-parseval-thm}
+
+### Énoncé
+
+$$\boxed{\sum_{n=0}^{N-1} |x_n|^2 = \frac{1}{N} \sum_{k=0}^{N-1} |X_k|^2}$$
+
+L'**énergie totale** du signal est conservée par la TF. L'énergie calculée
+dans le domaine temporel est identique à l'énergie calculée dans le domaine
+fréquentiel.
+
+### Interprétations multiples
+
+Nous avons déjà rencontré ce théorème au Chapitre 3 dans le contexte de la
+reconstruction progressive. Voici ses interprétations complémentaires :
+
+**Conservation de l'énergie** : la TF est une transformation *isométrique*
+— elle préserve les distances (au facteur $1/\sqrt{N}$ près). Aucune énergie
+n'est créée ou perdue lors du passage dans le domaine fréquentiel.
+
+**Décomposition de la variance** : pour un signal centré ($\bar{x} = 0$),
+le membre de gauche est proportionnel à la variance. Parseval dit alors que
+la variance se décompose comme la somme des contributions de chaque fréquence
+— exactement comme dans une décomposition spectrale de la variance.
+
+**Détection de changement** : si le spectre d'énergie d'un signal change
+entre deux périodes, Parseval garantit que l'énergie totale du signal a
+aussi changé — un test de détection de changement spectral peut donc être
+formulé en comparant les énergies.
+
+::: {.callout-tip title="L'énergie par composante"}
+Dans **Théorèmes → Parseval**, le graphique **Énergie par composante**
+montre la contribution de chaque fréquence à l'énergie totale. La hauteur
+de chaque barre est $|X_k|^2 / (\text{énergie totale})$.
+
+Pour un signal à deux composantes bien séparées, deux barres dominent et
+le reste est quasi nul (bruit). Pour un signal chaotique, l'énergie est
+répartie sur de nombreuses fréquences.
+
+![Théorème de Parseval : énergie par composante spectrale (gauche), 
+énergie cumulée montrant la convergence vers 100 % (droite), et 
+vérification numérique confirmant l'égalité exacte entre énergie 
+temporelle et fréquentielle (322,0266 = 322,0266, erreur = 0)
+](./images/Chap6/f64.jpg){#fig-parseval width=90%}
+:::
+
+### Vérification numérique dans l'application
+
+La card **Vérification numérique** affiche les deux membres de l'équation
+de Parseval calculés séparément, ainsi que l'erreur relative. Cette erreur
+est de l'ordre de $10^{-14}$ — la précision maximale de l'arithmétique
+flottante sur 64 bits. C'est une confirmation que la FFT implémentée dans
+R satisfait exactement le théorème de Parseval (à la précision machine près).
+
+## Le théorème de linéarité {#sec-linearite}
+
+### Énoncé
+
+$$\boxed{\mathcal{F}\{a\,x(t) + b\,y(t)\} = a\,\mathcal{F}\{x(t)\} + b\,\mathcal{F}\{y(t)\}}$$
+
+La TF est une **transformation linéaire** : le spectre d'une combinaison
+linéaire de signaux est la même combinaison linéaire de leurs spectres.
+
+### Pourquoi ce théorème est-il fondamental?
+
+La linéarité est la propriété qui *justifie* l'analyse de Fourier. Si la TF
+n'était pas linéaire, on ne pourrait pas analyser séparément chaque composante
+d'un signal complexe et combiner les résultats. La linéarité garantit que :
+
+1. Les composantes d'un signal peuvent être analysées **indépendamment**
+2. Les résultats peuvent être **superposés** (principe de superposition)
+3. L'analyse de systèmes linéaires est **exacte**, pas approximative
+
+::: {.callout-note title="Linéarité et systèmes physiques"}
+La plupart des systèmes physiques sont approximativement linéaires pour de
+petites perturbations (acoustique, électronique, mécanique des structures).
+Cette linéarité, combinée à la TF, permet d'analyser la réponse du système
+à n'importe quel signal en le décomposant en sinusoïdes — c'est la base de
+l'analyse modale en mécanique des structures et de l'analyse de circuits en
+électronique.
+
+Les systèmes non-linéaires (grands angles en mécanique, saturation en
+électronique) génèrent des **harmoniques** — des fréquences multiples de
+la fréquence fondamentale — qui trahissent la non-linéarité dans le spectre.
+:::
+
+### La démonstration visuelle
+
+Dans le sous-onglet **Linéarité**, les coefficients $a$ et $b$ contrôlent
+la combinaison linéaire de deux signaux $x(t)$ et $y(t)$. Quatre graphiques
+illustrent le théorème :
+
+**Signaux $x$ et $y$** : les deux signaux sources (bleu et orange).
+
+**Combinaison $ax + by$** : le signal composite (violet).
+
+**Spectres pondérés $|a| \cdot |X(f)|$ et $|b| \cdot |Y(f)|$** : les
+spectres individuels mis à l'échelle par leurs coefficients.
+
+**Vérification** : $\mathcal{F}\{ax+by\}$ (trait plein) superposé à
+$aX(f) + bY(f)$ (pointillé). Les deux courbes coïncident exactement.
+
+::: {.callout-tip title="Cas particulier — la soustraction"}
+Réglez $a = 1$ et $b = -1$. La combinaison $x - y$ est le signal **différence**.
+Son spectre est $X(f) - Y(f)$ — les fréquences communes s'annulent, seules
+les fréquences distinctes subsistent.
+
+C'est le principe de la **suppression de bruit par référence** : si $y(t)$
+est une mesure du bruit seul (obtenue par un second capteur), soustraire
+$y(t)$ du signal bruité $x(t)$ supprime la composante de bruit commune.
+
+![Théorème de linéarité avec $a = 1$, $b = -1$ : signaux $x(t)$ et $y(t)$ 
+(haut gauche), combinaison $x(t)-y(t)$ (haut droite), spectres pondérés 
+séparément (bas gauche), et vérification de l'égalité 
+$\mathcal{F}\{x-y\} = X(f)-Y(f)$ — les deux courbes se superposent 
+exactement (bas droite)
+](./images/Chap6/f65.jpg){#fig-linearite-soustraction width=90%}
+:::
+
+La **carte d'erreur numérique** confirme que les deux membres sont identiques
+à la précision machine, quelle que soit la valeur des coefficients $a$ et $b$.
+
+## Synthèse — les cinq théorèmes et leurs implications
+
+| Théorème | Formule | Implication pratique |
+|:---|:---|:---|
+| Décalage | $x(t-\tau) \leftrightarrow e^{-2\pi if\tau}X(f)$ | Le délai ne change pas le spectre d'amplitude |
+| Dualité | $x(at) \leftrightarrow \frac{1}{|a|}X(f/a)$ | Résolution temps-fréquence limitée |
+| Convolution | $x*h \leftrightarrow X \cdot H$ | Filtrage efficace par FFT |
+| Parseval | $\sum|x_n|^2 = \frac{1}{N}\sum|X_k|^2$ | Conservation de l'énergie |
+| Linéarité | $\mathcal{F}\{ax+by\} = aX+bY$ | Superposition des spectres |
+
+: Récapitulatif des cinq théorèmes {#tbl-theoremes}
+
+Ces cinq propriétés, ensemble, font de la TF un outil à la fois rigoureux
+et pratique. Elles justifient pourquoi la TF est utilisée dans pratiquement
+tous les domaines de l'ingénierie et des sciences.
+
+## À retenir {.unnumbered}
+
+::: {.callout-note title="À retenir"}
+- **Décalage** : décaler (circulairement) un signal ne change que la phase,
+  de $-2\pi f\tau$.
+- **Dualité** : $x(at)$ a son spectre à $a f_0$ ; comprimer en temps dilate en
+  fréquence, dans la limite de la fréquence de Nyquist (au-delà : repliement).
+- **Convolution** : convoluer en temps = multiplier en fréquence ; c'est ce qui
+  rend le filtrage par FFT rapide.
+- **Parseval** : l'énergie est la même dans les deux domaines ; le spectre de
+  puissance décompose la variance par fréquence.
+- **Linéarité** : le spectre d'une combinaison linéaire est la même
+  combinaison des spectres.
+:::
+
+::: {.callout-tip title="Testez-vous (cliquez pour afficher les réponses)" collapse="true"}
+1. *Une composante à $f = 0{,}1$ est décalée de $\tau = 5$. Quel déphasage ?*
+   — $-2\pi \times 0{,}1 \times 5 = -\pi$, soit $\pm\pi$.
+2. *Avec $a = 3$, où se retrouve une composante à 0,1 ? et une à 0,2 ?* — À 0,3 ;
+   la seconde devrait être à 0,6 et se replie à 0,4.
+3. *Pourquoi la convolution par FFT est-elle plus rapide ?* — $O(N\log N)$
+   opérations au lieu de $O(N^2)$.
+:::
+
+## Exercices
+
+**Exercice 6.1 — Décalage et phase**
+
+Avec un signal à une seule composante ($f = 0{,}10$, $A = 1$, $\phi = 0$),
+appliquez les décalages $\tau \in \{0, 5, 10, 25, 50\}$.
+
+(a) Pour chaque $\tau$, calculez le déphasage théorique $\Delta\phi =
+    -2\pi f \tau$ modulo $2\pi$.
+(b) Comparez avec le déphasage observé dans le graphique de phase.
+(c) Pour $\tau = 100$ (environ un cinquième des 512 points du signal), le
+    spectre d'amplitude change-t-il ?
+
+**Exercice 6.2 — Dualité et fréquence dominante**
+
+Avec le preset *Simple (2 composantes)* ($f_1 = 0{,}05$, $f_2 = 0{,}13$) :
+
+(a) Pour $a = 2$, puis $a = 0{,}5$, à quelles fréquences devraient se
+    trouver les pics ?
+(b) Vérifiez dans le graphique du spectre résultant.
+(c) Pour $a = 4$, l'une des composantes devrait dépasser la fréquence de
+    Nyquist (0,5). Laquelle ? Où apparaît-elle réellement, et pourquoi ?
+
+**Exercice 6.3 — Convolution et filtrage**
+
+Dans le sous-onglet **Convolution = Multiplication**, la gaussienne $h(t)$
+est un filtre passe-bas. Observez le signal convolutionné $x * h$.
+
+(a) Le signal est-il plus lisse que l'original? Pourquoi?
+(b) Comparez le spectre de $x * h$ avec celui de $x$ : quelles fréquences
+    ont été atténuées?
+(c) La convolution directe et la méthode FFT donnent-elles exactement le
+    même résultat? Quelle est l'erreur maximale observée?
+
+**Exercice 6.4 — Parseval et variance**
+
+Chargez l'exemple *Simple* et réglez le bruit à 0,1.
+
+(a) Calculez l'énergie théorique des deux sinusoïdes sur $N = 512$ points,
+    sachant qu'une sinusoïde d'amplitude $A$ a une puissance moyenne $A^2/2$.
+(b) Comparez avec l'énergie totale $\sum|x_n|^2$ affichée dans
+    **Théorèmes → Parseval**.
+(c) Quelle part de l'énergie revient au bruit ? Vérifiez avec la variance du
+    bruit ($\sigma = 0{,}1 \times \max|x_{\text{pur}}|$).
+
+**Exercice 6.5 — Linéarité et annulation**
+
+Créez deux signaux partageant une fréquence commune : $x(t)$ avec $f_1 =
+0{,}05$ et $f_2 = 0{,}15$, $y(t)$ avec $f_1 = 0{,}05$ uniquement.
+
+Dans le sous-onglet Linéarité, réglez $a = 1$, $b = -1$.
+
+(a) Quelle fréquence devrait être annulée?
+(b) Quelle fréquence devrait subsister?
+(c) Vérifiez dans le graphique de vérification.
+(d) L'annulation est-elle parfaite? Pourquoi pas?

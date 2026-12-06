@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.36">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>4&nbsp; Construire et reconstruire un signal – La Transformée de Fourier</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./ch04_analyse.html" rel="next">
+<link href="./ch02_concepts.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ffc4c3fc79587ee79da4865b6a08975e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch03_signal.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Construire et reconstruire un signal</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Recherche" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">La Transformée de Fourier</a> 
+        <div class="sidebar-tools-main">
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./ManuelFFT.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./ManuelFFT.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Recherche"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Préface</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch01_introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch02_concepts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Les concepts fondamentaux</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch03_signal.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Construire et reconstruire un signal</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch04_analyse.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">L’analyse spectrale</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch05_filtrage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Le filtrage fréquentiel</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch06_theoremes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Les théorèmes fondamentaux</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch07_avance.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Analyses avancées</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch08_reel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Analyser un signal réel</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Annexes</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Basculer la section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./annexe_solutions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Solutionnaire des exercices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Références</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table des matières</h2>
+   
+  <ul>
+  <li><a href="#sec-construction" id="toc-sec-construction" class="nav-link active" data-scroll-target="#sec-construction"><span class="header-section-number">4.1</span> Construction du signal</a>
+  <ul class="collapse">
+  <li><a href="#les-composantes-individuelles" id="toc-les-composantes-individuelles" class="nav-link" data-scroll-target="#les-composantes-individuelles"><span class="header-section-number">4.1.1</span> Les composantes individuelles</a></li>
+  <li><a href="#la-somme-signal-total" id="toc-la-somme-signal-total" class="nav-link" data-scroll-target="#la-somme-signal-total"><span class="header-section-number">4.1.2</span> La somme — signal total</a></li>
+  <li><a href="#choisir-les-paramètres" id="toc-choisir-les-paramètres" class="nav-link" data-scroll-target="#choisir-les-paramètres"><span class="header-section-number">4.1.3</span> Choisir les paramètres</a></li>
+  <li><a href="#sec-formes" id="toc-sec-formes" class="nav-link" data-scroll-target="#sec-formes"><span class="header-section-number">4.1.4</span> Au-delà des sinusoïdes : onde carrée et dent de scie</a></li>
+  </ul></li>
+  <li><a href="#sec-reconstruction" id="toc-sec-reconstruction" class="nav-link" data-scroll-target="#sec-reconstruction"><span class="header-section-number">4.2</span> Reconstruction progressive</a>
+  <ul class="collapse">
+  <li><a href="#le-principe" id="toc-le-principe" class="nav-link" data-scroll-target="#le-principe"><span class="header-section-number">4.2.1</span> Le principe</a></li>
+  <li><a href="#le-slider-de-reconstruction" id="toc-le-slider-de-reconstruction" class="nav-link" data-scroll-target="#le-slider-de-reconstruction"><span class="header-section-number">4.2.2</span> Le slider de reconstruction</a></li>
+  <li><a href="#lautocorrélation-du-résidu-le-signal-est-il-bien-capturé" id="toc-lautocorrélation-du-résidu-le-signal-est-il-bien-capturé" class="nav-link" data-scroll-target="#lautocorrélation-du-résidu-le-signal-est-il-bien-capturé"><span class="header-section-number">4.2.3</span> L’autocorrélation du résidu — le signal est-il bien capturé?</a></li>
+  <li><a href="#le-spectre-et-lerreur-quadratique-de-reconstruction" id="toc-le-spectre-et-lerreur-quadratique-de-reconstruction" class="nav-link" data-scroll-target="#le-spectre-et-lerreur-quadratique-de-reconstruction"><span class="header-section-number">4.2.4</span> Le spectre et l’erreur quadratique de reconstruction</a></li>
+  </ul></li>
+  <li><a href="#sec-parseval" id="toc-sec-parseval" class="nav-link" data-scroll-target="#sec-parseval"><span class="header-section-number">4.3</span> Le théorème de Parseval</a>
+  <ul class="collapse">
+  <li><a href="#implications-pratiques" id="toc-implications-pratiques" class="nav-link" data-scroll-target="#implications-pratiques"><span class="header-section-number">4.3.1</span> Implications pratiques</a></li>
+  <li><a href="#lire-le-graphique-dénergie-cumulée" id="toc-lire-le-graphique-dénergie-cumulée" class="nav-link" data-scroll-target="#lire-le-graphique-dénergie-cumulée"><span class="header-section-number">4.3.2</span> Lire le graphique d’énergie cumulée</a></li>
+  </ul></li>
+  <li><a href="#la-concentration-dénergie-et-la-compression" id="toc-la-concentration-dénergie-et-la-compression" class="nav-link" data-scroll-target="#la-concentration-dénergie-et-la-compression"><span class="header-section-number">4.4</span> La concentration d’énergie et la compression</a></li>
+  <li><a href="#à-retenir" id="toc-à-retenir" class="nav-link" data-scroll-target="#à-retenir">À retenir</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices"><span class="header-section-number">4.5</span> Exercices</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-signal" class="quarto-section-identifier"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Construire et reconstruire un signal</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Ce chapitre correspond à l’onglet <strong>📡 Signal</strong> de l’application, qui contient deux sous-onglets : <strong>Construction</strong> et <strong>Reconstruction</strong>. Ces deux vues sont complémentaires : la Construction montre comment un signal complexe émerge de la somme de ses composantes, tandis que la Reconstruction montre comment on peut le recomposer depuis son spectre.</p>
+<section id="sec-construction" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="sec-construction"><span class="header-section-number">4.1</span> Construction du signal</h2>
+<section id="les-composantes-individuelles" class="level3" data-number="4.1.1">
+<h3 data-number="4.1.1" class="anchored" data-anchor-id="les-composantes-individuelles"><span class="header-section-number">4.1.1</span> Les composantes individuelles</h3>
+<p>Dans le panneau de gauche, vous définissez jusqu’à six composantes sinusoïdales. Le sous-onglet <strong>Construction</strong> les visualise séparément, empilées dans le graphique du haut, puis les additionne dans le graphique du bas.</p>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Manipulation — observer les composantes">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Manipulation — observer les composantes
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Chargez le preset <strong>ECG (électrocardiogramme)</strong> (sidebar → Charger). Dans Construction, observez les cinq composantes individuelles :</p>
+<ul>
+<li>Les deux premières (basses fréquences) forment la tendance lente du signal</li>
+<li>Les suivantes (fréquences intermédiaires) ajoutent les oscillations rapides</li>
+<li>Ensemble, elles reproduisent la forme caractéristique d’un ECG</li>
+</ul>
+<div id="fig-construction-ecg" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-construction-ecg-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap3/f31.jpg" class="img-fluid figure-img" style="width:80.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-construction-ecg-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.1: Construction d’un signal complexe (exemple prédéfini ECG)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>La légende de chaque composante indique sa fréquence <span class="math inline">\(f\)</span> et son amplitude <span class="math inline">\(A\)</span>. Ces valeurs correspondent aux paramètres définis dans le panneau de gauche (ou à leur version arrondie sur la grille FFT si l’option <strong>Aligner</strong> est cochée).</p>
+</section>
+<section id="la-somme-signal-total" class="level3" data-number="4.1.2">
+<h3 data-number="4.1.2" class="anchored" data-anchor-id="la-somme-signal-total"><span class="header-section-number">4.1.2</span> La somme — signal total</h3>
+<p>Le graphique du bas montre le signal total, incluant le bruit aléatoire paramétré dans le sidebar. La formule est :</p>
+<p><span class="math display">\[x(t) = \sum_{i=1}^{n} A_i \sin(2\pi f_i t + \phi_i) + \varepsilon(t)\]</span></p>
+<p>où <span class="math inline">\(\varepsilon(t)\)</span> est un bruit gaussien de moyenne nulle dont l’écart-type vaut le paramètre <strong>Bruit</strong> multiplié par la valeur absolue maximale du signal pur. Le tirage est fixé par la <strong>graine</strong> (2026 par défaut).</p>
+<div class="callout callout-style-simple callout-note callout-titled" title="Le rôle du bruit">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Le rôle du bruit
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Le bruit <span class="math inline">\(\varepsilon(t)\)</span> modélise les imperfections inévitables de toute mesure réelle : bruit thermique dans un capteur, artefacts de mouvement dans un ECG, volatilité non-structurée dans un signal financier. En pratique, on cherche à séparer le signal « utile » (les sinusoïdes) du bruit — c’est précisément l’objectif du <strong>filtrage</strong> (Chapitre 5).</p>
+<p>Notez que même un bruit faible (0,05) peut modifier sensiblement l’apparence du signal. C’est particulièrement visible dans le spectre, où le bruit se manifeste comme un plancher de puissance à toutes les fréquences.</p>
+</div>
+</div>
+</section>
+<section id="choisir-les-paramètres" class="level3" data-number="4.1.3">
+<h3 data-number="4.1.3" class="anchored" data-anchor-id="choisir-les-paramètres"><span class="header-section-number">4.1.3</span> Choisir les paramètres</h3>
+<p>Pour construire un signal pédagogiquement utile, quelques principes :</p>
+<p><strong>Fréquences distinctes</strong> : choisissez des fréquences suffisamment éloignées pour que les composantes soient visibles séparément dans le spectre. Deux fréquences trop proches (<span class="math inline">\(f_1 = 0{,}10\)</span> et <span class="math inline">\(f_2 = 0{,}11\)</span>) peuvent être confondues si le signal est court.</p>
+<p><strong>Amplitudes contrastées</strong> : un rapport d’amplitudes de 2:1 ou 3:1 entre les composantes rend la décomposition plus lisible. Si toutes les composantes ont la même amplitude, le spectre est plus difficile à interpréter.</p>
+<p><strong>Bruit modéré</strong> : pour les premières explorations, gardez le bruit entre 0 et 0,05. Un bruit élevé (&gt; 0,3) rend la détection des composantes difficile — ce qui est réaliste mais pédagogiquement moins lisible.</p>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Expérience — signal pur vs bruité">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Expérience — signal pur vs bruité
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Créez un signal simple (2 composantes) avec Bruit = 0. Examinez le spectre dans l’onglet Analyse spectrale. Maintenant augmentez progressivement le bruit jusqu’à 0,5. À quel niveau de bruit les pics commencent-ils à se noyer dans le plancher spectral?</p>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-spectre-pur" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-spectre-pur-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap3/f32a.jpg" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-spectre-pur-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.2: Spectre sans bruit (Bruit = 0) — pics nets sur plancher nul
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-spectre-bruit" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-spectre-bruit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap3/f32b.jpg" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-spectre-bruit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.3: Spectre bruité (Bruit = 0,3) — plancher spectral élevé
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-formes" class="level3" data-number="4.1.4">
+<h3 data-number="4.1.4" class="anchored" data-anchor-id="sec-formes"><span class="header-section-number">4.1.4</span> Au-delà des sinusoïdes : onde carrée et dent de scie</h3>
+<p>Le sélecteur <strong>Forme</strong> du panneau de gauche propose deux signaux périodiques qui ne sont <em>pas</em> des sinusoïdes : l’<strong>onde carrée</strong> (un créneau qui saute de <span class="math inline">\(+A\)</span> à <span class="math inline">\(-A\)</span>) et la <strong>dent de scie</strong> (une rampe qui monte puis retombe d’un coup). Pour ces formes, seule la composante C1 est utilisée : sa fréquence est la <strong>fondamentale</strong> <span class="math inline">\(f_0\)</span> et son amplitude, la hauteur du signal.</p>
+<p>Ces deux formes rendent visible le théorème de Fourier : bien qu’elles ne contiennent aucune sinusoïde « à l’œil », leur spectre en révèle toute une série, aux multiples de <span class="math inline">\(f_0\)</span> :</p>
+<ul>
+<li>onde carrée : harmoniques <strong>impaires</strong> seulement (<span class="math inline">\(f_0, 3f_0, 5f_0, \ldots\)</span>), d’amplitudes <span class="math inline">\(\frac{4A}{\pi k}\)</span> ;</li>
+<li>dent de scie : <strong>toutes</strong> les harmoniques, d’amplitudes <span class="math inline">\(\frac{2A}{\pi k}\)</span>.</li>
+</ul>
+<div id="fig-carre" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-carre-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap3/f33.png" class="img-fluid figure-img" style="width:85.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-carre-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.4: Onde carrée de fréquence fondamentale <span class="math inline">\(f_0 = 1/64\)</span> (exemple « Onde carrée (Gibbs) »)
+</figcaption>
+</figure>
+</div>
+<p>Comme elles présentent des <strong>sauts</strong>, ces formes servent aussi à observer le phénomène de Gibbs au <a href="ch05_filtrage.html#sec-gibbs" class="quarto-xref"><span>Section 6.3</span></a>.</p>
+</section>
+</section>
+<section id="sec-reconstruction" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="sec-reconstruction"><span class="header-section-number">4.2</span> Reconstruction progressive</h2>
+<section id="le-principe" class="level3" data-number="4.2.1">
+<h3 data-number="4.2.1" class="anchored" data-anchor-id="le-principe"><span class="header-section-number">4.2.1</span> Le principe</h3>
+<p>Si la Construction montre comment <span class="math inline">\(x(t)\)</span> émerge de ses composantes sinusoïdales, la <strong>Reconstruction</strong> illustre le processus inverse depuis la perspective fréquentielle : on part du spectre et on ajoute les composantes une par une, de la plus puissante à la moins puissante.</p>
+<p>L’idée centrale est la suivante : les composantes spectrales ne contribuent pas toutes de façon égale. Certaines fréquences concentrent la majorité de l’énergie du signal ; d’autres n’apportent qu’une correction marginale. En triant les composantes par puissance décroissante et en les ajoutant progressivement, on voit le signal se « construire » depuis son squelette essentiel vers ses détails fins.</p>
+</section>
+<section id="le-slider-de-reconstruction" class="level3" data-number="4.2.2">
+<h3 data-number="4.2.2" class="anchored" data-anchor-id="le-slider-de-reconstruction"><span class="header-section-number">4.2.2</span> Le slider de reconstruction</h3>
+<p>Le slider <strong>Nombre de composantes spectrales incluses</strong> (noté <span class="math inline">\(k\)</span>) contrôle combien de bins fréquentiels sont inclus dans la reconstruction. Les bins sont triés par puissance décroissante :</p>
+<ul>
+<li><span class="math inline">\(k = 1\)</span> : seule la fréquence dominante est incluse — le signal ressemble à une sinusoïde pure</li>
+<li><span class="math inline">\(k = 5\)</span> : les cinq fréquences les plus puissantes — la forme générale est visible</li>
+<li><span class="math inline">\(k = 50\)</span> (le maximum du curseur) : la reconstruction est généralement très proche de l’original</li>
+</ul>
+<p>Attention : <span class="math inline">\(k\)</span> compte des <strong>fréquences de la grille FFT</strong>, pas des composantes du panneau de gauche. Une seule sinusoïde dont la fréquence ne tombe pas exactement sur la grille occupe plusieurs fréquences voisines (fuite spectrale, <a href="ch04_analyse.html#sec-fuite" class="quarto-xref"><span>Section 5.2</span></a>) : il faut alors plus d’une fréquence pour la reconstruire.</p>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Animation de la reconstruction">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Animation de la reconstruction
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Dans l’onglet Reconstruction, cliquez sur le bouton <strong>▶</strong> à droite du slider. L’animation ajoute automatiquement les composantes une par une. Observez simultanément :</p>
+<ul>
+<li>En haut à gauche : le signal reconstruit (rouge) qui converge vers l’original (bleu transparent)</li>
+<li>En haut à droite : la courbe d’énergie qui monte vers 100 %</li>
+<li>Deuxième rangée, à gauche : les barres spectrales qui passent progressivement de gris à rouge</li>
+<li>Deuxième rangée, à droite : la courbe d’erreur qui décroît vers 0</li>
+</ul>
+<div id="fig-Reconstruct" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-Reconstruct-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap3/f34.jpg" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-Reconstruct-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.5: Pour k=5, reconstruction d’un signal ECG
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="lautocorrélation-du-résidu-le-signal-est-il-bien-capturé" class="level3" data-number="4.2.3">
+<h3 data-number="4.2.3" class="anchored" data-anchor-id="lautocorrélation-du-résidu-le-signal-est-il-bien-capturé"><span class="header-section-number">4.2.3</span> L’autocorrélation du résidu — le signal est-il bien capturé?</h3>
+<p>Un critère rigoureux pour évaluer la qualité de la reconstruction est l’<strong>autocorrélation du résidu</strong> — la différence entre le signal original et le signal reconstruit :</p>
+<p><span class="math display">\[r(t) = x(t) - \hat{x}_k(t)\]</span></p>
+<p>Si <span class="math inline">\(k\)</span> composantes ont capturé toute la structure du signal, le résidu <span class="math inline">\(r(t)\)</span> doit être du <strong>bruit blanc</strong> : aucune structure temporelle, aucune corrélation entre les valeurs à des instants différents.</p>
+<p>L’<strong>autocorrélation</strong> (ACF) mesure la corrélation entre <span class="math inline">\(r(t)\)</span> et <span class="math inline">\(r(t + \ell)\)</span> pour différents décalages <span class="math inline">\(\ell\)</span> (lags). Pour un bruit blanc :</p>
+<p><span class="math display">\[\text{ACF}(\ell) = \begin{cases} 1 &amp; \text{si } \ell = 0 \\ \approx 0 &amp; \text{si } \ell \neq 0 \end{cases}\]</span></p>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Lire le graphique ACF du résidu">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Lire le graphique ACF du résidu
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Dans l’onglet Reconstruction, observez le graphique <strong>ACF du résidu</strong> (dernière rangée, à gauche) :</p>
+<ul>
+<li>Les barres <strong>bleues</strong> (dans les bandes rouges pointillées) indiquent des autocorrélations non-significatives → le résidu est du bruit blanc à ce lag</li>
+<li>Les barres <strong>rouges</strong> (hors des bandes) indiquent une structure résiduelle → le signal n’est pas encore bien capturé</li>
+</ul>
+<p>Augmentez <span class="math inline">\(k\)</span> progressivement jusqu’à ce que toutes les barres soient bleues. Notez la valeur de <span class="math inline">\(k\)</span> correspondante — c’est le nombre minimal de composantes pour capturer toute la structure du signal.</p>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-acf-petit" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-acf-petit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap3/f35.jpg" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-acf-petit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.6: ACF du résidu avec k = 5 — structure résiduelle détectée (barres rouges)
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-acf-suffisant" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-acf-suffisant-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap3/f36.jpg" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-acf-suffisant-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.7: ACF du résidu avec k = 15 — résidu ≈ bruit blanc (toutes barres bleues)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>La <strong>carte de diagnostic</strong> (dernière rangée, à droite) résume automatiquement :</p>
+<ul>
+<li>Nombre de lags hors de l’intervalle de confiance à 95 %</li>
+<li>RMS (erreur quadratique moyenne) du résidu</li>
+<li>Énergie résiduelle en pourcentage</li>
+<li>Conclusion : « résidu ≈ bruit blanc » (vert) ou « structure résiduelle détectée » (rouge)</li>
+</ul>
+<div class="callout callout-style-simple callout-note callout-titled" title="Interprétation statistique">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Interprétation statistique
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Sous l’hypothèse nulle de bruit blanc, environ 5 % des lags devraient dépasser l’intervalle de confiance à 95 % par chance. L’application considère qu’il y a structure résiduelle si plus de 10 % des lags sont significatifs — une règle de décision conservatrice.</p>
+<p>Cette logique est exactement celle utilisée en modélisation de séries temporelles (ARIMA) pour vérifier que les résidus du modèle sont bien du bruit blanc. Vous reconnaîtrez ce critère si vous avez déjà ajusté des modèles ARIMA avec la procédure de Box-Jenkins.</p>
+</div>
+</div>
+</section>
+<section id="le-spectre-et-lerreur-quadratique-de-reconstruction" class="level3" data-number="4.2.4">
+<h3 data-number="4.2.4" class="anchored" data-anchor-id="le-spectre-et-lerreur-quadratique-de-reconstruction"><span class="header-section-number">4.2.4</span> Le spectre et l’erreur quadratique de reconstruction</h3>
+<p>L’onglet Reconstruction affiche deux graphiques supplémentaires qui complètent l’ACF du résidu :</p>
+<p><strong>Spectre — composantes incluses vs exclues</strong> (deuxième rangée, à gauche) : un graphique en barres où les bins inclus dans la reconstruction apparaissent en <strong>rouge</strong> et les bins exclus en <strong>gris</strong>. À <span class="math inline">\(k = 1\)</span>, une seule barre est rouge — la fréquence dominante. À mesure que <span class="math inline">\(k\)</span> augmente, de plus en plus de barres passent au rouge. Ce graphique illustre visuellement <em>quelles</em> fréquences contribuent au signal reconstruit à chaque étape.</p>
+<div id="fig-spectre-inclus" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-spectre-inclus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap3/f37.jpg" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-spectre-inclus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.8: Spectre : composantes incluses et exclues, pour k = 15
+</figcaption>
+</figure>
+</div>
+<p><strong>Erreur quadratique de reconstruction</strong> (deuxième rangée, à droite) : la courbe de l’erreur relative <span class="math inline">\(\|x - \hat{x}_k\|^2 / \|x\|^2\)</span> en fonction de <span class="math inline">\(k\)</span>. Elle décroît monotonement de 100 % (aucune composante) vers 0 % (toutes les composantes). La vitesse de décroissance renseigne sur la structure du signal :</p>
+<ul>
+<li><strong>Décroissance rapide</strong> : quelques composantes suffisent — signal bien structuré, facile à comprimer</li>
+<li><strong>Décroissance lente</strong> : l’énergie est dispersée sur de nombreuses fréquences — signal complexe ou dominé par le bruit</li>
+</ul>
+<div id="fig-erreur-recons" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-erreur-recons-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap3/f38.jpg" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-erreur-recons-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.9: Erreur quadratique : réduction de l’erreur en fonction de k
+</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Lire conjointement les cinq graphiques">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Lire conjointement les cinq graphiques
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Les cinq graphiques de l’onglet Reconstruction se lisent ensemble :</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Graphique</th>
+<th style="text-align: left;">Question à laquelle il répond</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Signal original vs reconstruit</td>
+<td style="text-align: left;">Est-ce que ça ressemble visuellement?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Convergence de l’énergie</td>
+<td style="text-align: left;">Quelle fraction de l’énergie est capturée?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Spectre inclus/exclus</td>
+<td style="text-align: left;">Quelles fréquences contribuent?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Erreur quadratique</td>
+<td style="text-align: left;">Quelle est l’erreur résiduelle en %?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ACF du résidu</td>
+<td style="text-align: left;">Le résidu est-il du bruit blanc?</td>
+</tr>
+</tbody>
+</table>
+<p>Le <span class="math inline">\(k\)</span> optimal est celui où l’erreur est acceptable <strong>ET</strong> l’ACF ne montre plus de structure. Ces deux critères ne donnent pas toujours la même valeur — l’ACF est généralement le plus strict. Pour l’exemple ECG (graine 2026), l’erreur passe sous 5 % à <span class="math inline">\(k = 23\)</span>, et l’ACF du résidu ne montre plus de structure qu’à partir de <span class="math inline">\(k = 27\)</span>.</p>
+<div id="fig-recons-complet" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-recons-complet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap3/f39.jpg" class="img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-recons-complet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.10: Les cinq graphiques de l’onglet Reconstruction pour k=10, preset ECG
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-parseval" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="sec-parseval"><span class="header-section-number">4.3</span> Le théorème de Parseval</h2>
+<p>La reconstruction progressive illustre visuellement le <strong>théorème de Parseval</strong>, l’une des propriétés fondamentales de la TF. Ce théorème est visible directement dans l’onglet <strong>Signal → Reconstruction</strong> via le graphique <strong>Convergence de l’énergie</strong> (haut droite) et la <strong>card de diagnostic</strong> du résidu.</p>
+<p><span class="math display">\[\sum_{n=0}^{N-1} |x_n|^2 = \frac{1}{N} \sum_{k=0}^{N-1} |X_k|^2\]</span></p>
+<p>Ce théorème affirme que l’<strong>énergie totale</strong> du signal est conservée par la TF. L’énergie dans le domaine temporel (<span class="math inline">\(\sum |x_n|^2\)</span>, gauche) est égale à l’énergie dans le domaine fréquentiel (<span class="math inline">\(\frac{1}{N}\sum |X_k|^2\)</span>, droite).</p>
+<div class="callout callout-style-simple callout-note callout-titled" title="Où trouver Parseval dans l'application?">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Où trouver Parseval dans l’application?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Trois endroits dans l’app illustrent ce théorème :</p>
+<ul>
+<li><strong>Signal → Reconstruction → Convergence de l’énergie</strong> : montre graphiquement comment l’énergie s’accumule au fur et à mesure que <span class="math inline">\(k\)</span> augmente</li>
+<li><strong>Signal → Reconstruction → carte Diagnostic</strong> : affiche l’énergie résiduelle en % — complément de l’énergie capturée</li>
+<li><strong>Théorèmes → Parseval</strong> : vérification numérique explicite de l’égalité entre les deux membres, avec calcul de l’erreur relative</li>
+</ul>
+</div>
+</div>
+<section id="implications-pratiques" class="level3" data-number="4.3.1">
+<h3 data-number="4.3.1" class="anchored" data-anchor-id="implications-pratiques"><span class="header-section-number">4.3.1</span> Implications pratiques</h3>
+<p><strong>Conservation de l’énergie</strong> : aucune énergie n’est créée ou détruite par la TF. Si vous filtrez le signal en supprimant certaines fréquences, l’énergie du signal reconstruit est inférieure à celle du signal original (strictement, dès que les fréquences supprimées en portaient).</p>
+<p><strong>Interprétation de la reconstruction</strong> : le graphique d’énergie cumulée montre quelle fraction de l’énergie totale est capturée par les <span class="math inline">\(k\)</span> premières composantes. En pratique, pour la plupart des signaux naturels, un petit nombre de composantes suffit à expliquer l’essentiel de l’énergie :</p>
+<div class="callout callout-style-simple callout-note callout-titled" title="Règle empirique — énergie et reconstruction">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Règle empirique — énergie et reconstruction
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Pour les signaux structurés (ECG, sismique, voix), un nombre limité de fréquences concentre souvent 90 à 95 % de l’énergie totale. Le reste de l’énergie est distribué sur de nombreuses fréquences à faible puissance — ce qui ressemble à du bruit.</p>
+<p>Ce nombre dépend toutefois beaucoup de la <strong>fuite spectrale</strong>. L’exemple <em>Simple</em> ne contient que deux sinusoïdes, mais il faut 14 fréquences pour atteindre 95 % de son énergie (encore 14 sans aucun bruit), parce que ses fréquences 0,05 et 0,13 ne tombent pas sur la grille FFT de <span class="math inline">\(N = 512\)</span> points. Cochez <strong>Aligner les fréquences sur la grille FFT</strong> : il n’en faut plus que 2. L’onde carrée, dont la fondamentale <span class="math inline">\(1/64\)</span> est sur la grille, atteint 95 % avec 4 fréquences seulement.</p>
+<p>Cette propriété est exploitée en <strong>compression de données</strong> : en ne conservant que les composantes qui concentrent 95 % de l’énergie, on peut réduire considérablement la taille du signal sans perte perceptible.</p>
+</div>
+</div>
+<p><strong>Vérification numérique</strong> : l’onglet <strong>Théorèmes → Parseval</strong> vérifie numériquement l’égalité entre les deux membres. L’erreur relative observée est de l’ordre de <span class="math inline">\(10^{-14}\)</span> — la limite de précision de l’arithmétique flottante en double précision. Les deux membres sont mathématiquement identiques.</p>
+</section>
+<section id="lire-le-graphique-dénergie-cumulée" class="level3" data-number="4.3.2">
+<h3 data-number="4.3.2" class="anchored" data-anchor-id="lire-le-graphique-dénergie-cumulée"><span class="header-section-number">4.3.2</span> Lire le graphique d’énergie cumulée</h3>
+<p>Ce graphique se trouve dans l’onglet <strong>Signal → Reconstruction</strong>, en haut à droite, sous le titre <strong>Convergence de l’énergie</strong>. Il trace l’énergie cumulée en pourcentage en fonction de <span class="math inline">\(k\)</span> :</p>
+<div id="fig-parseval-convergence" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-parseval-convergence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap3/f40.jpg" class="img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-parseval-convergence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.11: Convergence de l’énergie (Parseval)
+</figcaption>
+</figure>
+</div>
+<ul>
+<li>La courbe monte de 0 % (aucune composante) vers 100 % (toutes les composantes)</li>
+<li>La progression n’est pas linéaire : les premières composantes (les plus puissantes) font monter la courbe rapidement, puis la progression ralentit</li>
+<li>L’étoile rouge indique la position actuelle du slider</li>
+</ul>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Trouver le $k$ optimal">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Trouver le <span class="math inline">\(k\)</span> optimal
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Avec le preset <strong>Signal chaotique</strong>, cherchez le <span class="math inline">\(k\)</span> à partir duquel la courbe d’énergie dépasse 95 %. Comparez avec le preset <strong>ECG</strong> : lequel nécessite moins de composantes pour atteindre 95 % d’énergie? Pourquoi?</p>
+<p>Cette différence reflète la <strong>complexité spectrale</strong> des deux signaux — une notion que nous quantifierons formellement avec l’entropie spectrale au Chapitre 7.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="la-concentration-dénergie-et-la-compression" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="la-concentration-dénergie-et-la-compression"><span class="header-section-number">4.4</span> La concentration d’énergie et la compression</h2>
+<p>Le lien entre la reconstruction progressive et la compression de données mérite une digression. La <strong>transformée en cosinus discrète</strong> (DCT), variante de la TFD, est à la base du format JPEG (images) ; sa cousine, la DCT modifiée (MDCT), est au cœur des formats MP3 et AAC (audio). Le principe est celui illustré ici :</p>
+<ol type="1">
+<li>Calculer la TF (ou DCT) du signal</li>
+<li>Conserver les <span class="math inline">\(k\)</span> composantes les plus puissantes</li>
+<li>Mettre à zéro les autres (quantification)</li>
+<li>Reconstruire avec la TFI</li>
+</ol>
+<p>La qualité de la compression dépend du choix de <span class="math inline">\(k\)</span> :</p>
+<ul>
+<li><span class="math inline">\(k\)</span> petit : fort taux de compression, perte de qualité visible/audible</li>
+<li><span class="math inline">\(k\)</span> grand : faible taux de compression, qualité presque parfaite</li>
+</ul>
+<p>Un MP3 à 128 kbit/s occupe environ 9 % du débit d’un fichier WAV de qualité CD (1411 kbit/s). Ce gain vient de la quantification sélective des coefficients, guidée par un modèle psychoacoustique : on code grossièrement ce que l’oreille perçoit mal (fréquences masquées par d’autres, plus proches).</p>
+</section>
+<section id="à-retenir" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="à-retenir">À retenir</h2>
+<div class="callout callout-style-simple callout-note callout-titled" title="À retenir">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>À retenir
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Un signal simulé est une somme de composantes (ou une forme périodique) plus un bruit gaussien ; la graine rend le tirage reproductible.</li>
+<li>Une onde carrée ou une dent de scie se décompose en harmoniques de la fondamentale : c’est le théorème de Fourier rendu visible.</li>
+<li>La reconstruction ajoute les fréquences de la grille FFT par puissance décroissante ; l’erreur relative est exactement la part d’énergie non retenue (Parseval).</li>
+<li>L’ACF du résidu est un critère plus exigeant que l’erreur : elle détecte une structure résiduelle même quand l’erreur semble faible.</li>
+<li>La fuite spectrale augmente le nombre de fréquences nécessaires pour reconstruire un signal.</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Testez-vous (cliquez pour afficher les réponses)">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Testez-vous (cliquez pour afficher les réponses)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><em>L’erreur de reconstruction vaut 4 %. Quelle part de l’énergie les <span class="math inline">\(k\)</span> fréquences retenues portent-elles ?</em> — 96 % : par Parseval, erreur relative et énergie retenue sont complémentaires.</li>
+<li><em>Pourquoi l’exemple Simple, fait de deux sinusoïdes, exige-t-il plus de deux fréquences pour atteindre 95 % de l’énergie ?</em> — Ses fréquences ne tombent pas sur la grille FFT : chacune « fuit » sur ses voisines.</li>
+<li><em>Quelles harmoniques contient une onde carrée ?</em> — Les harmoniques impaires <span class="math inline">\(f_0, 3f_0, 5f_0, \ldots\)</span>, d’amplitudes <span class="math inline">\(4A/(\pi k)\)</span>.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+<section id="exercices" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="exercices"><span class="header-section-number">4.5</span> Exercices</h2>
+<p><strong>Exercice 3.1 — Composantes et spectre</strong></p>
+<p>Avec l’exemple <em>Simple (2 composantes)</em>, observez dans Construction les deux composantes individuelles. Allez ensuite dans Analyse spectrale. Confirmez que les deux pics du spectre correspondent aux fréquences <span class="math inline">\(f_1\)</span> et <span class="math inline">\(f_2\)</span> définies dans le panneau de gauche. Modifiez les amplitudes <span class="math inline">\(A_1\)</span> et <span class="math inline">\(A_2\)</span> : comment la hauteur des pics change-t-elle?</p>
+<p><strong>Exercice 3.2 — Reconstruction minimale</strong></p>
+<p>Chargez le preset <em>ECG</em>. Dans Reconstruction, trouvez le nombre minimal de composantes <span class="math inline">\(k^*\)</span> tel que : (a) l’erreur quadratique est inférieure à 5 % (b) l’ACF du résidu ne montre plus de structure significative Les deux critères donnent-ils le même <span class="math inline">\(k^*\)</span>? Lequel est le plus strict?</p>
+<p><strong>Exercice 3.3 — Parseval numérique</strong></p>
+<p>Dans l’onglet Théorèmes → Parseval, relevez les valeurs de l’énergie temporelle et fréquentielle pour le signal courant. Calculez l’erreur relative à la main. Comparez avec la valeur affichée par l’application.</p>
+<p><strong>Exercice 3.4 — Complexité et compression</strong></p>
+<p>Pour chacun des cinq premiers exemples (Simple à Signal chaotique), notez le nombre de fréquences <span class="math inline">\(k\)</span> nécessaire pour atteindre 95 % de l’énergie (<strong>Théorèmes → Parseval → Énergie cumulée</strong>, ou la courbe de convergence de l’onglet Reconstruction). Classez les exemples du plus simple au plus complexe. Ce classement vous surprend-il ? Refaites l’exercice avec l’option <strong>Aligner les fréquences sur la grille FFT</strong> cochée.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-3blue1brown2018" class="csl-entry" role="listitem">
+3Blue1Brown. 2018. <em>But what is the <span>Fourier</span> Transform? A visual introduction</em>. <a href="https://www.youtube.com/watch?v=spUNpyF58BY">https://www.youtube.com/watch?v=spUNpyF58BY</a>.
+</div>
+<div id="ref-wavelets2021" class="csl-entry" role="listitem">
+Aldrich, Eric. 2021. <em>wavelets: Functions for Computing Wavelet Filters, Wavelet Transforms and Multiresolution Analyses</em>. <a href="https://CRAN.R-project.org/package=wavelets">https://CRAN.R-project.org/package=wavelets</a>.
+</div>
+<div id="ref-bracewell2000" class="csl-entry" role="listitem">
+Bracewell, Ronald N. 2000. <em>The Fourier Transform and Its Applications</em>. 3ᵉ éd. McGraw-Hill.
+</div>
+<div id="ref-shiny2023" class="csl-entry" role="listitem">
+<span class="nocase">Chang, Winston et al.</span> 2023. <em>shiny: Web Application Framework for R</em>. Posit Software, PBC. <a href="https://CRAN.R-project.org/package=shiny">https://CRAN.R-project.org/package=shiny</a>.
+</div>
+<div id="ref-cooley1965" class="csl-entry" role="listitem">
+Cooley, James W., et John W. Tukey. 1965. <span>«&nbsp;An Algorithm for the Machine Calculation of Complex <span>Fourier</span> Series&nbsp;»</span>. <em>Mathematics of Computation</em> 19 (90): 297‑301. <a href="https://doi.org/10.2307/2003354">https://doi.org/10.2307/2003354</a>.
+</div>
+<div id="ref-dcstats2026" class="csl-entry" role="listitem">
+Coulombe, Daniel. 2026. <em><span>DCStats</span> — Portail de formation statistique</em>. <a href="https://dcstats.org">https://dcstats.org</a>.
+</div>
+<div id="ref-dickey1979" class="csl-entry" role="listitem">
+Dickey, David A., et Wayne A. Fuller. 1979. <span>«&nbsp;Distribution of the Estimators for Autoregressive Time Series with a Unit Root&nbsp;»</span>. <em>Journal of the American Statistical Association</em> 74 (366): 427‑31.
+</div>
+<div id="ref-gabor1946" class="csl-entry" role="listitem">
+Gabor, Dennis. 1946. <span>«&nbsp;Theory of Communication&nbsp;»</span>. <em>Journal of the Institution of Electrical Engineers</em> 93 (26): 429‑57.
+</div>
+<div id="ref-physionet2000" class="csl-entry" role="listitem">
+<span class="nocase">Goldberger, Ary L. et al.</span> 2000. <span>«&nbsp;<span>PhysioBank</span>, <span>PhysioToolkit</span>, and <span>PhysioNet</span>: Components of a New Research Resource for Complex Physiologic Signals&nbsp;»</span>. In <em>Circulation</em>, No. 23, vol. 101. <a href="https://physionet.org">https://physionet.org</a>.
+</div>
+<div id="ref-hamilton1994" class="csl-entry" role="listitem">
+Hamilton, James D. 1994. <em>Time Series Analysis</em>. Princeton University Press.
+</div>
+<div id="ref-numpy2020" class="csl-entry" role="listitem">
+<span class="nocase">Harris, Charles R. et al.</span> 2020. <em><span>NumPy</span>: Array Computing for Python</em>. <a href="https://numpy.org/doc/stable/reference/routines.fft.html">https://numpy.org/doc/stable/reference/routines.fft.html</a>.
+</div>
+<div id="ref-harris1978" class="csl-entry" role="listitem">
+Harris, Fredric J. 1978. <span>«&nbsp;On the Use of Windows for Harmonic Analysis with the Discrete <span>F</span>ourier Transform&nbsp;»</span>. <em>Proceedings of the IEEE</em> 66 (1): 51‑83. <a href="https://doi.org/10.1109/PROC.1978.10837">https://doi.org/10.1109/PROC.1978.10837</a>.
+</div>
+<div id="ref-kwiatkowski1992" class="csl-entry" role="listitem">
+Kwiatkowski, Denis, Peter C. B. Phillips, Peter Schmidt, et Yongcheol Shin. 1992. <span>«&nbsp;Testing the Null Hypothesis of Stationarity Against the Alternative of a Unit Root&nbsp;»</span>. <em>Journal of Econometrics</em> 54: 159‑78.
+</div>
+<div id="ref-signal2023" class="csl-entry" role="listitem">
+<span class="nocase">Ligges, Uwe et al.</span> 2023. <em>signal: Signal Processing</em>. <a href="https://CRAN.R-project.org/package=signal">https://CRAN.R-project.org/package=signal</a>.
+</div>
+<div id="ref-tuneR2023" class="csl-entry" role="listitem">
+Ligges, Uwe. 2023. <em>tuneR: Analysis of Music and Speech</em>. <a href="https://CRAN.R-project.org/package=tuneR">https://CRAN.R-project.org/package=tuneR</a>.
+</div>
+<div id="ref-mallat2009" class="csl-entry" role="listitem">
+Mallat, Stéphane. 2009. <em>A Wavelet Tour of Signal Processing : The Sparse Way</em>. 3ᵉ éd. Academic Press.
+</div>
+<div id="ref-markel1976" class="csl-entry" role="listitem">
+Markel, John D., et Augustine H. Gray. 1976. <em>Linear Prediction of Speech</em>. Springer.
+</div>
+<div id="ref-librosa2015" class="csl-entry" role="listitem">
+<span class="nocase">McFee, Brian et al.</span> 2015. <em>librosa: Audio and Music Signal Analysis in Python</em>. <a href="https://librosa.org">https://librosa.org</a>.
+</div>
+<div id="ref-oppenheim2010" class="csl-entry" role="listitem">
+Oppenheim, Alan V., et Ronald W. Schafer. 2010. <em>Discrete-Time Signal Processing</em>. 3ᵉ éd. Prentice Hall.
+</div>
+<div id="ref-percival1993" class="csl-entry" role="listitem">
+Percival, Donald B., et Andrew T. Walden. 1993. <em>Spectral Analysis for Physical Applications</em>. Cambridge University Press.
+</div>
+<div id="ref-proakis2021" class="csl-entry" role="listitem">
+Proakis, John G., et Dimitris G. Manolakis. 2021. <em>Digital Signal Processing : Principles, Algorithms, and Applications</em>. 5ᵉ éd. Prentice Hall.
+</div>
+<div id="ref-rcore2024" class="csl-entry" role="listitem">
+R Core Team. 2024. <em>R: A Language and Environment for Statistical Computing</em>. R Foundation for Statistical Computing. <a href="https://www.R-project.org">https://www.R-project.org</a>.
+</div>
+<div id="ref-shannon1948" class="csl-entry" role="listitem">
+Shannon, Claude E. 1948. <span>«&nbsp;A Mathematical Theory of Communication&nbsp;»</span>. <em>Bell System Technical Journal</em> 27: 379‑423.
+</div>
+<div id="ref-smith1997" class="csl-entry" role="listitem">
+Smith, Steven W. 1997. <em>The Scientist and Engineer’s Guide to Digital Signal Processing</em>. California Technical Publishing. <a href="https://www.dspguide.com">https://www.dspguide.com</a>.
+</div>
+<div id="ref-takens1981" class="csl-entry" role="listitem">
+Takens, Floris. 1981. <span>«&nbsp;Detecting Strange Attractors in Turbulence&nbsp;»</span>. In <em>Dynamical Systems and Turbulence, Warwick 1980</em>, vol. 898. Lecture Notes in Mathematics. Springer.
+</div>
+<div id="ref-tseries2023" class="csl-entry" role="listitem">
+Trapletti, Adrian, et Kurt Hornik. 2023. <em>tseries: Time Series Analysis and Computational Finance</em>. <a href="https://CRAN.R-project.org/package=tseries">https://CRAN.R-project.org/package=tseries</a>.
+</div>
+<div id="ref-scipy2020" class="csl-entry" role="listitem">
+<span class="nocase">Virtanen, Pauli et al.</span> 2020. <em><span>SciPy</span>: Fundamental Algorithms for Scientific Computing in Python</em>. <a href="https://docs.scipy.org/doc/scipy/reference/signal.html">https://docs.scipy.org/doc/scipy/reference/signal.html</a>.
+</div>
+<div id="ref-voss1975" class="csl-entry" role="listitem">
+Voss, Richard F., et John Clarke. 1975. <span>«&nbsp;<span>"</span><span class="math inline">\(1/f\)</span> noise<span>"</span> in Music and Speech&nbsp;»</span>. <em>Nature</em> 258: 317‑18. <a href="https://doi.org/10.1038/258317a0">https://doi.org/10.1038/258317a0</a>.
+</div>
+<div id="ref-welch1967" class="csl-entry" role="listitem">
+Welch, Peter D. 1967. <span>«&nbsp;The Use of Fast <span>F</span>ourier Transform for the Estimation of Power Spectra: A Method Based on Time Averaging over Short, Modified Periodograms&nbsp;»</span>. <em>IEEE Transactions on Audio and Electroacoustics</em> 15 (2): 70‑73. <a href="https://doi.org/10.1109/TAU.1967.1161901">https://doi.org/10.1109/TAU.1967.1161901</a>.
+</div>
+<div id="ref-wiener1949" class="csl-entry" role="listitem">
+Wiener, Norbert. 1949. <em>Extrapolation, Interpolation, and Smoothing of Stationary Time Series</em>. MIT Press.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./ch02_concepts.html" class="pagination-link" aria-label="Les concepts fondamentaux">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Les concepts fondamentaux</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./ch04_analyse.html" class="pagination-link" aria-label="L'analyse spectrale">
+        <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">L’analyse spectrale</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

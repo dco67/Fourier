@@ -1,0 +1,1082 @@
+# Solutionnaire des exercices {#sec-solutions .unnumbered}
+
+```{r}
+#| include: false
+source("_common.R")
+ecg <- sig_preset("ECG (électrocardiogramme)"); sp_ecg <- compute_spectrum(ecg$signal)
+kc  <- k_criteres(ecg$signal)
+ecg_lp <- function(fc) {
+  r <- apply_mask(ecg$signal, filter_mask(sp_ecg$freq, "low", 0, fc))
+  c(resid = rms(ecg$signal - r), pur = rms(r - ecg$signal_pur))
+}
+ecg_avant <- rms(ecg$signal - ecg$signal_pur)
+k_al <- function(nom) k_energie(compute_spectrum(sig_preset(nom, aligner = TRUE)$signal))
+wien <- function(nom, bruit = 0.3, bande = c(0.03, 0.15)) {
+  d <- sig_preset(nom, bruit = bruit); sp <- compute_spectrum(d$signal)
+  list(aucun  = rms(d$signal - d$signal_pur),
+       masque = rms(apply_mask(d$signal, filter_mask(sp$freq, "band", bande[1], bande[2])) - d$signal_pur),
+       estime = rms(wiener_filter(d$signal, d$signal_pur, attr(d, "sd_bruit"), "estime")$filtre - d$signal_pur),
+       oracle = rms(wiener_filter(d$signal, d$signal_pur, attr(d, "sd_bruit"), "oracle")$filtre - d$signal_pur))
+}
+W03 <- wien("Simple (2 composantes)"); W01 <- wien("Simple (2 composantes)", 0.1)
+W06 <- wien("Simple (2 composantes)", 0.6); WE <- wien("ECG (électrocardiogramme)")
+G <- setNames(lapply(c(8, 64, 256, 512), function(n) gabor_widths(win_hanning(n))), c(8, 64, 256, 512))
+BR <- setNames(lapply(c(-2, -1, 0, 1, 2), bruit_rep), c(-2, -1, 0, 1, 2))
+Hs05 <- entropie_spectrale(compute_spectrum(sig_preset("Simple (2 composantes)", bruit = 0.5)$signal))$H_norm
+sim01 <- sig_preset("Simple (2 composantes)", bruit = 0.1)
+E_tot <- sum(sim01$signal^2); E_th <- 512 * (1^2 + 0.5^2) / 2
+E_br  <- 512 * attr(sim01, "sd_bruit")^2
+```
+
+Ce solutionnaire fournit les réponses aux exercices des chapitres 2 à 8.
+Sauf mention contraire, les valeurs numériques sont calculées par le moteur
+de l'application avec la graine par défaut (2026) : vous devriez retrouver
+les mêmes à l'écran. Avec une autre graine, elles varient légèrement.
+
+---
+
+## Chapitre 2 — Les concepts fondamentaux
+
+**Exercice 2.1 — Explorer les paramètres**
+
+$$x(0) = A\sin(2\pi f \cdot 0 + \phi) = 2\sin(\pi/2) = 2 \times 1 = \mathbf{2}$$
+
+La sinusoïde commence à son **maximum** car $\phi = \pi/2$ correspond à un
+quart de cycle d'avance — exactement au sommet de la courbe. Le tableau
+suivant résume les cas particuliers à retenir :
+
+| $\phi$ | $x(0)$ | Position de départ |
+|:---:|:---:|:---|
+| $0$ | $0$ | Origine (montant) |
+| $\pi/2$ | $A$ | Maximum |
+| $\pi$ | $0$ | Origine (descendant) |
+| $3\pi/2$ | $-A$ | Minimum |
+
+Vérification en R :
+
+```r
+A <- 2; f <- 0.10; phi <- pi/2
+A * sin(2*pi*f*0 + phi)   # → 2
+```
+
+→ *Dans l'app* : réglez $A = 2$, $f = 0{,}10$, $\phi = \pi/2 \approx 1{,}571$
+dans **Démarrage → Concepts**. La courbe démarre bien à $y = 2$.
+
+---
+
+**Exercice 2.2 — Superposition**
+
+Après avoir chargé le preset *Simple (2 composantes)*, les deux pics dans
+le spectre correspondent exactement aux fréquences $f_1$ et $f_2$ définies
+dans le sidebar — c'est la démonstration directe que la TF retrouve les
+composantes du signal.
+
+En augmentant le bruit à 0,5, un plancher spectral apparaît — les pics
+restent visibles mais émergent moins nettement du fond. La seconde
+composante, d'amplitude 0,5, est la première à se noyer quand le bruit
+continue d'augmenter.
+
+::: {.callout-note title="Erreur fréquente"}
+Certains étudiants s'attendent à ce que le bruit crée de nouveaux pics dans
+le spectre. Ce n'est pas le cas — le bruit gaussien produit un **plancher
+uniforme** (spectre plat), pas des pics additionnels. Les pics restent aux
+mêmes fréquences, mais leur rapport signal/bruit diminue.
+:::
+
+---
+
+**Exercice 2.3 — La phase dans le spectre**
+
+Avec $\tau = 50$ et les fréquences du preset Simple
+($f_1 = 0{,}05$, $f_2 = 0{,}13$) :
+
+$$\Delta\phi_1 = -2\pi \times 0{,}05 \times 50 = -5\pi \approx -15{,}71 \text{ rad}$$
+$$\Delta\phi_2 = -2\pi \times 0{,}13 \times 50 = -13\pi \approx -40{,}84 \text{ rad}$$
+
+Ces deux déphasages sont des multiples **impairs** de $\pi$ : après
+repliement dans $]-\pi, \pi]$, ils valent tous deux $\pm\pi$ (un
+demi-tour). Graphiquement, la phase saute de $\pi$ à $-\pi$ selon
+l'arrondi : ce sont deux écritures du même angle.
+
+- Le spectre d'**amplitude** est **identique** pour les deux signaux —
+  le décalage temporel ne modifie jamais les fréquences ni leurs intensités.
+- Le spectre de **phase** diffère : chaque composante subit un déphasage
+  proportionnel à sa fréquence et au décalage $\tau$.
+
+**Conclusion** : un décalage temporel est invisible dans le spectre
+d'amplitude — il ne se manifeste que dans le domaine de la phase.
+C'est le **théorème de décalage** (Chapitre 6).
+
+---
+
+**Exercice 2.4 — Résolution fréquentielle**
+
+Avec $f_1 = 0{,}10$ et $f_2 = 0{,}11$, l'écart est $0{,}01$. La grille de la
+FFT doit être plus fine que cet écart : $1/N \leq 0{,}01 \Rightarrow N \geq 100$.
+
+| $N$ | $\Delta f = 1/N$ | Résultat |
+|:---:|:---:|:---|
+| 128 (minimum de l'application) | 0,0078 | Pics à la limite : deux bosses qui se touchent ⚠ |
+| 256 | 0,0039 | Pics distincts ✓ |
+| 512 | 0,0020 | Pics bien séparés ✓ |
+
+**Pourquoi $N = 128$ donne-t-il des pics « à la limite » ?** Bien que
+$1/N < 0{,}01$, l'écart ne représente que 1,3 point de grille. Avec la
+fuite spectrale (@sec-fuite), chaque pic s'étale sur plusieurs points : il
+faut en pratique un écart de 2 à 3 points de grille pour une séparation
+nette. Une fenêtre de Hann réduit les « jupes » mais élargit les pics : à
+$N = 128$, elle ne suffit pas.
+
+---
+
+
+## Chapitre 3 — Construire et reconstruire un signal
+
+**Exercice 3.1 — Composantes et spectre**
+
+Les hauteurs des pics sont directement proportionnelles aux amplitudes.
+Avec $A_1 = 2$ et $A_2 = 1$ :
+
+| Spectre | Rapport attendu | Explication |
+|:---|:---:|:---|
+| Amplitude | $2:1$ | Proportionnel à $A$ |
+| Puissance | $4:1$ | Proportionnel à $A^2$ |
+
+En modifiant les amplitudes dans le sidebar, les hauteurs des pics changent
+proportionnellement — c'est une vérification directe que la TF préserve
+les amplitudes des composantes.
+
+→ *Dans l'app* : **Analyse spectrale → Amplitude & Puissance** — vérifiez
+les deux graphiques côte à côte avec $A_1 = 2$, $A_2 = 1$.
+
+---
+
+**Exercice 3.2 — Reconstruction minimale**
+
+Pour l'exemple ECG (graine 2026) :
+
+- critère erreur < 5 % : $k^* = `r kc["erreur"]`$ ;
+- critère ACF (au plus 10 % des 40 premiers lags hors de l'IC à 95 %) :
+  $k^* = `r kc["acf"]`$.
+
+Le critère ACF est plus strict : il détecte une structure résiduelle alors
+que l'erreur quadratique est déjà faible. Par Parseval, le critère d'erreur
+équivaut exactement à « les $k$ fréquences retenues portent au moins 95 % de
+l'énergie » : c'est le même $k$ que dans l'exercice 3.4.
+
+::: {.callout-note title="Pourquoi les deux critères diffèrent-ils?"}
+L'erreur quadratique mesure l'énergie globale du résidu. L'ACF détecte
+la **structure temporelle** du résidu — même un résidu d'énergie faible
+peut contenir des patterns non aléatoires que l'erreur quadratique ignore.
+L'ACF est donc généralement le critère le plus exigeant des deux.
+:::
+
+→ *Dans l'app* : **Signal → Reconstruction** — observez simultanément
+la courbe d'erreur (deuxième rangée, à droite) et l'ACF (dernière rangée). Augmentez $k$
+jusqu'à ce que les deux critères soient satisfaits.
+
+---
+
+**Exercice 3.3 — Parseval numérique**
+
+L'erreur relative entre les deux membres est de l'ordre de $10^{-14}$ à
+$10^{-16}$ — la limite de l'arithmétique flottante en double précision.
+
+Vérification en R :
+
+```r
+sig <- sin(2*pi*0.05*(0:511)) + 0.5*sin(2*pi*0.10*(0:511))
+N   <- length(sig)
+E_t <- sum(abs(sig)^2)                    # énergie temporelle
+E_f <- sum(Mod(fft(sig))^2) / N          # énergie fréquentielle
+abs(E_t - E_f) / E_t                     # erreur relative → ~10^-15
+```
+
+Cette valeur confirme que la FFT implémentée dans R satisfait exactement
+le théorème de Parseval. L'erreur n'est pas mathématique — c'est
+uniquement un artefact de l'arithmétique flottante 64 bits.
+
+→ *Dans l'app* : **Théorèmes → Parseval → Vérification numérique**.
+
+---
+
+**Exercice 3.4 — Complexité et compression**
+
+Nombre de fréquences nécessaires pour atteindre 95 % de l'énergie
+($N = 512$, graine 2026) :
+
+| Exemple | $k$ pour 95 % | Avec « Aligner » |
+|:---|:---:|:---:|
+| Simple (2 composantes) | `r IND[["Simple (2 composantes)"]]$k95` | `r k_al("Simple (2 composantes)")` |
+| ECG | `r IND[["ECG (électrocardiogramme)"]]$k95` | `r k_al("ECG (électrocardiogramme)")` |
+| Signal sismique | `r IND[["Signal sismique"]]$k95` | `r k_al("Signal sismique")` |
+| Marché boursier | `r IND[["Marché boursier"]]$k95` | `r k_al("Marché boursier")` |
+| Signal chaotique | `r IND[["Signal chaotique"]]$k95` | `r k_al("Signal chaotique")` |
+
+Deux facteurs se combinent :
+
+- **la fuite spectrale** : aucune des fréquences des exemples ne tombe
+  exactement sur la grille de 512 points ; chaque composante s'étale. C'est
+  pourquoi l'exemple Simple demande bien plus de deux fréquences ;
+- **le bruit** : il répartit son énergie sur toutes les fréquences. Les
+  exemples les plus bruités (sismique 0,12, chaotique 0,20, boursier 0,25)
+  ont la plus forte part d'énergie « diffuse ».
+
+Le classement surprend souvent : le *Marché boursier*, qui ne compte que
+quatre composantes, demande presque autant de fréquences que le *Signal
+chaotique*, à cause de son bruit élevé. Avec l'alignement, la fuite
+disparaît et il ne reste que l'effet du bruit.
+
+::: {.callout-note title="Lien avec la compression de données"}
+Ce classement explique pourquoi certains signaux se compressent mieux que
+d'autres : un signal dont l'énergie tient en quelques coefficients se
+comprime bien ; un signal bruité, dont l'énergie est diffuse, résiste à la
+compression.
+:::
+
+→ *Dans l'app* : **Théorèmes → Parseval → Énergie cumulée**, ou la courbe
+de convergence de **Signal → Reconstruction**.
+
+
+## Chapitre 4 — L'analyse spectrale
+
+**Exercice 4.1 — Résolution fréquentielle**
+
+Avec $f_1 = 0{,}10$ et $f_2 = 0{,}12$, l'écart est $0{,}02$ :
+$1/N \leq 0{,}02 \Rightarrow N \geq 50$.
+
+| $N$ | $\Delta f = 1/N$ | Écart en points de grille | Résultat |
+|:---:|:---:|:---:|:---|
+| 128 | 0,0078 | 2,6 | Pics distincts ✓ |
+| 256 | 0,0039 | 5,1 | Pics bien séparés ✓ |
+| 512 | 0,0020 | 10,2 | Pics très nets ✓ |
+
+Dès le minimum permis par l'application ($N = 128$), les deux pics sont
+distincts : l'écart couvre plus de deux points de grille, ce qui suffit
+malgré la fuite spectrale.
+
+→ *Dans l'app* : **Analyse spectrale → Amplitude & Puissance** — modifiez
+$N$ dans le panneau de gauche et observez l'évolution des pics.
+
+---
+
+**Exercice 4.2 — Amplitude et puissance**
+
+Avec $A_1 = 2$ et $A_2 = 1$ :
+
+(a) Rapport dans le spectre d'**amplitude** : $2:1$
+(b) Rapport dans le spectre de **puissance** : $4:1$ (carré des amplitudes)
+(c) Le tableau des pics confirme ces rapports **si les fréquences tombent
+    sur la grille FFT** (cochez « Aligner »). Sinon, la fuite spectrale
+    répartit l'énergie de chaque composante sur plusieurs fréquences, et la
+    hauteur des pics dépend de la position de chaque fréquence par rapport à
+    la grille : les rapports observés s'écartent alors un peu de 2 et 4.
+
+Vérification en R :
+
+```r
+A1 <- 2; A2 <- 1
+cat("Rapport amplitude :", A1/A2)      # → 2
+cat("Rapport puissance :", A1^2/A2^2)  # → 4
+```
+
+::: {.callout-note title="Pourquoi le spectre de puissance?"}
+Le spectre de puissance ($|X(f)|^2$) est préféré quand les amplitudes
+sont très petites — le carré amplifie les différences et rend les pics
+plus visibles relativement au plancher de bruit.
+:::
+
+→ *Dans l'app* : comparez **Amplitude & Puissance** côte à côte avec
+$A_1 = 2$, $A_2 = 1$.
+
+---
+
+**Exercice 4.3 — Phase et décalage**
+
+Avec $\tau = 25$ et $f = 0{,}05$ :
+
+$$\Delta\phi = -2\pi \times 0{,}05 \times 25 = -2{,}5\pi \approx -7{,}854 \text{ rad}$$
+
+Après repliement dans $]-\pi, \pi]$ (on ajoute $2\pi$) :
+$$-7{,}854 + 6{,}283 \approx -1{,}571 \text{ rad} = -\pi/2$$
+
+(a) Le spectre d'**amplitude** ne change **pas** — indépendant du décalage.
+(b) Le spectre de **phase** change — déphasage proportionnel à $f$ et $\tau$.
+(c) La valeur théorique ($-\pi/2 \approx -1{,}571$ rad, un quart de tour
+    en arrière) se compare au graphique. L'accord est approximatif si
+    $0{,}05 \times N$ n'est pas entier (fuite spectrale).
+
+Vérification en R :
+
+```r
+tau <- 25; f <- 0.05
+delta_phi <- -2*pi*f*tau
+# Repliement dans ]-π, π]
+(delta_phi + pi) %% (2*pi) - pi   # → -1.571
+```
+
+→ *Dans l'app* : **Théorèmes → Décalage temporel** — animez le curseur
+avec ▶ et observez la phase tourner progressivement.
+
+---
+
+**Exercice 4.4 — Stationnarité des exemples**
+
+Valeurs obtenues avec la graine 2026 ($N = 512$). Le package `tseries`
+borne les valeurs $p$ affichées : 0,01 signifie « 0,01 ou moins » et 0,10
+« 0,10 ou plus ».
+
+| Exemple | ADF ($p$) | KPSS ($p$) | Conclusion |
+|:---|:---:|:---:|:---|
+| Simple (2 composantes) | `r fr(IND[["Simple (2 composantes)"]]$adf)` | `r fr(IND[["Simple (2 composantes)"]]$kpss)` | ✔ Stationnaire |
+| ECG | `r fr(IND[["ECG (électrocardiogramme)"]]$adf)` | `r fr(IND[["ECG (électrocardiogramme)"]]$kpss)` | ✔ Stationnaire |
+| Signal sismique | `r fr(IND[["Signal sismique"]]$adf)` | `r fr(IND[["Signal sismique"]]$kpss)` | ✔ Stationnaire |
+| Marché boursier | `r fr(IND[["Marché boursier"]]$adf)` | `r fr(IND[["Marché boursier"]]$kpss)` | ✘ Non stationnaire sur 512 points |
+| Signal chaotique | `r fr(IND[["Signal chaotique"]]$adf)` | `r fr(IND[["Signal chaotique"]]$kpss)` | ✔ Stationnaire |
+
+Tous les exemples sont stationnaires **par construction** (sommes de
+sinusoïdes à amplitudes constantes). Le *Marché boursier* fait exception
+dans les tests parce qu'il contient une composante de fréquence 0,002 :
+sur 512 points, elle n'accomplit qu'un seul cycle et se comporte comme une
+**tendance**. Les deux tests concordent pour conclure à la
+non-stationnarité de *cet extrait*. Avec $N = 2048$ (quatre cycles), la
+conclusion peut changer.
+
+::: {.callout-note title="Erreur fréquente"}
+Un signal visuellement « chaotique » n'est pas nécessairement
+non-stationnaire. La stationnarité concerne les **propriétés statistiques**
+(moyenne, variance, spectre), pas l'apparence visuelle. Inversement, une
+oscillation très lente observée sur une fenêtre trop courte ressemble à une
+tendance : la stationnarité dépend aussi de l'échelle d'observation.
+:::
+
+→ *Dans l'app* : **Analyse spectrale → Stationnarité** — observez
+la conclusion dynamique pour chaque exemple.
+
+---
+
+**Exercice 4.5 — Fuite et repliement**
+
+(a) Il faut $0{,}06 \times N$ entier, donc $N$ multiple de 50. Parmi les
+    multiples de 64, le plus petit qui convient est le plus petit commun
+    multiple de 64 et 50 : $N = 1600$ (96 cycles). Règle générale : la fuite
+    disparaît quand la sinusoïde accomplit un **nombre entier de cycles**
+    sur les $N$ points.
+
+(b) $f = 0{,}7$ : $|0{,}7 - 1| = 0{,}3$. $f = 1{,}3$ : $|1{,}3 - 1| = 0{,}3$.
+    Les deux apparaissent à la même fréquence, 0,3 : après échantillonnage,
+    0,3, 0,7 et 1,3 sont indiscernables.
+
+---
+
+**Exercice 4.6 — Votre voix**
+
+Les valeurs dépendent de votre voix. F0 se situe typiquement entre 85 et
+180 Hz pour une voix d'homme et entre 165 et 255 Hz pour une voix de femme.
+Les pics principaux doivent porter un rang $k$ entier (harmoniques). Pour
+un /a/, attendez-vous à F1 entre 600 et 900 Hz et F2 entre 1100 et 1400 Hz
+chez un homme (un peu plus haut chez une femme).
+
+→ *Dans l'app* : **📂 Signal réel → Spectre** — chargez votre
+enregistrement WAV et consultez le tableau des pics.
+
+## Chapitre 5 — Le filtrage fréquentiel
+
+**Exercice 5.1 — Filtre passe-bas et ECG**
+
+Exemple ECG, graine 2026. Avant filtrage, l'écart RMS au signal pur vaut
+`r fr(ecg_avant, 3)`.
+
+| $f_{\max}$ | RMS du résidu | Écart RMS au signal pur |
+|:---:|:---:|:---:|
+| 0,05 | `r fr(ecg_lp(0.05)["resid"], 3)` | `r fr(ecg_lp(0.05)["pur"], 3)` |
+| 0,10 | `r fr(ecg_lp(0.10)["resid"], 3)` | `r fr(ecg_lp(0.10)["pur"], 3)` |
+| 0,20 | `r fr(ecg_lp(0.20)["resid"], 3)` | `r fr(ecg_lp(0.20)["pur"], 3)` |
+| 0,30 | `r fr(ecg_lp(0.30)["resid"], 3)` | `r fr(ecg_lp(0.30)["pur"], 3)` |
+| 0,40 | `r fr(ecg_lp(0.40)["resid"], 3)` | `r fr(ecg_lp(0.40)["pur"], 3)` |
+
+(b) Le résidu contient *tout* ce que le filtre retire, bruit et composantes
+    utiles confondus : plus la bande conservée est large, moins on retire.
+    L'écart au signal pur, lui, augmente tant que la coupure supprime des
+    composantes utiles (0,08, 0,15 et 0,25), et ne diminue qu'une fois la
+    coupure au-dessus de 0,25 : seul le bruit est alors retiré.
+
+(c) Une coupure entre 0,30 et 0,40 : juste au-dessus de la plus haute
+    composante (0,25). Une coupure à 0,10, qui semblait « lisser » le
+    signal, l'éloigne en réalité du signal pur.
+
+::: {.callout-note title="En clinique"}
+Le filtre standard pour l'ECG clinique est un passe-bande d'environ
+$[0{,}5\ ; 40]$ Hz. Avec $f_s = 360$ Hz, cela correspond en fréquences
+normalisées à $[0{,}0014\ ; 0{,}111]$. Ce standard est fixé par le contenu
+fréquentiel d'un vrai ECG ; dans l'exemple simulé, les « ondes » sont
+placées arbitrairement jusqu'à 0,25, ce qui explique la différence.
+:::
+
+→ *Dans l'app* : **Filtrage → Filtre idéal & Gibbs** — sélectionnez
+**Passe-bas**, exemple ECG, et faites varier $f_{\max}$.
+
+---
+
+**Exercice 5.2 — Phénomène de Gibbs**
+
+(a) Avec une coupure à 0,1 : `r pct(gibbs_pct(0.1))` du saut, proche de la
+    valeur théorique de 8,95 %. L'écart vient de ce que le signal est
+    échantillonné et qu'on ne garde que quelques harmoniques.
+
+(b) Avec $N = 1024$ : `r pct(gibbs_pct(0.1, 0, 1024))`. Le dépassement **ne
+    diminue pas** : c'est la propriété fondamentale du phénomène de Gibbs.
+
+(c) Avec une coupure à 0,05 :
+
+| Transition | 0 | 0,03 | 0,06 | 0,10 |
+|:---|:---:|:---:|:---:|:---:|
+| Dépassement | `r pct(gibbs_pct(0.05, 0))` | `r pct(gibbs_pct(0.05, 0.03))` | `r pct(gibbs_pct(0.05, 0.06))` | `r pct(gibbs_pct(0.05, 0.10))` |
+
+Le dépassement diminue nettement dès que la transition couvre plusieurs
+harmoniques (espacées de $1/32 \approx 0{,}031$). En contrepartie, les bords
+du créneau s'arrondissent : la montée devient plus lente.
+
+(d) L'exemple *Simple* est une somme de deux sinusoïdes : un signal lisse,
+    sans saut. Le passe-bas supprime la composante à 0,13 (si la coupure est
+    plus basse), mais ne crée aucune oscillation de Gibbs.
+
+::: {.callout-note title="Le remède : adoucir le masque"}
+Le phénomène de Gibbs ne peut pas être éliminé en augmentant $N$. Le remède
+est d'adoucir la coupure du **masque fréquentiel**. Les fenêtres
+(Hanning, Blackman) traitent un autre problème — la fuite spectrale — en
+adoucissant la coupure du **signal** : les deux remèdes sont duaux.
+:::
+
+→ *Dans l'app* : **Filtrage → Filtre idéal & Gibbs** avec l'exemple
+**Onde carrée (Gibbs)**.
+
+---
+
+**Exercice 5.3 — Comparaison des fenêtres**
+
+Avec $f_1 = 0{,}10$, $f_2 = 0{,}12$, $N = 256$ :
+
+| Fenêtre | Séparation des pics | Lobes secondaires |
+|:---|:---:|:---:|
+| Rectangulaire | ✓✓ (meilleure) | Élevés ✗ |
+| Hanning | ✓ (bonne) | Faibles ($-31$ dB), décroissent vite ✓ |
+| Hamming | ✓ (bonne) | Premier lobe le plus bas ($-43$ dB), lobes lointains plus hauts |
+| Blackman | ⚠ (limitée) | Très faibles ✓✓ |
+
+(d) Non — aucune fenêtre n'excelle simultanément sur les deux critères.
+    C'est le **compromis fondamental** du fenêtrage : résolution
+    fréquentielle vs atténuation des lobes secondaires.
+
+::: {.callout-note title="Règle pratique"}
+- Signal à analyser (pic inconnu) → **Hanning** (bon compromis général)
+- Deux fréquences très proches → **Rectangulaire** (meilleure résolution)
+- Signal faible près d'un signal fort → **Blackman** (lobes minimaux)
+:::
+
+→ *Dans l'app* : **Filtrage → Fenêtrage spectral** — comparez les
+4 fenêtres sur le même signal.
+
+---
+
+**Exercice 5.4 — Filtre de Wiener**
+
+Exemple *Simple*, graine 2026.
+
+(a) En mode estimé, $H(f)$ est très irrégulier : il vaut presque 1 autour
+    des deux composantes, mais présente aussi de nombreux pics isolés
+    ailleurs. Le gain est calculé à partir du périodogramme observé, dont
+    chaque valeur fluctue fortement (loi exponentielle, @sec-bruit-colore) :
+    certaines fréquences de pur bruit dépassent par hasard le plancher estimé.
+
+(b) En mode oracle, $H(f)$ est lisse et concentré sur les deux composantes.
+    Écart RMS au signal pur (bruit 0,3) : `r fr(W03$estime, 3)` en mode
+    estimé, `r fr(W03$oracle, 3)` en mode oracle, contre `r fr(W03$aucun, 3)`
+    sans filtre.
+
+(c)
+
+| Bruit | Aucun filtre | Wiener estimé | Réduction |
+|:---:|:---:|:---:|:---:|
+| 0,1 | `r fr(W01$aucun, 3)` | `r fr(W01$estime, 3)` | `r pct(100 * (1 - W01$estime / W01$aucun), 0)` |
+| 0,3 | `r fr(W03$aucun, 3)` | `r fr(W03$estime, 3)` | `r pct(100 * (1 - W03$estime / W03$aucun), 0)` |
+| 0,6 | `r fr(W06$aucun, 3)` | `r fr(W06$estime, 3)` | `r pct(100 * (1 - W06$estime / W06$aucun), 0)` |
+
+L'écart absolu croît avec le bruit, mais la réduction relative apportée par
+Wiener reste importante : plus le bruit est fort, plus il y a à retirer.
+
+(d) Exemple ECG, bruit 0,3 : masque `r fr(WE$masque, 3)`, Wiener estimé
+    `r fr(WE$estime, 3)` (aucun filtre : `r fr(WE$aucun, 3)`). Le masque
+    0,03–0,15 coupe les composantes à 0,015 et 0,25 et fait *pire* que
+    l'absence de filtre ; Wiener, qui ne suppose rien sur la position des
+    composantes, s'adapte au spectre.
+
+::: {.callout-note title="Pourquoi Wiener est-il optimal ?"}
+Un masque fait un choix binaire : passer ou bloquer. Le filtre de Wiener
+pondère chaque fréquence selon la part de signal qu'elle contient. Quand $S$
+et $\sigma^2$ sont connus (oracle), aucun filtre multiplicatif ne fait mieux
+au sens des moindres carrés. En pratique, ils sont estimés, et la qualité
+du filtre dépend de celle de l'estimation.
+:::
+
+→ *Dans l'app* : **Filtrage → Filtre de Wiener**.
+
+---
+
+**Exercice 5.5 — Reconstruction parfaite**
+
+(a) Le RMS du résidu est **exactement 0** (ou de l'ordre de $10^{-14}$
+    par arrondi numérique).
+(b) Les signaux original et filtré sont **identiques**.
+(c) La TFI reconstruit parfaitement le signal quand aucune fréquence
+    n'est supprimée — démonstration directe de l'**inversibilité exacte**
+    de la TF.
+
+Vérification en R :
+
+```r
+sig <- sin(2*pi*0.05*(0:511))
+n   <- length(sig)
+# Filtre passe-tout : masque = 1 partout
+masque <- rep(1, n)
+sig_rec <- Re(fft(fft(sig) * masque, inverse=TRUE)) / n
+max(abs(sig - sig_rec))  # → ~10^-15
+```
+
+::: {.callout-note title="Implication fondamentale"}
+La reconstruction parfaite confirme que la TF ne perd aucune information
+— elle réorganise l'information du domaine temporel vers le domaine
+fréquentiel, sans perte. Filtrer revient à choisir quelle information
+conserver.
+:::
+
+→ *Dans l'app* : **Filtrage → Filtre idéal & Gibbs** — réglez
+$f_{\max} = 0{,}5$ (passe-tout) et vérifiez que le résidu est nul.
+
+## Chapitre 6 — Les théorèmes fondamentaux
+
+**Exercice 6.1 — Décalage et phase**
+
+Avec $f = 0{,}10$ :
+
+| $\tau$ | $\Delta\phi = -2\pi \times 0{,}10 \times \tau$ | Replié dans $]-\pi, \pi]$ |
+|:---:|:---:|:---:|
+| 0 | $0$ | $0$ |
+| 5 | $-\pi \approx -3{,}14$ | $\pm\pi$ |
+| 10 | $-2\pi \approx -6{,}28$ | $0$ |
+| 25 | $-5\pi \approx -15{,}71$ | $\pm\pi$ |
+| 50 | $-10\pi \approx -31{,}42$ | $0$ |
+
+Comme $f \cdot \tau$ est un multiple de 0,5 pour toutes ces valeurs, le
+déphasage replié ne prend que deux valeurs : 0 (nombre entier de tours) ou
+$\pm\pi$ (demi-tour). Le graphique peut afficher $\pi$ ou $-\pi$ : c'est le
+même angle.
+
+Vérification en R :
+
+```r
+f <- 0.10
+for (tau in c(0, 5, 10, 25, 50)) {
+  dp <- -2*pi*f*tau
+  cat("tau =", tau, "→", round((dp + pi) %% (2*pi) - pi, 3), "rad\n")
+}
+```
+
+(c) Non — le spectre d'amplitude reste **identique** pour tout $\tau$,
+    y compris $\tau = 100$. Le décalage (circulaire) ne modifie jamais
+    l'amplitude des composantes fréquentielles.
+
+::: {.callout-note title="Application pratique"}
+En géophysique, on mesure le décalage temporel d'arrivée d'une onde
+entre deux stations sismiques pour localiser l'épicentre. Le spectre
+d'amplitude reste identique — seule la phase change, encodant ce délai.
+:::
+
+→ *Dans l'app* : **Théorèmes → Décalage temporel** — animez le slider
+▶ et observez le spectre d'amplitude parfaitement stable pendant que
+la phase tourne.
+
+---
+
+**Exercice 6.2 — Dualité et fréquence dominante**
+
+Le graphique trace $x(at)$ : une composante de fréquence $f$ devient
+$a \cdot f$. Avec $f_1 = 0{,}05$ et $f_2 = 0{,}13$ :
+
+| Facteur $a$ | Pic 1 ($a f_1$) | Pic 2 ($a f_2$) |
+|:---:|:---:|:---:|
+| 0,5 | 0,025 | 0,065 |
+| 1 | 0,05 | 0,13 |
+| 2 | 0,10 | 0,26 |
+| 4 | 0,20 | 0,52 → replié à 0,48 |
+
+(b) Les pics observés correspondent aux valeurs du tableau — confirmation
+    du théorème de dualité.
+
+(c) Pour $a = 4$, la seconde composante devrait se trouver à 0,52, au-delà
+    de la fréquence de Nyquist. Elle se **replie** à $|0{,}52 - 1| = 0{,}48$
+    (@sec-repliement), et l'application affiche un avertissement. Un signal
+    échantillonné ne peut pas représenter de fréquence au-delà de 0,5.
+
+::: {.callout-note title="Intuition physique"}
+Comprimer un signal dans le temps ($a > 1$) revient à le « jouer plus
+vite » — les fréquences semblent plus hautes, comme une cassette audio
+accélérée. L'étirer ($a < 1$) revient à le « jouer au ralenti » —
+les fréquences semblent plus basses.
+:::
+
+→ *Dans l'app* : **Théorèmes → Dualité temps-fréquence** — déplacez
+le slider $a$ et vérifiez les positions des pics.
+
+---
+
+**Exercice 6.3 — Convolution et filtrage**
+
+(a) Oui — le signal convolutionné est plus lisse car la gaussienne
+    est un filtre passe-bas qui atténue les hautes fréquences.
+
+(b) Les fréquences au-delà du lobe principal de la gaussienne dans
+    le domaine fréquentiel sont atténuées — les hautes fréquences
+    disparaissent progressivement.
+
+(c) L'erreur maximale entre les deux méthodes est de l'ordre de
+    $10^{-16}$ — uniquement due aux arrondis flottants.
+
+::: {.callout-note title="Pourquoi utiliser la méthode FFT?"}
+Pour $N = 512$, la convolution directe nécessite $512^2 \approx 262\,000$
+multiplications. La méthode FFT (trois FFT de $N \log_2 N$ opérations
+environ) n'en nécessite que $3 \times 512 \times 9 \approx 13\,800$ — soit
+**19 fois moins**. Pour $N = 10^6$, le gain dépasse un facteur
+$10\,000$.
+:::
+
+→ *Dans l'app* : **Théorèmes → Convolution = Multiplication** —
+vérifiez l'erreur dans la card en bas à droite.
+
+---
+
+**Exercice 6.4 — Parseval et variance**
+
+(a) Une sinusoïde d'amplitude $A$ a une puissance moyenne $A^2/2$. Sur
+    $N = 512$ points, les deux composantes de l'exemple *Simple* portent
+    $512 \times (1^2 + 0{,}5^2)/2 = `r fr(E_th, 0)`$.
+
+(b) Avec un bruit de 0,1 (graine 2026), l'énergie totale vaut
+    $\sum x_n^2 = `r fr(E_tot, 1)`$.
+
+(c) L'écart-type du bruit vaut $0{,}1 \times \max|x_{\text{pur}}|
+    = `r fr(attr(sim01, "sd_bruit"), 3)`$ ; son énergie attendue est
+    $512\,\sigma^2 = `r fr(E_br, 1)`$, soit environ
+    `r pct(100 * E_br / (E_th + E_br))` du total. La somme théorique
+    (`r fr(E_th + E_br, 1)`) est proche de la valeur observée ; l'écart vient
+    du tirage aléatoire.
+
+::: {.callout-note title="Parseval comme décomposition de variance"}
+Pour un signal centré ($\bar{x} = 0$), $\sum|x_n|^2/N$ est la variance
+du signal. Parseval dit que cette variance se décompose exactement comme
+la somme des contributions de chaque fréquence — exactement comme dans
+une analyse de variance (ANOVA) spectrale!
+:::
+
+→ *Dans l'app* : **Théorèmes → Parseval** — la vérification numérique
+affiche les deux membres et l'erreur relative.
+
+---
+
+**Exercice 6.5 — Linéarité et annulation**
+
+Avec $x(t)$ contenant $f_1 = 0{,}05$ et $f_2 = 0{,}15$, $y(t)$ contenant
+$f_1 = 0{,}05$ uniquement, $a = 1$, $b = -1$ :
+
+(a) La fréquence **$f_1 = 0{,}05$ devrait être annulée** — présente
+    dans les deux signaux avec la même amplitude.
+(b) La fréquence **$f_2 = 0{,}15$ devrait subsister** — présente
+    uniquement dans $x(t)$.
+(c) Le graphique de vérification montre un pic résiduel à $f_2 = 0{,}15$
+    et une quasi-absence à $f_1 = 0{,}05$.
+(d) L'annulation n'est parfaite que si la composante commune a exactement
+    la même amplitude et la même phase dans $x$ et $y$ ($y(t)$ est une
+    sinusoïde de phase nulle : réglez $\phi_1 = 0$ et $A_1$ égale à
+    l'amplitude de $y$). Le bruit de $x$, lui, ne s'annule jamais.
+
+::: {.callout-note title="Application — suppression de bruit par référence"}
+C'est le principe du **microphone de débruitage actif** : un second
+microphone capte le bruit ambiant ($y(t)$), qu'on soustrait du signal
+principal bruité ($x(t)$). La composante de bruit commune s'annule,
+ne laissant que le signal utile.
+:::
+
+→ *Dans l'app* : **Théorèmes → Linéarité** — réglez $a = 1$, $b = -1$
+et observez l'annulation dans le graphique de vérification.
+
+## Chapitre 7 — Analyses avancées
+
+**Exercice 7.1 — Résolution du spectrogramme**
+
+| Taille fenêtre | Résolution temporelle | Résolution fréquentielle | Recommandation |
+|:---:|:---:|:---:|:---|
+| 32 | ✓✓ Excellente | ✗ Mauvaise | Événements très brefs |
+| 128 | ✓ Bonne | ✓ Bonne | Usage général |
+| 512 | ✗ Mauvaise | ✓✓ Excellente | Analyse fréquentielle précise |
+
+(a) Fréquences les plus précises : **grande fenêtre (512)**.
+(b) Évolution temporelle la mieux visible : **petite fenêtre (32)**.
+(c) Non — il est impossible d'optimiser simultanément les deux
+    résolutions. C'est la manifestation directe du principe
+    d'incertitude de Gabor : $\Delta t \cdot \Delta f \geq 1/(4\pi)$.
+
+::: {.callout-note title="Règle pratique pour le choix de fenêtre"}
+- Signal vocal : 256–512 points ($f_s = 44100$ Hz)
+- ECG : 64–128 points ($f_s = 360$ Hz)
+- Signal sismique : 128–256 points
+- Règle générale : fenêtre ≈ 2–4 périodes de la fréquence d'intérêt
+:::
+
+→ *Dans l'app* : **Avancé → Spectrogramme** — faites varier la taille
+de fenêtre et observez le compromis temps-fréquence.
+
+---
+
+**Exercice 7.2 — Principe d'incertitude**
+
+| Taille | $\Delta t$ (points) | $\Delta f$ | Produit |
+|:---:|:---:|:---:|:---:|
+| 8 | `r fr(G[["8"]]$dt, 2)` | `r fr(G[["8"]]$df, 5)` | `r fr(G[["8"]]$prod, 4)` |
+| 64 | `r fr(G[["64"]]$dt, 2)` | `r fr(G[["64"]]$df, 5)` | `r fr(G[["64"]]$prod, 4)` |
+| 256 | `r fr(G[["256"]]$dt, 2)` | `r fr(G[["256"]]$df, 5)` | `r fr(G[["256"]]$prod, 4)` |
+| 512 | `r fr(G[["512"]]$dt, 2)` | `r fr(G[["512"]]$df, 5)` | `r fr(G[["512"]]$prod, 4)` |
+
+(b) Le produit est **pratiquement constant**, autour de 0,082, toujours
+    au-dessus de $1/(4\pi) \approx 0{,}0796$.
+(c) Quand la taille double, $\Delta t$ double et $\Delta f$ est divisé par
+    deux : on échange une résolution contre l'autre, à produit constant.
+(d) Changer la **forme** de la fenêtre, pas sa taille : une fenêtre
+    gaussienne atteindrait la borne. La fenêtre de Hann est déjà à environ
+    3 % au-dessus.
+
+::: {.callout-note title="Analogie quantique"}
+En mécanique quantique : $\Delta x \cdot \Delta p \geq \hbar/2$.
+En traitement du signal : $\Delta t \cdot \Delta f \geq 1/(4\pi)$.
+Les deux inégalités découlent de la même propriété mathématique de
+la transformée de Fourier — ce n'est pas une coïncidence!
+:::
+
+→ *Dans l'app* : **Avancé → Principe d'incertitude** — vérifiez
+que le produit reste toujours au-dessus de la ligne rouge pointillée.
+
+---
+
+**Exercice 7.3 — Ondelettes vs spectrogramme**
+
+(a) Les **ondelettes** révèlent mieux la structure répétitive de
+    l'ECG — leur résolution variable s'adapte automatiquement aux
+    différentes échelles temporelles du signal.
+
+(b) Le complexe QRS (événement bref, haute fréquence) est mieux
+    localisé dans les **ondelettes** — les niveaux supérieurs (haute
+    fréquence) offrent une meilleure résolution temporelle que le
+    spectrogramme à fenêtre fixe.
+
+(c) Pour $f \approx 0{,}015$ (fréquence fondamentale ECG), le niveau
+    correspondant dans la décomposition en ondelettes est :
+    $$\text{niveau} \approx \log_2(1/0{,}015) \approx \log_2(67) \approx 6$$
+
+::: {.callout-note title="Quand préférer les ondelettes?"}
+- Signal avec événements à **plusieurs échelles** → ondelettes
+- Signal **localement stationnaire** → spectrogramme
+- Analyse de **transitoires** (séismes, arythmies) → ondelettes
+- Analyse de **cycles** (voix, musique) → spectrogramme
+:::
+
+→ *Dans l'app* : **Avancé → Ondelettes** — comparez Haar vs
+Daubechies 4 sur le preset ECG.
+
+---
+
+**Exercice 7.4 — Entropie et complexité**
+
+Valeurs avec la graine 2026 ($N = 512$, $H_{\max} = \log_2 257 \approx 8{,}01$ bits) :
+
+| Exemple | H (bits) | H/H$_{\max}$ | Interprétation |
+|:---|:---:|:---:|:---|
+| Simple (2 composantes) | `r fr(IND[["Simple (2 composantes)"]]$H)` | `r pct(IND[["Simple (2 composantes)"]]$Hn)` | Structuré (fuite et bruit léger) |
+| ECG | `r fr(IND[["ECG (électrocardiogramme)"]]$H)` | `r pct(IND[["ECG (électrocardiogramme)"]]$Hn)` | Structuré |
+| Signal sismique | `r fr(IND[["Signal sismique"]]$H)` | `r pct(IND[["Signal sismique"]]$Hn)` | Modérément complexe |
+| Marché boursier | `r fr(IND[["Marché boursier"]]$H)` | `r pct(IND[["Marché boursier"]]$Hn)` | Dominé par la composante lente |
+| Signal chaotique | `r fr(IND[["Signal chaotique"]]$H)` | `r pct(IND[["Signal chaotique"]]$Hn)` | Le plus complexe |
+
+(b) L'ordre est globalement cohérent avec l'intuition, avec une surprise :
+    le *Marché boursier* a une entropie plus faible que l'ECG, malgré son
+    bruit élevé. Sa composante lente (amplitude 2, fréquence 0,002) concentre
+    une grande part de l'énergie dans les toutes premières fréquences.
+
+(c) Avec un bruit de 0,5, l'entropie de l'exemple Simple passe de
+    `r pct(IND[["Simple (2 composantes)"]]$Hn)` à `r pct(Hs05)` : le bruit
+    répartit de l'énergie sur toutes les fréquences. Pour comparaison, un
+    bruit blanc pur atteint environ 92 %.
+
+::: {.callout-note title="Application — profondeur d'anesthésie"}
+L'entropie spectrale de l'EEG est utilisée cliniquement pour mesurer
+la profondeur de l'anesthésie (module « Entropy », indices *State* et
+*Response Entropy*). Un patient éveillé a une
+entropie élevée (cerveau actif, spectre complexe). Sous anesthésie
+profonde, l'entropie chute (ondes lentes dominantes, spectre simple).
+:::
+
+→ *Dans l'app* : **Avancé → Entropie spectrale** — comparez la jauge
+pour le preset Simple vs Signal chaotique.
+
+---
+
+**Exercice 7.5 — Bruit coloré et pente spectrale**
+
+Sur 200 tirages de 512 points :
+
+| $\beta$ | $\hat\beta$ moyen | Écart-type de $\hat\beta$ | $R^2$ moyen |
+|:---:|:---:|:---:|:---:|
+| $-2$ | `r fr(BR[["-2"]]$beta_moy)` | `r fr(BR[["-2"]]$beta_sd, 3)` | `r fr(BR[["-2"]]$R2)` |
+| $-1$ | `r fr(BR[["-1"]]$beta_moy)` | `r fr(BR[["-1"]]$beta_sd, 3)` | `r fr(BR[["-1"]]$R2)` |
+| $0$ | `r fr(BR[["0"]]$beta_moy)` | `r fr(BR[["0"]]$beta_sd, 3)` | `r fr(BR[["0"]]$R2)` |
+| $1$ | `r fr(BR[["1"]]$beta_moy)` | `r fr(BR[["1"]]$beta_sd, 3)` | `r fr(BR[["1"]]$R2)` |
+| $2$ | `r fr(BR[["2"]]$beta_moy)` | `r fr(BR[["2"]]$beta_sd, 3)` | `r fr(BR[["2"]]$R2)` |
+
+(a) Le $R^2$ le plus élevé est obtenu pour $|\beta| = 2$ (bruits rouge et
+    violet, environ 0,7) ; le plus faible pour le bruit **blanc** (presque 0).
+    Pour le bruit blanc, la vraie pente est nulle : la droite n'explique
+    rien, il ne reste que la dispersion du périodogramme.
+
+(b) Non : l'écart-type de $\hat\beta$ est **le même** pour toutes les
+    couleurs (environ 0,09). Le dernier graphique de l'onglet montre
+    pourquoi : le périodogramme normalisé suit toujours la même loi
+    exponentielle, donc la dispersion en échelle logarithmique est identique.
+    Ce qui change avec $\beta$, c'est la pente, et donc la part de variance
+    qu'elle explique ($R^2$).
+
+(c) Le bruit rouge est appelé « mouvement brownien » car il est
+    l'**intégrale** du bruit blanc :
+    $$B(t) = \int_0^t W(s)\, ds$$
+    La position d'une particule brownienne est l'intégrale de ses
+    déplacements aléatoires (bruit blanc). Son spectre en $1/f^2$
+    correspond au spectre théorique du mouvement brownien.
+
+::: {.callout-note title="Variabilité d'échantillonnage"}
+Un $R^2$ faible ne signifie pas une mauvaise estimation de $\beta$ : la
+pente combine des centaines de fréquences et reste précise, alors que chaque
+point du périodogramme, pris isolément, est très incertain (son écart-type
+égale sa moyenne) et ne s'améliore pas quand $N$ augmente.
+:::
+
+→ *Dans l'app* : **Avancé → Bruit coloré** — cliquez **Générer**
+plusieurs fois avec le même $\beta$ et observez la variabilité de
+$\hat{\beta}$ et du $R^2$.
+
+---
+
+**Exercice 7.6 — Comparaison expérimentale**
+
+Configuration : Signal A ($f_A = 0{,}05$, Bruit = 0,1),
+Signal B ($f_B = 0{,}15$, Bruit = 0,2).
+
+(a) Dans la différence spectrale :
+    - **Bleu** (A domine) : fréquences autour de $f = 0{,}05$
+    - **Rouge** (B domine) : fréquences autour de $f = 0{,}15$
+
+(b) Le signal B a généralement une entropie plus élevée, car son niveau de
+    bruit est plus important (0,2 contre 0,1) ; la valeur exacte varie d'un
+    tirage à l'autre (le mode comparaison n'utilise pas la graine).
+
+(c) Interprétation EEG :
+
+| Signal | Fréquence | Analogue EEG | État cérébral |
+|:---|:---:|:---:|:---|
+| A | Basse (0,05) | Ondes alpha/delta | Repos, sommeil |
+| B | Haute (0,15) | Ondes bêta | Éveil actif, concentration |
+
+::: {.callout-note title="Utilité du mode comparaison"}
+En recherche, on compare souvent deux conditions expérimentales :
+repos vs tâche cognitive (EEG), marche normale vs pathologique
+(accéléromètre), avant vs après traitement (ECG). Le mode comparaison
+automatise cette analyse en un seul graphique.
+:::
+
+→ *Dans l'app* : **Avancé → Comparaison** — configurez les deux
+signaux et observez la différence spectrale.
+
+## Chapitre 8 — Analyser un signal réel
+
+**Exercice 8.1 — Signal vocal**
+
+(a) La fréquence d'échantillonnage détectée automatiquement devrait
+    être $f_s = 44100$ Hz pour un enregistrement WAV standard
+    (qualité CD). Certains enregistreurs utilisent $f_s = 22050$ Hz
+    ou $f_s = 16000$ Hz — toutes ces valeurs sont acceptées.
+
+(b) Plages typiques de F0 par registre :
+
+| Registre | F0 (Hz) |
+|:---|:---:|
+| Basse | 75–150 |
+| Baryton | 100–180 |
+| Ténor | 130–250 |
+| Mezzo | 175–250 |
+| Soprano | 200–400 |
+
+Les pics principaux doivent être des harmoniques (rang $k$ entier dans le
+tableau). Pour un /a/ masculin, F1 se situe vers 700–900 Hz et F2 vers
+1200–1400 Hz.
+
+(c) Un filtre passe-bas à 4000 Hz supprime les consonnes sibilantes
+    (s, ch, f) et le bruit haute fréquence. Le signal sonne plus
+    « téléphonique » — c'est d'ailleurs la bande passante du réseau
+    téléphonique traditionnel (300–3400 Hz). La qualité vocale reste
+    compréhensible mais perd son brillant.
+
+(d) Un segment de **voyelle** a une entropie **plus faible** qu'un
+    segment de **silence** — paradoxalement, le silence contient du
+    bruit de fond réparti sur toutes les fréquences (entropie élevée),
+    tandis que l'énergie de la voyelle est concentrée sur ses harmoniques
+    (entropie plus faible).
+
+::: {.callout-note title="L'exemple fil rouge de ce manuel"}
+La voyelle /a/ synthétique du chapitre 1 a une fondamentale de 120 Hz
+(registre d'homme grave) et des formants à environ 700, 1200 et 2600 Hz,
+typiques d'un /a/.
+:::
+
+→ *Dans l'app* : **📂 Signal réel → Spectre** — chargez votre
+fichier WAV et consultez le tableau des pics (F0, rang des harmoniques,
+formants LPC).
+
+---
+
+**Exercice 8.2 — Données financières**
+
+(a) Pour des données boursières quotidiennes :
+    $f_s = 1$ jour$^{-1}$ (une mesure par jour de bourse).
+    En Hz : $f_s = 1/86400 \approx 1{,}16 \times 10^{-5}$ Hz.
+    En pratique on travaille en « cycles par jour de bourse ».
+
+(b) Les cours boursiers sont généralement **non-stationnaires** :
+
+| Test | $p$ typique | Conclusion |
+|:---|:---:|:---|
+| ADF | > 0,05 | H$_0$ non rejetée → non-stationnaire |
+| KPSS | < 0,05 | H$_0$ rejetée → non-stationnaire |
+
+Les deux tests convergent : les prix boursiers suivent une marche
+aléatoire (non-stationnaire).
+
+(c) Les **rendements** $\Delta x_t = x_t - x_{t-1}$ sont généralement
+    **stationnaires** — c'est une propriété fondamentale des marchés
+    financiers efficients. La différenciation transforme une marche
+    aléatoire en bruit blanc.
+
+(d) Des cycles peuvent apparaître aux fréquences :
+
+| Cycle | Période | Fréquence (cycles/jour) |
+|:---|:---:|:---:|
+| Hebdomadaire | 5 jours | 0,20 |
+| Mensuel | 22 jours | 0,045 |
+| Trimestriel | 65 jours | 0,015 |
+| Annuel | 252 jours | 0,004 |
+
+::: {.callout-note title="Non-stationnarité et TF"}
+Appliquer la TF directement aux prix boursiers donne un spectre
+« moyen » qui mélange tendance et cycles. Il faut **différencier**
+d'abord (travailler sur les rendements) pour obtenir un spectre
+interprétable.
+:::
+
+→ *Dans l'app* : **📂 Signal réel → Stationnarité** puis
+**📂 Signal réel → Spectre** — comparez prix vs rendements.
+
+---
+
+**Exercice 8.3 — Signal ECG**
+
+(a) Avec $f_s = 360$ Hz, un ECG de 30 secondes contient
+    $30 \times 360 = 10800$ points.
+
+(b) Fréquence cardiaque typique : le pic le plus bas du spectre, $f_c$, se
+    situe vers 1 à 1,7 Hz pour un rythme de repos (60 à 100 battements par
+    minute) :
+
+$$\text{BPM} = f_c \times 60 \quad\text{(par exemple } 1{,}17 \text{ Hz} \times 60 = 70 \text{ BPM)}$$
+
+En fréquence normalisée ($f_s = 360$ Hz), ce pic est à
+$1{,}17 / 360 \approx 0{,}003$ — très près de 0 ; c'est pourquoi il vaut
+mieux renseigner $f_s$ et lire le spectre en hertz.
+
+(c) Le filtre passe-bande $[0{,}5\ ; 40]$ Hz :
+
+| Composante ECG | Fréquence | Conservée? |
+|:---|:---:|:---:|
+| Dérive ligne de base | < 0,5 Hz | ✗ Éliminée |
+| Onde P | 0,5–10 Hz | ✓ |
+| Complexe QRS | 5–40 Hz | ✓ |
+| Onde T | 0,5–10 Hz | ✓ |
+| Artefacts musculaires | > 40 Hz | ✗ Éliminés |
+
+(d) Un ECG **normal** est stationnaire sur une courte durée (rythme
+    régulier, morphologie stable). Un ECG **pathologique** (fibrillation
+    auriculaire, arythmie) montre des changements spectraux visibles
+    dans le spectrogramme — variation de la fréquence fondamentale
+    et apparition de nouvelles composantes.
+
+::: {.callout-note title="La TF en cardiologie"}
+L'analyse spectrale de la variabilité de la fréquence cardiaque (VFC)
+est un outil diagnostique reconnu. La puissance dans la bande basse
+fréquence (0,04–0,15 Hz) reflète l'activité sympathique; la bande
+haute fréquence (0,15–0,4 Hz) reflète l'activité parasympathique.
+Leur rapport LF/HF est un indicateur du système nerveux autonome.
+:::
+
+→ *Dans l'app* : **📂 Signal réel** — chargez l'ECG avec
+$f_s = 360$ Hz et appliquez le filtre $[0{,}5/360\ ; 40/360]$ en
+fréquences normalisées, soit $[0{,}0014\ ; 0{,}111]$.
+
+---
+
+**Exercice 8.4 — Signal de votre choix**
+
+Exercice ouvert. Le paragraphe d'interprétation devrait couvrir
+les six étapes du protocole d'analyse (@sec-protocole) :
+
+::: {.callout-note title="Grille d'évaluation suggérée"}
+
+| Critère | Points |
+|:---|:---:|
+| Signal correctement chargé, $f_s$ précisé | 1 |
+| Stationnarité testée et interprétée | 2 |
+| Fréquences dominantes identifiées | 2 |
+| Interprétation dans le contexte du domaine | 2 |
+| Au moins une recommandation du rapport appliquée | 2 |
+| Rédaction claire et concise | 1 |
+| **Total** | **10** |
+:::
+
+Exemples de signaux et interprétations attendues :
+
+**Signal météorologique (températures horaires)** :
+Pic dominant à $f = 1/24$ cycles/heure (cycle journalier).
+Pic secondaire à $f = 1/8760$ cycles/heure (cycle annuel si données
+sur 1 an). Signal généralement non-stationnaire (tendances saisonnières).
+
+**Vibrations d'une machine** :
+Pics aux fréquences de rotation et ses harmoniques. Un roulement
+défectueux génère des pics à des fréquences caractéristiques
+(fréquence de passage des billes). Signal généralement stationnaire
+en régime établi.
+
+**Signal EEG** :
+Bandes alpha (8–13 Hz), bêta (13–30 Hz), delta (0,5–4 Hz) selon
+l'état cognitif. Signal non-stationnaire — le spectrogramme est
+indispensable pour voir l'évolution temporelle des rythmes cérébraux.
+
+
+## Note méthodologique {.unnumbered}
+Les valeurs numériques de ce solutionnaire sont calculées par le moteur de
+l'application (`_moteur.R`, copie exacte de `global.R`) avec la graine 2026.
+Avec une autre graine, vos résultats différeront légèrement — c'est
+intentionnel : la variabilité d'échantillonnage est elle-même un concept
+pédagogique important.

@@ -1,0 +1,442 @@
+# Construire et reconstruire un signal {#sec-signal}
+
+```{r}
+#| include: false
+source("_common.R")
+ecg  <- sig_preset("ECG (électrocardiogramme)")
+kc   <- k_criteres(ecg$signal)
+k_al <- k_energie(compute_spectrum(sig_preset("Simple (2 composantes)", aligner = TRUE)$signal))
+k_sb <- k_energie(compute_spectrum(sig_preset("Simple (2 composantes)", bruit = 0)$signal))
+k_ca <- k_energie(compute_spectrum(sig_preset("Onde carrée (Gibbs)")$signal))
+```
+
+Ce chapitre correspond à l'onglet **📡 Signal** de l'application, qui
+contient deux sous-onglets : **Construction** et **Reconstruction**.
+Ces deux vues sont complémentaires : la Construction montre comment un
+signal complexe émerge de la somme de ses composantes, tandis que la
+Reconstruction montre comment on peut le recomposer depuis son spectre.
+
+## Construction du signal {#sec-construction}
+
+### Les composantes individuelles
+
+Dans le panneau de gauche, vous définissez jusqu'à six composantes
+sinusoïdales. Le sous-onglet **Construction** les visualise séparément,
+empilées dans le graphique du haut, puis les additionne dans le graphique du
+bas.
+
+::: {.callout-tip title="Manipulation — observer les composantes"}
+Chargez le preset **ECG (électrocardiogramme)** (sidebar → Charger).
+Dans Construction, observez les cinq composantes individuelles :
+
+- Les deux premières (basses fréquences) forment la tendance lente du signal
+- Les suivantes (fréquences intermédiaires) ajoutent les oscillations rapides
+- Ensemble, elles reproduisent la forme caractéristique d'un ECG
+
+![Construction d'un signal complexe (exemple prédéfini ECG)](./images/Chap3/f31.jpg){#fig-construction-ecg width=80%}
+:::
+
+La légende de chaque composante indique sa fréquence $f$ et son amplitude
+$A$. Ces valeurs correspondent aux paramètres définis dans le panneau de
+gauche (ou à leur version arrondie sur la grille FFT si l'option **Aligner**
+est cochée).
+
+### La somme — signal total
+
+Le graphique du bas montre le signal total, incluant le bruit aléatoire
+paramétré dans le sidebar. La formule est :
+
+$$x(t) = \sum_{i=1}^{n} A_i \sin(2\pi f_i t + \phi_i) + \varepsilon(t)$$
+
+où $\varepsilon(t)$ est un bruit gaussien de moyenne nulle dont l'écart-type
+vaut le paramètre **Bruit** multiplié par la valeur absolue maximale du signal
+pur. Le tirage est fixé par la **graine** (2026 par défaut).
+
+::: {.callout-note title="Le rôle du bruit"}
+Le bruit $\varepsilon(t)$ modélise les imperfections inévitables de toute
+mesure réelle : bruit thermique dans un capteur, artefacts de mouvement dans
+un ECG, volatilité non-structurée dans un signal financier. En pratique,
+on cherche à séparer le signal « utile » (les sinusoïdes) du bruit — c'est
+précisément l'objectif du **filtrage** (Chapitre 5).
+
+Notez que même un bruit faible (0,05) peut modifier sensiblement l'apparence
+du signal. C'est particulièrement visible dans le spectre, où le bruit se
+manifeste comme un plancher de puissance à toutes les fréquences.
+:::
+
+### Choisir les paramètres
+
+Pour construire un signal pédagogiquement utile, quelques principes :
+
+**Fréquences distinctes** : choisissez des fréquences suffisamment éloignées
+pour que les composantes soient visibles séparément dans le spectre. Deux
+fréquences trop proches ($f_1 = 0{,}10$ et $f_2 = 0{,}11$) peuvent être
+confondues si le signal est court.
+
+**Amplitudes contrastées** : un rapport d'amplitudes de 2:1 ou 3:1 entre
+les composantes rend la décomposition plus lisible. Si toutes les composantes
+ont la même amplitude, le spectre est plus difficile à interpréter.
+
+**Bruit modéré** : pour les premières explorations, gardez le bruit entre
+0 et 0,05. Un bruit élevé (> 0,3) rend la détection des composantes
+difficile — ce qui est réaliste mais pédagogiquement moins lisible.
+
+::: {.callout-tip title="Expérience — signal pur vs bruité"}
+Créez un signal simple (2 composantes) avec Bruit = 0. Examinez le spectre
+dans l'onglet Analyse spectrale. Maintenant augmentez progressivement le
+bruit jusqu'à 0,5. À quel niveau de bruit les pics commencent-ils à se
+noyer dans le plancher spectral?
+
+::: {layout-ncol=2}
+![Spectre sans bruit (Bruit = 0) — pics nets sur plancher nul](./images/Chap3/f32a.jpg){#fig-spectre-pur}
+
+![Spectre bruité (Bruit = 0,3) — plancher spectral élevé](./images/Chap3/f32b.jpg){#fig-spectre-bruit}
+:::
+:::
+
+### Au-delà des sinusoïdes : onde carrée et dent de scie {#sec-formes}
+
+Le sélecteur **Forme** du panneau de gauche propose deux signaux périodiques
+qui ne sont *pas* des sinusoïdes : l'**onde carrée** (un créneau qui saute de
+$+A$ à $-A$) et la **dent de scie** (une rampe qui monte puis retombe d'un
+coup). Pour ces formes, seule la composante C1 est utilisée : sa fréquence
+est la **fondamentale** $f_0$ et son amplitude, la hauteur du signal.
+
+Ces deux formes rendent visible le théorème de Fourier : bien qu'elles ne
+contiennent aucune sinusoïde « à l'œil », leur spectre en révèle toute une
+série, aux multiples de $f_0$ :
+
+- onde carrée : harmoniques **impaires** seulement ($f_0, 3f_0, 5f_0, \ldots$),
+  d'amplitudes $\frac{4A}{\pi k}$ ;
+- dent de scie : **toutes** les harmoniques, d'amplitudes $\frac{2A}{\pi k}$.
+
+![Onde carrée de fréquence fondamentale $f_0 = 1/64$ (exemple « Onde carrée (Gibbs) »)](./images/Chap3/f33.png){#fig-carre width=85%}
+
+Comme elles présentent des **sauts**, ces formes servent aussi à observer le
+phénomène de Gibbs au @sec-gibbs.
+
+## Reconstruction progressive {#sec-reconstruction}
+
+### Le principe
+
+Si la Construction montre comment $x(t)$ émerge de ses composantes
+sinusoïdales, la **Reconstruction** illustre le processus inverse depuis
+la perspective fréquentielle : on part du spectre et on ajoute les
+composantes une par une, de la plus puissante à la moins puissante.
+
+L'idée centrale est la suivante : les composantes spectrales ne contribuent
+pas toutes de façon égale. Certaines fréquences concentrent la majorité
+de l'énergie du signal ; d'autres n'apportent qu'une correction marginale.
+En triant les composantes par puissance décroissante et en les ajoutant
+progressivement, on voit le signal se « construire » depuis son squelette
+essentiel vers ses détails fins.
+
+### Le slider de reconstruction
+
+Le slider **Nombre de composantes spectrales incluses** (noté $k$) contrôle
+combien de bins fréquentiels sont inclus dans la reconstruction. Les bins
+sont triés par puissance décroissante :
+
+- $k = 1$ : seule la fréquence dominante est incluse — le signal ressemble
+  à une sinusoïde pure
+- $k = 5$ : les cinq fréquences les plus puissantes — la forme générale
+  est visible
+- $k = 50$ (le maximum du curseur) : la reconstruction est généralement
+  très proche de l'original
+
+Attention : $k$ compte des **fréquences de la grille FFT**, pas des
+composantes du panneau de gauche. Une seule sinusoïde dont la fréquence ne
+tombe pas exactement sur la grille occupe plusieurs fréquences voisines
+(fuite spectrale, @sec-fuite) : il faut alors plus d'une fréquence pour la
+reconstruire.
+
+::: {.callout-tip title="Animation de la reconstruction"}
+Dans l'onglet Reconstruction, cliquez sur le bouton **▶** à droite du slider.
+L'animation ajoute automatiquement les composantes une par une. Observez
+simultanément :
+
+- En haut à gauche : le signal reconstruit (rouge) qui converge vers
+  l'original (bleu transparent)
+- En haut à droite : la courbe d'énergie qui monte vers 100 %
+- Deuxième rangée, à gauche : les barres spectrales qui passent
+  progressivement de gris à rouge
+- Deuxième rangée, à droite : la courbe d'erreur qui décroît vers 0
+
+![Pour k=5, reconstruction d'un signal ECG](./images/Chap3/f34.jpg){#fig-Reconstruct}
+:::
+
+### L'autocorrélation du résidu — le signal est-il bien capturé?
+
+Un critère rigoureux pour évaluer la qualité de la reconstruction est
+l'**autocorrélation du résidu** — la différence entre le signal original
+et le signal reconstruit :
+
+$$r(t) = x(t) - \hat{x}_k(t)$$
+
+Si $k$ composantes ont capturé toute la structure du signal, le résidu
+$r(t)$ doit être du **bruit blanc** : aucune structure temporelle, aucune
+corrélation entre les valeurs à des instants différents.
+
+L'**autocorrélation** (ACF) mesure la corrélation entre $r(t)$ et
+$r(t + \ell)$ pour différents décalages $\ell$ (lags). Pour un bruit blanc :
+
+$$\text{ACF}(\ell) = \begin{cases} 1 & \text{si } \ell = 0 \\ \approx 0 & \text{si } \ell \neq 0 \end{cases}$$
+
+::: {.callout-tip title="Lire le graphique ACF du résidu"}
+Dans l'onglet Reconstruction, observez le graphique **ACF du résidu**
+(dernière rangée, à gauche) :
+
+- Les barres **bleues** (dans les bandes rouges pointillées) indiquent
+  des autocorrélations non-significatives → le résidu est du bruit blanc
+  à ce lag
+- Les barres **rouges** (hors des bandes) indiquent une structure résiduelle
+  → le signal n'est pas encore bien capturé
+
+Augmentez $k$ progressivement jusqu'à ce que toutes les barres soient bleues.
+Notez la valeur de $k$ correspondante — c'est le nombre minimal de composantes
+pour capturer toute la structure du signal.
+
+::: {layout-ncol=2}
+![ACF du résidu avec k = 5 — structure résiduelle détectée (barres rouges)](./images/Chap3/f35.jpg){#fig-acf-petit}
+
+![ACF du résidu avec k = 15 — résidu ≈ bruit blanc (toutes barres bleues)](./images/Chap3/f36.jpg){#fig-acf-suffisant}
+:::
+:::
+
+La **carte de diagnostic** (dernière rangée, à droite) résume automatiquement :
+
+- Nombre de lags hors de l'intervalle de confiance à 95 %
+- RMS (erreur quadratique moyenne) du résidu
+- Énergie résiduelle en pourcentage
+- Conclusion : « résidu ≈ bruit blanc » (vert) ou « structure résiduelle
+  détectée » (rouge)
+
+::: {.callout-note title="Interprétation statistique"}
+Sous l'hypothèse nulle de bruit blanc, environ 5 % des lags devraient
+dépasser l'intervalle de confiance à 95 % par chance. L'application
+considère qu'il y a structure résiduelle si plus de 10 % des lags
+sont significatifs — une règle de décision conservatrice.
+
+Cette logique est exactement celle utilisée en modélisation de séries
+temporelles (ARIMA) pour vérifier que les résidus du modèle sont bien
+du bruit blanc. Vous reconnaîtrez ce critère si vous avez déjà ajusté
+des modèles ARIMA avec la procédure de Box-Jenkins.
+:::
+
+### Le spectre et l'erreur quadratique de reconstruction
+
+L'onglet Reconstruction affiche deux graphiques supplémentaires qui
+complètent l'ACF du résidu :
+
+**Spectre — composantes incluses vs exclues** (deuxième rangée, à gauche) : un graphique
+en barres où les bins inclus dans la reconstruction apparaissent en
+**rouge** et les bins exclus en **gris**. À $k = 1$, une seule barre est
+rouge — la fréquence dominante. À mesure que $k$ augmente, de plus en plus
+de barres passent au rouge. Ce graphique illustre visuellement *quelles*
+fréquences contribuent au signal reconstruit à chaque étape.
+
+![Spectre : composantes incluses et exclues, pour k = 15](./images/Chap3/f37.jpg){#fig-spectre-inclus}
+
+**Erreur quadratique de reconstruction** (deuxième rangée, à droite) : la courbe de
+l'erreur relative $\|x - \hat{x}_k\|^2 / \|x\|^2$ en fonction de $k$.
+Elle décroît monotonement de 100 % (aucune composante) vers 0 % (toutes
+les composantes). La vitesse de décroissance renseigne sur la structure
+du signal :
+
+- **Décroissance rapide** : quelques composantes suffisent — signal bien
+  structuré, facile à comprimer
+- **Décroissance lente** : l'énergie est dispersée sur de nombreuses
+  fréquences — signal complexe ou dominé par le bruit
+
+
+![Erreur quadratique : réduction de l'erreur en fonction de k](./images/Chap3/f38.jpg){#fig-erreur-recons}
+
+::: {.callout-tip title="Lire conjointement les cinq graphiques"}
+Les cinq graphiques de l'onglet Reconstruction se lisent ensemble :
+
+| Graphique | Question à laquelle il répond |
+|:---|:---|
+| Signal original vs reconstruit | Est-ce que ça ressemble visuellement? |
+| Convergence de l'énergie | Quelle fraction de l'énergie est capturée? |
+| Spectre inclus/exclus | Quelles fréquences contribuent? |
+| Erreur quadratique | Quelle est l'erreur résiduelle en %? |
+| ACF du résidu | Le résidu est-il du bruit blanc? |
+
+Le $k$ optimal est celui où l'erreur est acceptable **ET** l'ACF ne montre
+plus de structure. Ces deux critères ne donnent pas toujours la même valeur
+— l'ACF est généralement le plus strict. Pour l'exemple ECG (graine 2026),
+l'erreur passe sous 5 % à $k = `r kc["erreur"]`$, et l'ACF du résidu ne
+montre plus de structure qu'à partir de $k = `r kc["acf"]`$.
+
+![Les cinq graphiques de l'onglet Reconstruction pour k=10, preset ECG](./images/Chap3/f39.jpg){#fig-recons-complet width=90%}
+:::
+
+## Le théorème de Parseval {#sec-parseval}
+
+La reconstruction progressive illustre visuellement le **théorème de
+Parseval**, l'une des propriétés fondamentales de la TF. Ce théorème
+est visible directement dans l'onglet **Signal → Reconstruction** via
+le graphique **Convergence de l'énergie** (haut droite) et la
+**card de diagnostic** du résidu.
+
+$$\sum_{n=0}^{N-1} |x_n|^2 = \frac{1}{N} \sum_{k=0}^{N-1} |X_k|^2$$
+
+Ce théorème affirme que l'**énergie totale** du signal est conservée par la
+TF. L'énergie dans le domaine temporel ($\sum |x_n|^2$, gauche) est égale
+à l'énergie dans le domaine fréquentiel ($\frac{1}{N}\sum |X_k|^2$, droite).
+
+::: {.callout-note title="Où trouver Parseval dans l'application?"}
+Trois endroits dans l'app illustrent ce théorème :
+
+- **Signal → Reconstruction → Convergence de l'énergie** : montre
+  graphiquement comment l'énergie s'accumule au fur et à mesure que $k$
+  augmente
+- **Signal → Reconstruction → carte Diagnostic** : affiche l'énergie
+  résiduelle en % — complément de l'énergie capturée
+- **Théorèmes → Parseval** : vérification numérique explicite de l'égalité
+  entre les deux membres, avec calcul de l'erreur relative
+:::
+
+### Implications pratiques
+
+**Conservation de l'énergie** : aucune énergie n'est créée ou détruite par
+la TF. Si vous filtrez le signal en supprimant certaines fréquences, l'énergie
+du signal reconstruit est inférieure à celle du signal original (strictement,
+dès que les fréquences supprimées en portaient).
+
+**Interprétation de la reconstruction** : le graphique d'énergie cumulée
+montre quelle fraction de l'énergie totale est capturée par les $k$ premières
+composantes. En pratique, pour la plupart des signaux naturels, un petit
+nombre de composantes suffit à expliquer l'essentiel de l'énergie :
+
+::: {.callout-note title="Règle empirique — énergie et reconstruction"}
+Pour les signaux structurés (ECG, sismique, voix), un nombre limité de
+fréquences concentre souvent 90 à 95 % de l'énergie totale. Le reste de
+l'énergie est distribué sur de nombreuses fréquences à faible puissance —
+ce qui ressemble à du bruit.
+
+Ce nombre dépend toutefois beaucoup de la **fuite spectrale**. L'exemple
+*Simple* ne contient que deux sinusoïdes, mais il faut
+`r IND[["Simple (2 composantes)"]]$k95` fréquences pour atteindre 95 % de son
+énergie (encore `r k_sb` sans aucun bruit), parce que ses fréquences 0,05 et
+0,13 ne tombent pas sur la grille FFT de $N = 512$ points. Cochez
+**Aligner les fréquences sur la grille FFT** : il n'en faut plus que
+`r k_al`. L'onde carrée, dont la fondamentale $1/64$ est sur la grille,
+atteint 95 % avec `r k_ca` fréquences seulement.
+
+Cette propriété est exploitée en **compression de données** : en ne
+conservant que les composantes qui concentrent 95 % de l'énergie, on peut
+réduire considérablement la taille du signal sans perte perceptible.
+:::
+
+**Vérification numérique** : l'onglet **Théorèmes → Parseval** vérifie
+numériquement l'égalité entre les deux membres. L'erreur relative observée
+est de l'ordre de $10^{-14}$ — la limite de précision de l'arithmétique
+flottante en double précision. Les deux membres sont mathématiquement
+identiques.
+
+### Lire le graphique d'énergie cumulée
+
+Ce graphique se trouve dans l'onglet **Signal → Reconstruction**, en
+haut à droite, sous le titre **Convergence de l'énergie**. Il trace
+l'énergie cumulée en pourcentage en fonction de $k$ :
+
+![Convergence de l'énergie (Parseval)](./images/Chap3/f40.jpg){#fig-parseval-convergence width=90%}
+
+- La courbe monte de 0 % (aucune composante) vers 100 % (toutes les composantes)
+- La progression n'est pas linéaire : les premières composantes (les plus
+  puissantes) font monter la courbe rapidement, puis la progression ralentit
+- L'étoile rouge indique la position actuelle du slider
+
+::: {.callout-tip title="Trouver le $k$ optimal"}
+Avec le preset **Signal chaotique**, cherchez le $k$ à partir duquel la
+courbe d'énergie dépasse 95 %. Comparez avec le preset **ECG** : lequel
+nécessite moins de composantes pour atteindre 95 % d'énergie? Pourquoi?
+
+Cette différence reflète la **complexité spectrale** des deux signaux —
+une notion que nous quantifierons formellement avec l'entropie spectrale au
+Chapitre 7.
+:::
+
+## La concentration d'énergie et la compression
+
+Le lien entre la reconstruction progressive et la compression de données
+mérite une digression. La **transformée en cosinus discrète** (DCT),
+variante de la TFD, est à la base du format JPEG (images) ; sa cousine, la
+DCT modifiée (MDCT), est au cœur des formats MP3 et AAC (audio). Le principe
+est celui illustré ici :
+
+1. Calculer la TF (ou DCT) du signal
+2. Conserver les $k$ composantes les plus puissantes
+3. Mettre à zéro les autres (quantification)
+4. Reconstruire avec la TFI
+
+La qualité de la compression dépend du choix de $k$ :
+
+- $k$ petit : fort taux de compression, perte de qualité visible/audible
+- $k$ grand : faible taux de compression, qualité presque parfaite
+
+Un MP3 à 128 kbit/s occupe environ 9 % du débit d'un fichier WAV de qualité
+CD (1411 kbit/s). Ce gain vient de la quantification sélective des
+coefficients, guidée par un modèle psychoacoustique : on code grossièrement
+ce que l'oreille perçoit mal (fréquences masquées par d'autres, plus proches).
+
+## À retenir {.unnumbered}
+
+::: {.callout-note title="À retenir"}
+- Un signal simulé est une somme de composantes (ou une forme périodique) plus
+  un bruit gaussien ; la graine rend le tirage reproductible.
+- Une onde carrée ou une dent de scie se décompose en harmoniques de la
+  fondamentale : c'est le théorème de Fourier rendu visible.
+- La reconstruction ajoute les fréquences de la grille FFT par puissance
+  décroissante ; l'erreur relative est exactement la part d'énergie non retenue
+  (Parseval).
+- L'ACF du résidu est un critère plus exigeant que l'erreur : elle détecte une
+  structure résiduelle même quand l'erreur semble faible.
+- La fuite spectrale augmente le nombre de fréquences nécessaires pour
+  reconstruire un signal.
+:::
+
+::: {.callout-tip title="Testez-vous (cliquez pour afficher les réponses)" collapse="true"}
+1. *L'erreur de reconstruction vaut 4 %. Quelle part de l'énergie les $k$
+   fréquences retenues portent-elles ?* — 96 % : par Parseval, erreur relative
+   et énergie retenue sont complémentaires.
+2. *Pourquoi l'exemple Simple, fait de deux sinusoïdes, exige-t-il plus de deux
+   fréquences pour atteindre 95 % de l'énergie ?* — Ses fréquences ne tombent
+   pas sur la grille FFT : chacune « fuit » sur ses voisines.
+3. *Quelles harmoniques contient une onde carrée ?* — Les harmoniques
+   impaires $f_0, 3f_0, 5f_0, \ldots$, d'amplitudes $4A/(\pi k)$.
+:::
+
+## Exercices
+
+**Exercice 3.1 — Composantes et spectre**
+
+Avec l'exemple *Simple (2 composantes)*, observez dans Construction les deux
+composantes individuelles. Allez ensuite dans Analyse spectrale. Confirmez
+que les deux pics du spectre correspondent aux fréquences $f_1$ et $f_2$
+définies dans le panneau de gauche. Modifiez les amplitudes $A_1$ et $A_2$ : comment
+la hauteur des pics change-t-elle?
+
+**Exercice 3.2 — Reconstruction minimale**
+
+Chargez le preset *ECG*. Dans Reconstruction, trouvez le nombre minimal de
+composantes $k^*$ tel que :
+(a) l'erreur quadratique est inférieure à 5 %
+(b) l'ACF du résidu ne montre plus de structure significative
+Les deux critères donnent-ils le même $k^*$? Lequel est le plus strict?
+
+**Exercice 3.3 — Parseval numérique**
+
+Dans l'onglet Théorèmes → Parseval, relevez les valeurs de l'énergie
+temporelle et fréquentielle pour le signal courant. Calculez l'erreur
+relative à la main. Comparez avec la valeur affichée par l'application.
+
+**Exercice 3.4 — Complexité et compression**
+
+Pour chacun des cinq premiers exemples (Simple à Signal chaotique), notez le
+nombre de fréquences $k$ nécessaire pour atteindre 95 % de l'énergie
+(**Théorèmes → Parseval → Énergie cumulée**, ou la courbe de convergence de
+l'onglet Reconstruction). Classez les exemples du plus simple au plus
+complexe. Ce classement vous surprend-il ? Refaites l'exercice avec l'option
+**Aligner les fréquences sur la grille FFT** cochée.

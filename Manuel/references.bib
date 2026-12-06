@@ -1,0 +1,343 @@
+% ============================================================
+% Références — Manuel pédagogique sur la Transformée de Fourier
+% Daniel Coulombe, Ph.D. — dcstats.org — juin 2026
+% ============================================================
+
+% ── Livres fondamentaux ──────────────────────────────────────
+
+@book{bracewell2000,
+  author    = {Bracewell, Ronald N.},
+  title     = {The Fourier Transform and Its Applications},
+  edition   = {3},
+  publisher = {McGraw-Hill},
+  address   = {New York},
+  year      = {2000},
+  note      = {La référence classique, accessible et rigoureuse.
+               Couvre la TF continue, discrète et ses applications.}
+}
+
+@book{oppenheim2010,
+  author    = {Oppenheim, Alan V. and Schafer, Ronald W.},
+  title     = {Discrete-Time Signal Processing},
+  edition   = {3},
+  publisher = {Prentice Hall},
+  address   = {Upper Saddle River, NJ},
+  year      = {2010},
+  note      = {Traitement du signal numérique — niveau avancé.
+               La référence standard en ingénierie du signal.}
+}
+
+@book{mallat2009,
+  author    = {Mallat, Stéphane},
+  title     = {A Wavelet Tour of Signal Processing : The Sparse Way},
+  edition   = {3},
+  publisher = {Academic Press},
+  address   = {Burlington, MA},
+  year      = {2009},
+  note      = {Référence incontournable sur les ondelettes.
+               Disponible partiellement en libre accès.}
+}
+
+@book{proakis2021,
+  author    = {Proakis, John G. and Manolakis, Dimitris G.},
+  title     = {Digital Signal Processing : Principles, Algorithms,
+               and Applications},
+  edition   = {5},
+  publisher = {Prentice Hall},
+  address   = {Upper Saddle River, NJ},
+  year      = {2021},
+  note      = {Manuel complet de traitement du signal numérique,
+               avec nombreux exemples MATLAB.}
+}
+
+@book{smith1997,
+  author    = {Smith, Steven W.},
+  title     = {The Scientist and Engineer's Guide to
+               Digital Signal Processing},
+  publisher = {California Technical Publishing},
+  address   = {San Diego, CA},
+  year      = {1997},
+  url       = {https://www.dspguide.com},
+  note      = {Disponible gratuitement en ligne. Introduction
+               intuitive et très accessible, sans prérequis avancés.}
+}
+
+@book{percival1993,
+  author    = {Percival, Donald B. and Walden, Andrew T.},
+  title     = {Spectral Analysis for Physical Applications},
+  publisher = {Cambridge University Press},
+  address   = {Cambridge},
+  year      = {1993},
+  note      = {Analyse spectrale avec applications en sciences physiques.
+               Traitement rigoureux de la stationnarité et des tests.}
+}
+
+@book{hamilton1994,
+  author    = {Hamilton, James D.},
+  title     = {Time Series Analysis},
+  publisher = {Princeton University Press},
+  address   = {Princeton, NJ},
+  year      = {1994},
+  note      = {Référence standard en économétrie des séries temporelles.
+               Couvre la stationnarité, ARIMA, racines unitaires.}
+}
+
+% ── Articles fondamentaux ─────────────────────────────────────
+
+@article{cooley1965,
+  author  = {Cooley, James W. and Tukey, John W.},
+  title   = {An Algorithm for the Machine Calculation of
+             Complex {Fourier} Series},
+  journal = {Mathematics of Computation},
+  volume  = {19},
+  number  = {90},
+  pages   = {297--301},
+  year    = {1965},
+  doi     = {10.2307/2003354},
+  note    = {L'article original décrivant l'algorithme FFT —
+             l'une des publications les plus citées en informatique.}
+}
+
+@article{gabor1946,
+  author  = {Gabor, Dennis},
+  title   = {Theory of Communication},
+  journal = {Journal of the Institution of Electrical Engineers},
+  volume  = {93},
+  number  = {26},
+  pages   = {429--457},
+  year    = {1946},
+  note    = {Article fondateur du principe d'incertitude
+             temps-fréquence et de la transformée de Gabor.}
+}
+
+@article{voss1975,
+  author  = {Voss, Richard F. and Clarke, John},
+  title   = {{"}$1/f$ noise{"} in Music and Speech},
+  journal = {Nature},
+  volume  = {258},
+  pages   = {317--318},
+  year    = {1975},
+  doi     = {10.1038/258317a0},
+  note    = {Découverte que la structure spectrale de la musique
+             suit une loi $1/f$ (bruit rose) — résultat surprenant
+             valable pour de nombreux styles musicaux.}
+}
+
+@article{dickey1979,
+  author  = {Dickey, David A. and Fuller, Wayne A.},
+  title   = {Distribution of the Estimators for Autoregressive
+             Time Series with a Unit Root},
+  journal = {Journal of the American Statistical Association},
+  volume  = {74},
+  number  = {366},
+  pages   = {427--431},
+  year    = {1979},
+  note    = {Article original du test ADF (Augmented Dickey-Fuller)
+             pour la détection de racines unitaires.}
+}
+
+@article{kwiatkowski1992,
+  author  = {Kwiatkowski, Denis and Phillips, Peter C. B. and
+             Schmidt, Peter and Shin, Yongcheol},
+  title   = {Testing the Null Hypothesis of Stationarity Against
+             the Alternative of a Unit Root},
+  journal = {Journal of Econometrics},
+  volume  = {54},
+  pages   = {159--178},
+  year    = {1992},
+  note    = {Article original du test KPSS — dont les hypothèses
+             sont inversées par rapport au test ADF.}
+}
+
+@book{wiener1949,
+  author  = {Wiener, Norbert},
+  title   = {Extrapolation, Interpolation, and Smoothing of
+             Stationary Time Series},
+  publisher = {MIT Press},
+  address   = {Cambridge, MA},
+  year    = {1949},
+  note    = {Ouvrage fondateur du filtrage optimal de Wiener,
+             minimisant l'erreur quadratique moyenne.}
+}
+
+@article{shannon1948,
+  author  = {Shannon, Claude E.},
+  title   = {A Mathematical Theory of Communication},
+  journal = {Bell System Technical Journal},
+  volume  = {27},
+  pages   = {379--423},
+  year    = {1948},
+  note    = {Article fondateur de la théorie de l'information,
+             introduisant l'entropie de Shannon $H = -\sum p_k \log_2 p_k$.}
+}
+
+% ── Ressources R ─────────────────────────────────────────────
+
+@manual{rcore2024,
+  author       = {{R Core Team}},
+  title        = {R: A Language and Environment for Statistical Computing},
+  organization = {R Foundation for Statistical Computing},
+  address      = {Vienna, Austria},
+  year         = {2024},
+  url          = {https://www.R-project.org}
+}
+
+@manual{signal2023,
+  author = {Ligges, Uwe and others},
+  title  = {signal: Signal Processing},
+  year   = {2023},
+  url    = {https://CRAN.R-project.org/package=signal},
+  note   = {Package R pour le traitement du signal : filtres,
+            spectrogramme, fenêtrage. Utilisé dans cette application.}
+}
+
+@manual{tuneR2023,
+  author = {Ligges, Uwe},
+  title  = {tuneR: Analysis of Music and Speech},
+  year   = {2023},
+  url    = {https://CRAN.R-project.org/package=tuneR},
+  note   = {Package R pour la lecture et l'analyse de fichiers WAV.
+            Permet d'extraire $f_s$ et les échantillons audio.}
+}
+
+@manual{wavelets2021,
+  author = {Aldrich, Eric},
+  title  = {wavelets: Functions for Computing Wavelet Filters,
+            Wavelet Transforms and Multiresolution Analyses},
+  year   = {2021},
+  url    = {https://CRAN.R-project.org/package=wavelets},
+  note   = {Package R pour la décomposition en ondelettes discrètes
+            (Haar, Daubechies, LA8).}
+}
+
+@manual{tseries2023,
+  author = {Trapletti, Adrian and Hornik, Kurt},
+  title  = {tseries: Time Series Analysis and Computational Finance},
+  year   = {2023},
+  url    = {https://CRAN.R-project.org/package=tseries},
+  note   = {Package R implémentant les tests ADF (\texttt{adf.test})
+            et KPSS (\texttt{kpss.test}).}
+}
+
+@manual{shiny2023,
+  author       = {Chang, Winston and others},
+  title        = {shiny: Web Application Framework for R},
+  organization = {Posit Software, PBC},
+  year         = {2023},
+  url          = {https://CRAN.R-project.org/package=shiny},
+  note         = {Framework utilisé pour développer cette application
+                  interactive.}
+}
+
+% ── Ressources Python ─────────────────────────────────────────
+
+@misc{numpy2020,
+  author = {Harris, Charles R. and others},
+  title  = {{NumPy}: Array Computing for Python},
+  year   = {2020},
+  url    = {https://numpy.org/doc/stable/reference/routines.fft.html},
+  note   = {La fonction \texttt{numpy.fft.fft()} est l'équivalent Python
+            de \texttt{fft()} en R. Documentation complète disponible
+            en ligne.}
+}
+
+@misc{scipy2020,
+  author = {Virtanen, Pauli and others},
+  title  = {{SciPy}: Fundamental Algorithms for Scientific Computing
+            in Python},
+  year   = {2020},
+  url    = {https://docs.scipy.org/doc/scipy/reference/signal.html},
+  note   = {Le module \texttt{scipy.signal} offre filtres, spectrogramme
+            et ondelettes en Python.}
+}
+
+@misc{librosa2015,
+  author = {McFee, Brian and others},
+  title  = {librosa: Audio and Music Signal Analysis in Python},
+  year   = {2015},
+  url    = {https://librosa.org},
+  note   = {Bibliothèque Python spécialisée dans l'analyse audio :
+            extraction de formants, spectrogramme mel, tempo, etc.}
+}
+
+% ── Ressources pédagogiques en ligne ─────────────────────────
+
+@misc{3blue1brown2018,
+  author = {{3Blue1Brown}},
+  title  = {But what is the {Fourier} Transform? A visual introduction},
+  year   = {2018},
+  url    = {https://www.youtube.com/watch?v=spUNpyF58BY},
+  note   = {Vidéo YouTube de référence pour l'intuition visuelle
+            de la TF. Fortement recommandée avant toute lecture
+            mathématique formelle.}
+}
+
+@misc{physionet2000,
+  author = {Goldberger, Ary L. and others},
+  title  = {{PhysioBank}, {PhysioToolkit}, and {PhysioNet}:
+            Components of a New Research Resource for Complex
+            Physiologic Signals},
+  journal = {Circulation},
+  volume  = {101},
+  number  = {23},
+  year    = {2000},
+  url     = {https://physionet.org},
+  note    = {Base de données ouverte de signaux physiologiques
+             (ECG, EEG, EMG). Source idéale pour tester l'onglet
+             Signal réel de cette application.}
+}
+
+@misc{dcstats2026,
+  author = {Coulombe, Daniel},
+  title  = {{DCStats} — Portail de formation statistique},
+  year   = {2026},
+  url    = {https://dcstats.org},
+  note   = {Portail hébergeant cette application interactive et
+            de nombreuses autres ressources pédagogiques en
+            méthodes quantitatives, développées pour l'Université
+            d'Ottawa, l'ISTEAH et le CIQSS.}
+}
+@article{harris1978,
+  author  = {Harris, Fredric J.},
+  title   = {On the Use of Windows for Harmonic Analysis with the
+             Discrete {F}ourier Transform},
+  journal = {Proceedings of the IEEE},
+  volume  = {66},
+  number  = {1},
+  pages   = {51--83},
+  year    = {1978},
+  doi     = {10.1109/PROC.1978.10837}
+}
+
+@article{welch1967,
+  author  = {Welch, Peter D.},
+  title   = {The Use of Fast {F}ourier Transform for the Estimation of
+             Power Spectra: A Method Based on Time Averaging over Short,
+             Modified Periodograms},
+  journal = {IEEE Transactions on Audio and Electroacoustics},
+  volume  = {15},
+  number  = {2},
+  pages   = {70--73},
+  year    = {1967},
+  doi     = {10.1109/TAU.1967.1161901}
+}
+
+@book{markel1976,
+  author    = {Markel, John D. and Gray, Augustine H.},
+  title     = {Linear Prediction of Speech},
+  publisher = {Springer},
+  address   = {Berlin},
+  year      = {1976}
+}
+
+@incollection{takens1981,
+  author    = {Takens, Floris},
+  title     = {Detecting Strange Attractors in Turbulence},
+  booktitle = {Dynamical Systems and Turbulence, Warwick 1980},
+  series    = {Lecture Notes in Mathematics},
+  volume    = {898},
+  pages     = {366--381},
+  publisher = {Springer},
+  address   = {Berlin},
+  year      = {1981}
+}

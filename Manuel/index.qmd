@@ -1,0 +1,112 @@
+---
+title: ""
+---
+
+
+
+
+# Préface {.unnumbered}
+
+Ce manuel accompagne l'application interactive **Transformée de Fourier**:
+
+::: {.callout-note title="Application interactive"}
+[🚀 Ouvrir l'application FFT](https://shiny.dcstats.org/FFT){target="_blank" .btn .btn-primary}
+:::
+
+L'application a été conçue pour les étudiants de maîtrise et de doctorat
+ainsi que pour les chercheurs qui souhaitent développer une compréhension
+approfondie — à la fois intuitive et mathématiquement rigoureuse — de la
+Transformée de Fourier et de ses applications en traitement du signal.
+
+## À qui s'adresse ce manuel?
+
+Ce manuel s'adresse à toute personne qui :
+
+- possède des bases en mathématiques (fonctions trigonométriques, algèbre
+  complexe de base) ;
+- travaille avec des données temporelles (signaux biologiques, économiques,
+  physiques, audio) ;
+- souhaite comprendre le *pourquoi* derrière les outils spectraux, et pas
+  seulement le *comment*.
+
+Aucune connaissance préalable du traitement du signal n'est requise.
+
+## Comment utiliser ce manuel?
+
+Chaque chapitre correspond à un onglet de l'application. La progression
+est intentionnelle : les premiers chapitres posent les bases conceptuelles,
+les suivants approfondissent progressivement. Il est recommandé de lire
+chaque chapitre **avec l'application ouverte**, en reproduisant les
+manipulations décrites.
+
+Les captures d'écran sont fournies à titre indicatif. Les valeurs numériques
+citées dans le texte, en revanche, sont calculées par le même moteur que
+l'application, avec la même graine aléatoire (2026) : si vous gardez les
+réglages par défaut, vous retrouverez exactement les mêmes nombres à l'écran.
+
+## Nouveautés de la version 3 {.unnumbered}
+
+Cette version de l'application et du manuel (décembre 2026) apporte :
+
+- deux nouveaux sous-onglets d'**Analyse spectrale** : la **fuite spectrale**
+  (avec bourrage de zéros) et le **repliement** (*aliasing*) ;
+- deux nouvelles formes de signal, l'**onde carrée** et la **dent de scie**,
+  qui permettent d'observer le **vrai phénomène de Gibbs** et de le mesurer ;
+- un masque de filtrage à **transition douce**, remède au phénomène de Gibbs ;
+- un **filtre de Wiener** jugé honnêtement, contre le signal pur, avec
+  puissances estimées ou connues (oracle) ;
+- dans le **Signal réel** : estimation de la fondamentale F0, repérage des
+  harmoniques et estimation des **formants** par prédiction linéaire (LPC) ;
+- une **graine aléatoire** fixe, qui rend les résultats reproductibles ;
+- un lien explicite avec la statistique : le périodogramme suit une loi
+  exponentielle (section sur les bruits colorés) ;
+- la correction de plusieurs erreurs de la version précédente, dans
+  l'application comme dans le solutionnaire.
+
+## Conventions utilisées
+
+::: {.callout-note title="Note pédagogique"}
+Les encadrés bleus signalent un point conceptuel important à retenir.
+:::
+
+::: {.callout-tip title="Conseil pratique"}
+Les encadrés verts proposent une manipulation à effectuer dans l'application.
+:::
+
+::: {.callout-warning title="Attention"}
+Les encadrés oranges signalent une erreur d'interprétation fréquente.
+:::
+
+## Note sur la genèse de ce travail {.unnumbered}
+
+Cette application et ce manuel ont été développés en collaboration étroite
+avec **Claude** (Anthropic), un assistant basé sur l'intelligence artificielle.
+Au départ, mes connaissances en traitement du signal et en analyse de Fourier
+étaient pour ainsi dire nulles.
+
+L'objectif initial était précisément de tester une hypothèse : est-il possible,
+pour un individu sans expertise dans un domaine donné, de produire un travail
+rigoureux et sophistiqué en s'appuyant sur l'intelligence artificielle? Les
+résultats, une application Shiny de plus de 3500 lignes et un manuel
+pédagogique de plus de 100 pages, semblent répondre par l'affirmative.
+
+Ils appellent toutefois une nuance importante : une révision systématique,
+menée en décembre 2026, a relevé dans la première version plusieurs erreurs
+que ni l'auteur ni l'IA n'avaient repérées — un filtre de Wiener évalué contre
+le mauvais signal, des oscillations de Gibbs qui n'en étaient pas, des formants
+confondus avec des harmoniques, des solutions d'exercices inexactes. La
+collaboration avec l'IA est productive, mais elle ne dispense pas de
+**vérifier** : c'est pourquoi tous les nombres de cette version sont
+recalculés par le code de l'application lui-même.
+
+Je tiens cependant à être transparent : cet exercice ne fait pas de moi un
+spécialiste du traitement du signal. Il illustre plutôt ce que la collaboration
+humain-IA peut produire lorsqu'elle est guidée par une intention pédagogique
+claire et une expérience solide en enseignement des méthodes quantitatives.
+Et je dois admettre qu'au terme de ce projet, j'en sais tout de même
+un peu plus qu'au départ, ce qui n'était pas l'objectif initial, mais
+constitue un heureux effet secondaire.
+
+*Daniel Coulombe, Ph.D.*
+*Université d'Ottawa (retraité) / ISTEAH*
+

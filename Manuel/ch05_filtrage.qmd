@@ -1,0 +1,459 @@
+# Le filtrage fréquentiel {#sec-filtrage}
+
+```{r}
+#| include: false
+source("_common.R")
+g <- function(fc, L = 0, n = 512) gibbs_pct(fc, L, n)
+ecg <- sig_preset("ECG (électrocardiogramme)"); sp_ecg <- compute_spectrum(ecg$signal)
+ecg_lp <- function(fc) {
+  r <- apply_mask(ecg$signal, filter_mask(sp_ecg$freq, "low", 0, fc))
+  c(resid = rms(ecg$signal - r), pur = rms(r - ecg$signal_pur))
+}
+ecg_avant <- rms(ecg$signal - ecg$signal_pur)
+wien <- function(nom, bande = c(0.03, 0.15)) {
+  d <- sig_preset(nom, bruit = 0.3); sp <- compute_spectrum(d$signal)
+  we <- wiener_filter(d$signal, d$signal_pur, attr(d, "sd_bruit"), "estime")
+  wo <- wiener_filter(d$signal, d$signal_pur, attr(d, "sd_bruit"), "oracle")
+  list(aucun = rms(d$signal - d$signal_pur),
+       masque = rms(apply_mask(d$signal, filter_mask(sp$freq, "band", bande[1], bande[2])) - d$signal_pur),
+       estime = rms(we$filtre - d$signal_pur), oracle = rms(wo$filtre - d$signal_pur),
+       sd_vrai = attr(d, "sd_bruit"), sd_est = sqrt(we$sigma2))
+}
+W1 <- wien("Simple (2 composantes)"); W2 <- wien("ECG (électrocardiogramme)")
+```
+
+Ce chapitre correspond à l'onglet **🎛 Filtrage** de l'application, qui
+contient trois sous-onglets : **Filtre idéal & Gibbs**, **Fenêtrage spectral**,
+et **Filtre de Wiener**. Les réglages communs (bande à conserver, type de
+filtre, transition du masque) se trouvent au-dessus des sous-onglets. Le filtrage est sans doute la démonstration la plus
+convaincante de la puissance de la TF : modifier le spectre d'un signal,
+puis reconstruire par TFI, revient à transformer le signal lui-même de façon
+précise et contrôlée.
+
+## Le principe du filtrage fréquentiel {#sec-principe-filtrage}
+
+### Du domaine temporel au domaine fréquentiel
+
+Filtrer un signal dans le domaine temporel (convoluer avec une réponse
+impulsionnelle) est équivalent à multiplier dans le domaine fréquentiel.
+C'est le **théorème de convolution**, que nous détaillerons au Chapitre 6.
+En pratique, cette équivalence permet de filtrer efficacement par la séquence :
+
+$$x(t) \xrightarrow{\text{TF}} X(f) \xrightarrow{\times M(f)} X'(f) \xrightarrow{\text{TFI}} x'(t)$$
+
+où $M(f)$ est le **masque fréquentiel** — une fonction qui vaut 1 aux
+fréquences à conserver et 0 aux fréquences à supprimer (pour un filtre
+« idéal » rectangulaire), avec éventuellement des valeurs intermédiaires dans
+une zone de transition.
+
+### Les quatre types de filtres
+
+L'application propose quatre types de filtres, définis par la bande de
+fréquences conservée $[f_{\min}, f_{\max}]$ :
+
+| Type | Fréquences conservées | Application typique |
+|:---|:---|:---|
+| Passe-bas | $[0,\ f_{\max}]$ | Éliminer le bruit haute fréquence |
+| Passe-haut | $[f_{\min},\ 0{,}5]$ | Éliminer une tendance basse fréquence |
+| Passe-bande | $[f_{\min},\ f_{\max}]$ | Isoler une bande d'intérêt |
+| Coupe-bande | tout sauf $[f_{\min},\ f_{\max}]$ | Éliminer une fréquence parasite |
+
+: Types de filtres et leurs applications {#tbl-filtres}
+
+::: {.callout-tip title="Manipulation — filtrage passe-bas"}
+Chargez le preset **ECG**. Dans l'onglet Filtrage, sélectionnez **Passe-bas**
+et fixez $f_{\max} = 0{,}08$. Observez :
+
+- Le masque (graphique haut gauche) : zone verte indiquant les fréquences
+  conservées
+- Le signal reconstruit (graphique haut droite) : plus lisse que l'original,
+  les oscillations rapides ont disparu
+- Le spectre filtré (graphique bas gauche) : les composantes au-delà de 0,08
+  ont été supprimées
+- Le résidu (graphique bas droite) : ce qui a été supprimé — les hautes
+  fréquences et le bruit
+
+![Filtrage passe-bas du signal ECG, $f_{\max} = 0{,}08$](./images/Chap5/f51.jpg){#fig-passe-bas width=90%}
+
+Plus lisse ne veut pas dire plus juste : l'exemple ECG contient des
+composantes *utiles* à 0,15 et 0,25, que ce filtre supprime aussi. Nous
+verrons comment juger un filtre contre le signal pur.
+:::
+
+## Lire l'onglet Filtre idéal & Gibbs {#sec-interpretation-filtrage}
+
+### Les quatre graphiques
+
+**Masque fréquentiel** (haut gauche) : le spectre d'amplitude original (bleu)
+et le masque (zone verte, mis à l'échelle du spectre). Là où la zone verte
+est à sa hauteur maximale, les fréquences passent intégralement ; là où elle
+est nulle, elles sont supprimées.
+
+**Signal original vs filtré** (haut droite) : le signal original (bleu
+pointillé) et le signal reconstruit après filtrage (rouge). Pour l'onde
+carrée, une troisième courbe (orange) montre le **signal pur filtré** : le
+même filtre appliqué au signal sans bruit.
+
+**Spectre filtré** (bas gauche) : les spectres avant (bleu pointillé) et
+après filtrage (rouge). Les fréquences supprimées sont absentes.
+
+**Résidu** (bas droite) : ce qui a été retiré du signal (original − filtré).
+Son RMS mesure l'ampleur de ce qui a été retiré — bruit *et* composantes
+utiles confondus.
+
+### La carte d'interprétation
+
+La carte **Interprétation** résume :
+
+- le type de filtre, la bande, et la largeur de transition éventuelle ;
+- la **part d'énergie retirée**, en pourcentage de l'énergie du signal
+  observé — une mesure relative, qui ne dépend pas de l'échelle du signal ;
+- l'**écart RMS au signal pur**, avant et après filtrage. C'est le vrai
+  critère de qualité : en simulation, on connaît le signal sans bruit, et un
+  bon filtre doit nous en rapprocher.
+
+Pour l'exemple ECG (graine 2026), l'écart au signal pur vaut
+`r fr(ecg_avant, 3)` avant filtrage. Un passe-bas à 0,10 le *porte* à
+`r fr(ecg_lp(0.10)["pur"], 3)`, car il supprime les composantes utiles à 0,15
+et 0,25 ; un passe-bas à 0,40 le *ramène* à `r fr(ecg_lp(0.40)["pur"], 3)`,
+car il ne retire que du bruit. Règle pratique : la coupure d'un passe-bas
+doit se situer **au-dessus** de la plus haute composante utile.
+
+## Le filtre rectangulaire et le phénomène de Gibbs {#sec-gibbs}
+
+### Le filtre rectangulaire
+
+Avec une **transition du masque** nulle, le masque est **rectangulaire** :
+il vaut exactement 1 dans la bande passante et exactement 0 ailleurs. C'est
+le filtre le plus simple conceptuellement, mais la coupure brutale du
+spectre a une conséquence dans le temps.
+
+### Le phénomène de Gibbs
+
+Lorsqu'on supprime brutalement les hautes fréquences d'un signal qui
+présente un **saut** (une discontinuité), le signal reconstruit oscille près
+du saut et le **dépasse**. Ce phénomène, décrit par Henry Wilbraham en 1848
+puis popularisé par J. Willard Gibbs en 1899, porte le nom de **phénomène de
+Gibbs**. Ses caractéristiques :
+
+- le dépassement vaut environ **9 % de la hauteur du saut** ;
+- il **ne diminue pas** quand on garde plus de fréquences ou quand on
+  augmente $N$ : les oscillations se resserrent contre le saut, mais leur
+  hauteur reste la même ;
+- il n'existe **que s'il y a un saut**. Une somme de sinusoïdes, comme les
+  cinq premiers exemples, est un signal lisse : filtrer en retire des
+  composantes, mais ne crée pas d'oscillations de Gibbs.
+
+::: {.callout-note title="Intuition mathématique"}
+Multiplier le spectre par un masque rectangulaire revient à **convoluer** le
+signal avec la TF inverse de ce masque, une fonction **sinc**,
+$\frac{\sin(\pi W t)}{\pi t}$, dont les lobes secondaires décroissent
+lentement. Près d'un saut, ces lobes produisent les oscillations. Le premier
+lobe dépasse de $\frac{1}{\pi}\int_0^{\pi} \frac{\sin u}{u}\,du - \frac{1}{2}
+\approx 0{,}0895$, soit 8,95 % du saut.
+:::
+
+::: {.callout-tip title="Manipulation — mesurer le phénomène de Gibbs"}
+Chargez l'exemple **Onde carrée (Gibbs)**. Le chargement règle déjà un
+filtre passe-bas à $f_{\max} = 0{,}1$, sans bruit. La carte **Dépassement
+mesuré** affiche le dépassement du signal pur filtré : `r pct(g(0.1))` du
+saut. Changez la coupure : `r pct(g(0.05))` à 0,05, `r pct(g(0.2))` à 0,2.
+Doublez $N$ (1024) : le dépassement ne change pas (`r pct(g(0.1, 0, 1024))`).
+
+![Phénomène de Gibbs : onde carrée filtrée par un passe-bas rectangulaire à 0,1](./images/Chap5/f52.png){#fig-gibbs width=90%}
+:::
+
+### Le remède : un masque à transition douce
+
+Puisque le phénomène vient de la coupure *brutale* du spectre, le remède est
+d'adoucir le masque : au lieu de sauter de 1 à 0, il descend progressivement,
+selon une demi-période de cosinus, sur une **largeur de transition** réglable.
+
+```{r}
+#| label: fig-masques
+#| fig-cap: "Masque passe-bas rectangulaire et masque à transition en cosinus (largeur 0,06), coupure à 0,1"
+#| fig-width: 7
+#| fig-height: 3
+f <- seq(0, 0.5, length.out = 1001)
+df <- rbind(data.frame(f = f, M = filter_mask(f, "low", 0, 0.1, 0), Masque = "Rectangulaire"),
+            data.frame(f = f, M = filter_mask(f, "low", 0, 0.1, 0.06), Masque = "Transition 0,06"))
+ggplot(df, aes(f, M, colour = Masque, linetype = Masque)) + geom_line(linewidth = 1) +
+  scale_colour_manual(values = c("#c0392b", "#27ae60")) +
+  labs(x = "Fréquence (cycles/point)", y = "Gain M(f)", colour = NULL, linetype = NULL) +
+  coord_cartesian(xlim = c(0, 0.25)) + theme_fourier(12)
+```
+
+La transition n'agit que si elle couvre **plusieurs harmoniques** du signal.
+Les harmoniques de l'onde carrée sont espacées de $2f_0 = 1/32 \approx 0{,}031$ :
+
+| Coupure | Transition 0 | Transition 0,03 | Transition 0,06 | Transition 0,10 |
+|:---:|:---:|:---:|:---:|:---:|
+| 0,05 | `r pct(g(0.05, 0))` | `r pct(g(0.05, 0.03))` | `r pct(g(0.05, 0.06))` | `r pct(g(0.05, 0.10))` |
+| 0,10 | `r pct(g(0.10, 0))` | `r pct(g(0.10, 0.03))` | `r pct(g(0.10, 0.06))` | `r pct(g(0.10, 0.10))` |
+
+: Dépassement de Gibbs de l'onde carrée selon la coupure et la transition {#tbl-gibbs}
+
+Le prix à payer : les bords du créneau deviennent plus arrondis. On échange
+des oscillations contre une transition moins raide — un compromis du même
+type que celui des fenêtres.
+
+![Même filtre avec une transition de 0,1 : le dépassement diminue](./images/Chap5/f52b.png){#fig-gibbs-transition width=90%}
+
+## Le fenêtrage spectral {#sec-fenetrage}
+
+### Le remède à la fuite spectrale
+
+Le sous-onglet **Fenêtrage spectral** traite du problème *dual* du
+précédent : la **fuite spectrale** (@sec-fuite), causée par la coupure
+brutale du **signal** aux bords du segment analysé. On multiplie le signal par
+une **fenêtre** qui s'annule doucement aux deux bouts, puis on calcule la
+FFT. Le sous-onglet compare quatre fenêtres classiques.
+
+::: {.callout-warning title="Deux remèdes, deux problèmes"}
+- Fenêtre appliquée au **signal** → spectre plus propre (moins de fuite).
+- Transition douce appliquée au **masque** → signal filtré plus propre
+  (moins de Gibbs).
+
+Une fenêtre ne doit pas être laissée sur un signal qu'on veut reconstruire :
+elle écraserait ses bords vers zéro.
+:::
+
+### Les quatre fenêtres
+
+**Fenêtre rectangulaire** (pas de fenêtrage) :
+$$w_{\text{rect}}(n) = 1, \quad n = 0, \ldots, N-1$$
+C'est l'absence de fenêtrage — elle produit les lobes secondaires les plus
+élevés ($-13$ dB : forte fuite spectrale), mais offre la meilleure résolution
+fréquentielle (lobe principal le plus étroit).
+
+**Fenêtre de Hanning** :
+$$w_{\text{Hann}}(n) = \frac{1}{2}\left(1 - \cos\frac{2\pi n}{N-1}\right)$$
+Bon compromis général. Premier lobe secondaire à $-31$ dB, et des lobes
+lointains qui décroissent vite ; lobe principal deux fois plus large que celui
+de la fenêtre rectangulaire. C'est la fenêtre utilisée par défaut dans
+l'application (spectrogramme, principe d'incertitude, signal réel).
+
+**Fenêtre de Hamming** :
+$$w_{\text{Hamm}}(n) = 0{,}54 - 0{,}46\cos\frac{2\pi n}{N-1}$$
+Très similaire à Hanning. Premier lobe secondaire plus bas ($-43$ dB), mais
+les lobes lointains décroissent beaucoup moins vite.
+
+**Fenêtre de Blackman** :
+$$w_{\text{Black}}(n) = 0{,}42 - 0{,}5\cos\frac{2\pi n}{N-1} + 0{,}08\cos\frac{4\pi n}{N-1}$$
+Lobes secondaires très faibles ($-58$ dB), au prix d'un lobe principal plus
+large. Préférée quand la suppression des lobes secondaires est prioritaire.
+
+::: {.callout-note title="Compromis résolution / atténuation des lobes"}
+Le choix d'une fenêtre traduit toujours un compromis :
+
+- **Résolution fréquentielle** (lobe principal étroit) : favorise la fenêtre
+  rectangulaire
+- **Atténuation des lobes secondaires** (réduction de la fuite spectrale) :
+  favorise Blackman
+
+Il n'existe pas de fenêtre universellement optimale. Le choix dépend de
+l'application :
+
+- Analyser deux signaux de fréquences très proches → rectangulaire ou Hanning
+- Détecter un signal faible près d'un signal fort → Blackman
+- Usage général en traitement du signal audio → Hanning ou Hamming
+:::
+
+### Lire la réponse en fréquence
+
+::: {.callout-tip title="Observer l'effet des fenêtres"}
+Dans **Fenêtrage spectral**, créez un signal avec deux composantes
+rapprochées ($f_1 = 0{,}10$, $f_2 = 0{,}12$) et $N = 256$. Le graphique
+**Effet sur le spectre** montre que la fenêtre rectangulaire laisse de larges
+« jupes » autour des pics, tandis que Blackman les confine davantage, au
+prix de pics plus larges.
+
+![Fenêtrage spectral avec $f_1 = 0{,}10$ et $f_2 = 0{,}12$ ($N = 256$)](./images/Chap5/f53.jpg){#fig-fenetrage-comparaison width=90%}
+:::
+
+La réponse en fréquence de chaque fenêtre (graphique haut droite) s'affiche
+en **décibels** (dB) sur l'axe vertical. Le **lobe principal** est la bosse
+centrale, et les **lobes secondaires** sont les oscillations latérales. En dB :
+
+$$\text{Niveau en dB} = 20 \log_{10}|W(f)|$$
+
+Un lobe secondaire à $-31$ dB signifie que son amplitude est $10^{-31/20}
+\approx 0{,}028$ fois celle du lobe principal, soit environ 3 %.
+
+## Le filtre de Wiener {#sec-wiener}
+
+### Le filtre optimal
+
+Les masques précédents supposent que vous savez *a priori* quelles fréquences
+conserver. Le **filtre de Wiener** [@wiener1949] répond à une autre
+question : parmi tous les filtres qui multiplient chaque fréquence par un
+**gain** $H(f)$, lequel rend le signal filtré le plus proche possible, en
+moyenne quadratique, du **signal utile** caché sous le bruit ? La réponse est :
+
+$$H(f) = \frac{S(f)}{S(f) + N\sigma^2}$$
+
+où $S(f)$ est la puissance du signal utile à la fréquence $f$, et
+$N\sigma^2$ la puissance d'un bruit blanc de variance $\sigma^2$ à chaque
+fréquence (pour une FFT non normalisée de $N$ points). L'expression se lit
+directement :
+
+- là où le signal domine ($S \gg N\sigma^2$), $H \approx 1$ : la fréquence passe ;
+- là où le bruit domine ($S \ll N\sigma^2$), $H \approx 0$ : elle est supprimée ;
+- entre les deux, la fréquence est **atténuée** en proportion de sa fiabilité.
+
+Le gain est un nombre réel compris entre 0 et 1 : le filtre de Wiener ne
+touche pas à la phase. C'est un filtre **à phase nulle**, qui préserve la
+position temporelle des événements.
+
+### Estimer ce qu'on ne connaît pas
+
+La formule exige $S(f)$ et $\sigma^2$, qu'on ne connaît pas en pratique.
+L'application propose deux modes :
+
+- **Puissances estimées sur le signal observé** (mode réaliste). La variance
+  du bruit est estimée à partir du **plancher** du périodogramme : la plupart
+  des fréquences ne contiennent que du bruit, et la médiane de $|X_k|^2$
+  vaut alors $N\sigma^2 \ln 2$ (médiane d'une loi exponentielle, voir le
+  @sec-bruit-colore). La puissance du signal utile est ensuite estimée par
+  $S = \max(|X_k|^2 - N\hat\sigma^2,\ 0)$.
+- **Puissances connues (oracle)**. L'application utilise le vrai spectre du
+  signal pur et la vraie variance du bruit. Ce mode est impossible en
+  pratique ; il montre la **meilleure performance atteignable**.
+
+### Jugé contre le signal pur
+
+En simulation, nous connaissons le signal pur : chaque filtre est donc jugé
+par son **écart RMS au signal pur**, et non au signal bruité (un filtre qui
+ne fait rien serait parfait selon ce dernier critère !). Avec un bruit de 0,3
+et la graine 2026 :
+
+| Exemple | Aucun filtre | Masque passe-bande 0,03–0,15 | Wiener estimé | Wiener oracle |
+|:---|:---:|:---:|:---:|:---:|
+| Simple | `r fr(W1$aucun, 3)` | `r fr(W1$masque, 3)` | `r fr(W1$estime, 3)` | `r fr(W1$oracle, 3)` |
+| ECG | `r fr(W2$aucun, 3)` | `r fr(W2$masque, 3)` | `r fr(W2$estime, 3)` | `r fr(W2$oracle, 3)` |
+
+: Écart RMS au signal pur selon le filtre (bruit = 0,3) {#tbl-wiener}
+
+Deux leçons. Pour l'exemple *Simple*, un masque bien placé fait aussi bien
+que Wiener estimé : quand on **sait** où sont les composantes, on peut s'en
+servir. Pour l'ECG, le même masque est désastreux (il coupe les composantes
+à 0,015, 0,25…), alors que Wiener, qui ne suppose rien sur leur position,
+réduit l'écart de moitié environ. L'écart-type du bruit estimé
+(`r fr(W1$sd_est, 3)` pour *Simple*, contre `r fr(W1$sd_vrai, 3)` en réalité)
+est un peu trop élevé, car les composantes du signal gonflent légèrement le
+plancher.
+
+::: {.callout-tip title="Manipulation — Wiener estimé et oracle"}
+Chargez l'exemple *Simple*, réglez le bruit à 0,3, choisissez un passe-bande
+de 0,03 à 0,15, puis ouvrez **Filtre de Wiener**. Comparez les trois barres
+du graphique **Écart RMS au signal pur**, puis basculez en mode **oracle** :
+le gain $H(f)$ devient lisse et concentré sur les deux composantes.
+
+![Filtre de Wiener (puissances estimées), exemple Simple avec un bruit de 0,3](./images/Chap5/f54.png){#fig-wiener width=90%}
+:::
+
+### Avantages et limites du filtre de Wiener
+
+**Avantages** :
+
+- optimal au sens des moindres carrés parmi les filtres multiplicatifs, quand
+  $S$ et $\sigma^2$ sont connus ;
+- adaptatif : il ne demande pas de choisir une bande de fréquences ;
+- à phase nulle : il ne déplace pas les événements dans le temps.
+
+**Limites** :
+
+- il suppose un bruit **additif** et, sous la forme utilisée ici, **blanc** ;
+- en pratique, $S$ et $\sigma^2$ doivent être estimés, et un périodogramme
+  isolé est très irrégulier (@sec-bruit-colore) : le gain estimé est bruité,
+  d'où l'écart entre les modes estimé et oracle ;
+- quand le bruit domine partout, il atténue aussi le signal.
+
+## À retenir {.unnumbered}
+
+::: {.callout-note title="À retenir"}
+- Filtrer, c'est multiplier le spectre par un masque, puis appliquer la TFI.
+- Un filtre se juge par son écart au **signal pur** : retirer beaucoup
+  d'énergie n'est pas un mérite en soi.
+- Le **phénomène de Gibbs** (≈ 9 % du saut) n'apparaît que si le signal a un
+  saut ; il vient de la coupure brutale du spectre et ne diminue pas avec $N$.
+  Remède : un masque à transition douce, assez large pour couvrir plusieurs
+  harmoniques.
+- Les **fenêtres** traitent un autre problème, la fuite spectrale ; on les
+  applique au signal analysé, pas au signal reconstruit.
+- Le **filtre de Wiener** pondère chaque fréquence par $S/(S + N\sigma^2)$ ;
+  il préserve la phase. Le mode oracle donne la borne idéale.
+:::
+
+::: {.callout-tip title="Testez-vous (cliquez pour afficher les réponses)" collapse="true"}
+1. *Vous filtrez l'exemple ECG par un passe-bas à 0,1 et obtenez un signal
+   plus lisse. Est-il plus proche du signal pur ?* — Non : la coupure supprime
+   les composantes utiles à 0,15 et 0,25 ; l'écart au signal pur augmente.
+2. *Un passe-bas rectangulaire appliqué à la somme de deux sinusoïdes produit-il
+   du Gibbs ?* — Non : il n'y a pas de saut.
+3. *Doubler $N$ réduit-il le dépassement de Gibbs ?* — Non : il reste
+   d'environ 9 % du saut.
+4. *Que vaut le gain de Wiener à une fréquence où $S = 3N\sigma^2$ ?* —
+   $3/(3+1) = 0{,}75$.
+:::
+
+## Exercices
+
+**Exercice 5.1 — Filtre passe-bas et ECG**
+
+Chargez l'exemple **ECG** (graine 2026). Appliquez successivement des filtres
+passe-bas avec $f_{\max} \in \{0{,}05 ; 0{,}10 ; 0{,}20 ; 0{,}30 ; 0{,}40\}$.
+
+(a) Pour chaque valeur, relevez le RMS du résidu et l'écart RMS au signal
+    pur (carte Interprétation).
+(b) Pourquoi le RMS du résidu diminue-t-il toujours quand $f_{\max}$
+    augmente, alors que l'écart au signal pur ne diminue pas toujours ?
+(c) Quelle valeur de $f_{\max}$ rapproche le plus le signal filtré du
+    signal pur ? Reliez votre réponse aux fréquences des composantes de
+    l'exemple ECG.
+
+**Exercice 5.2 — Phénomène de Gibbs**
+
+Chargez l'exemple **Onde carrée (Gibbs)** (passe-bas à 0,1).
+
+(a) Relevez le dépassement mesuré. Est-il proche de la valeur théorique ?
+(b) Doublez $N$ (de 512 à 1024). Le dépassement a-t-il diminué ?
+(c) Ramenez la coupure à 0,05 et augmentez la transition du masque :
+    0,03, puis 0,06, puis 0,10. Décrivez l'évolution du dépassement et de
+    la forme des bords du créneau.
+(d) Chargez maintenant l'exemple *Simple* et appliquez le même passe-bas.
+    Pourquoi l'application n'affiche-t-elle aucun dépassement de Gibbs ?
+
+**Exercice 5.3 — Comparaison des fenêtres**
+
+Avec un signal à deux composantes très rapprochées ($f_1 = 0{,}10$,
+$f_2 = 0{,}12$) et $N = 256$ :
+
+(a) Dans **Fenêtrage spectral**, les deux pics sont-ils visibles avec
+    chaque fenêtre ?
+(b) Avec quelle fenêtre la séparation des deux pics est-elle la meilleure ?
+(c) Avec quelle fenêtre les lobes secondaires sont-ils les plus faibles ?
+(d) Y a-t-il une fenêtre qui excelle sur les deux critères simultanément ?
+
+**Exercice 5.4 — Filtre de Wiener**
+
+Chargez l'exemple *Simple*, avec un bruit de 0,3.
+
+(a) En mode **estimé**, décrivez la forme de $H(f)$. Pourquoi est-elle si
+    irrégulière ?
+(b) Passez en mode **oracle**. Comment $H(f)$ change-t-il ? Comparez l'écart
+    RMS au signal pur dans les deux modes.
+(c) Réglez le bruit à 0,1, puis à 0,6. Comment l'avantage de Wiener sur
+    l'absence de filtre évolue-t-il ?
+(d) Chargez l'exemple ECG (bruit 0,3) en gardant le passe-bande 0,03–0,15.
+    Lequel, du masque ou de Wiener, s'approche le plus du signal pur ?
+    Pourquoi ?
+
+**Exercice 5.5 — Reconstruction parfaite**
+
+Dans l'onglet Filtre idéal, appliquez un filtre **passe-tout** (passe-bande
+avec $f_{\min} = 0$ et $f_{\max} = 0{,}5$, ou passe-bas avec $f_{\max} = 0{,}5$).
+
+(a) Quel est le RMS du résidu ?
+(b) Les signaux original et filtré sont-ils identiques ?
+(c) Que nous apprend cette expérience sur la TFI et la reconstruction exacte ?

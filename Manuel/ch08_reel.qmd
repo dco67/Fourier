@@ -1,0 +1,517 @@
+# Analyser un signal réel {#sec-reel}
+
+```{r}
+#| include: false
+source("_common.R")
+fs_v <- 16000
+x_v  <- voyelle(fs_v)[1:8192]
+f0_v <- estimate_f0(x_v, fs_v)
+lpc_v <- lpc_formants(x_v, fs_v)
+```
+
+Ce chapitre correspond à l'onglet **📂 Signal réel** de l'application —
+l'aboutissement pédagogique du manuel. Jusqu'ici, nous avons travaillé avec
+des signaux simulés dont nous connaissions exactement la composition. Dans
+la pratique, les signaux sont mesurés, bruités, parfois non-stationnaires,
+et leur structure fréquentielle est précisément ce qu'on cherche à découvrir.
+Cet onglet permet d'appliquer l'ensemble des outils vus aux chapitres
+précédents à vos propres données.
+
+## Charger un signal {#sec-chargement}
+
+### Formats acceptés
+
+L'application accepte quatre formats de fichiers :
+
+**CSV et TXT** : le format le plus universel. Le fichier doit contenir une
+ou plusieurs colonnes numériques. Si plusieurs colonnes sont présentes
+(par exemple : temps, signal, température), l'application propose de
+sélectionner la colonne à analyser.
+
+Exemple de CSV minimal (une colonne) :
+```
+0.234
+0.891
+1.203
+0.756
+-0.341
+```
+
+Exemple de CSV multi-colonnes :
+```
+t,signal,bruit
+0,0.234,0.012
+1,0.891,0.034
+2,1.203,-0.008
+```
+
+**WAV** : fichier audio standard. La fréquence d'échantillonnage est lue
+automatiquement dans les métadonnées — vous n'avez pas besoin de la saisir
+manuellement. L'application analyse le canal gauche du signal stéréo.
+
+**RDS** : format natif de R pour sauvegarder des objets. Accepte un vecteur
+numérique ou un data.frame.
+
+::: {.callout-tip title="Obtenir des signaux réels facilement"}
+
+**Voix** : enregistrez avec **Audacity** (gratuit) — Fichier → Exporter
+→ Exporter en WAV. Une voyelle tenue (« aaa », 3-5 secondes) donne un signal
+riche en formants.
+
+**ECG** : le site **PhysioNet** (physionet.org) offre des milliers d'ECG
+en format libre, téléchargeables en CSV.
+
+**Données financières** : **Yahoo Finance** → sélectionnez une action →
+Données historiques → Télécharger en CSV. Utilisez la colonne « Clôture ».
+
+**Météo** : **Environnement Canada** → Données climatiques → Télécharger
+les données horaires (température, pression) en CSV.
+
+**Accéléromètre** : la plupart des smartphones peuvent exporter les données
+d'accéléromètre en CSV avec des applications dédiées (Physics Toolbox,
+Sensor Logger).
+:::
+
+### La fréquence d'échantillonnage
+
+Le champ **Fréquence d'échantillonnage (Hz)** est optionnel mais fortement
+recommandé si vous connaissez la valeur :
+
+- **Renseigné** : les axes s'affichent en **secondes** (axe temporel) et
+  en **Hz** (axe fréquentiel). Les fréquences des pics s'expriment en Hz,
+  directement interprétables.
+- **Non renseigné** : les axes s'affichent en **points** et en **fréquences
+  normalisées** [0 ; 0,5]. Vous devrez convertir manuellement.
+- **Fichier WAV** : $f_s$ est lu automatiquement dans l'en-tête du fichier.
+
+::: {.callout-note title="Fréquences d'échantillonnage courantes"}
+| Signal | $f_s$ typique |
+|:---|:---:|
+| Audio CD | 44 100 Hz |
+| Audio téléphonique | 8 000 Hz |
+| ECG clinique | 500 – 1 000 Hz |
+| Accéléromètre smartphone | 100 – 400 Hz |
+| Données météo horaires | 1/3600 Hz ≈ 0,000278 Hz |
+| Données boursières quotidiennes | 1/86400 Hz ≈ 0,0000116 Hz |
+
+: Fréquences d'échantillonnage typiques par domaine {#tbl-fs}
+:::
+
+### La sélection du segment
+
+Pour les signaux longs (audio, données financières), le sélecteur de segment
+permet de choisir les points de début et de fin de la portion à analyser.
+La FFT est plus efficace sur des segments dont la longueur est une puissance
+de 2 — l'application accepte n'importe quelle longueur mais les puissances
+de 2 (1024, 2048, 4096…) donnent les meilleures performances.
+
+::: {.callout-tip title="Choisir un bon segment"}
+Pour un signal vocal, sélectionnez un segment contenant une voyelle tenue
+(partie stable, sans transition). Évitez les silences en début et fin
+d'enregistrement — ils diluent le signal et augmentent le plancher spectral.
+
+Pour un signal ECG, sélectionnez un segment de 5 à 10 battements complets,
+loin des artefacts de début et fin.
+:::
+
+## Analyser le spectre {#sec-spectre-reel}
+
+### L'onglet Spectre
+
+Une fois le fichier chargé et le segment sélectionné, l'onglet **Spectre**
+affiche les mêmes graphiques que l'onglet Analyse spectrale des chapitres
+précédents — mais maintenant avec vos propres données.
+
+La **card d'information** en haut résume les caractéristiques du signal :
+nombre de points, durée (si $f_s$ est fourni), fréquence de Nyquist, et
+plage amplitude (min/max).
+
+Le **tableau des pics** est particulièrement utile ici. Quand $f_s$ est
+connu, l'application l'enrichit de trois façons :
+
+- **F0 (autocorrélation)** : la fondamentale est estimée par
+  l'**autocorrélation** du signal, entre 60 et 500 Hz — le décalage pour
+  lequel le signal ressemble le plus à lui-même donne la période. Cette
+  méthode est plus fiable que de prendre le premier pic du spectre, qui peut
+  être faible ou absent (on entend la hauteur d'une voix au téléphone même
+  si sa fondamentale est filtrée).
+- **Rang des harmoniques** : chaque pic est comparé aux multiples de F0 ; il
+  est étiqueté « Fondamentale (k = 1) », « Harmonique k = 2 », etc., ou
+  « Pic non harmonique » s'il ne tombe près d'aucun multiple.
+- **Formants (enveloppe LPC)** : pour un son ($f_s \geq 8000$ Hz), les
+  formants sont estimés par **prédiction linéaire** (LPC) : on ajuste au
+  signal un modèle autorégressif, dont la réponse en fréquence est une
+  courbe lisse, l'**enveloppe spectrale** [@markel1976]. Les formants sont
+  les bosses de cette enveloppe, tracée en orange sur le spectre
+  d'amplitude.
+
+::: {.callout-warning title="Les formants ne sont pas des pics"}
+Une erreur fréquente — que commettait la version précédente de
+l'application — consiste à appeler « F1, F2, F3 » les deuxième, troisième et
+quatrième pics du spectre. Or, pour une voix, ces pics sont des
+**harmoniques** de F0, simplement espacés de F0 Hz. Les formants sont les
+*zones* où ces harmoniques sont renforcées par les résonances du conduit
+vocal. Un formant peut tomber entre deux harmoniques ; il n'est visible
+qu'à travers l'enveloppe.
+:::
+
+Pour la voyelle /a/ synthétique du @sec-introduction (fondamentale 120 Hz,
+résonances à 700, 1200 et 2600 Hz), l'application estime
+F0 = `r fr(f0_v, 1)` Hz et des formants à `r fr(lpc_v$formants[1], 0)`,
+`r fr(lpc_v$formants[2], 0)` et `r fr(lpc_v$formants[3], 0)` Hz.
+
+![Spectre d'une voyelle /a/ synthétique : harmoniques de 120 Hz (bleu), enveloppe LPC et formants F1 à F3 (orange), et tableau des pics](./images/Chap8/f81.png){#fig-spectre-voix width=90%}
+
+::: {.callout-tip title="Analyser votre propre voix"}
+Si vous avez enregistré votre voix en WAV :
+
+1. Chargez le fichier — $f_s$ (souvent 44 100 Hz) est détecté automatiquement
+2. Sélectionnez un segment de 0,5 à 2 secondes sur une voyelle stable
+3. Dans l'onglet **Spectre**, relevez F0 (première ligne du tableau des pics)
+   et vérifiez que les pics suivants sont bien ses harmoniques
+4. Comparez avec les plages typiques du tableau ci-dessous
+
+| Registre vocal | Plage F0 |
+|:---|:---|
+| Basse | 75 – 150 Hz |
+| Baryton | 100 – 180 Hz |
+| Ténor | 130 – 250 Hz |
+| Mezzo-soprano | 175 – 250 Hz |
+| Soprano | 200 – 400 Hz |
+
+: Plages de fréquence fondamentale par registre vocal {#tbl-registres}
+:::
+
+### Les formants et leur signification
+
+Pour les signaux vocaux, les formants F1 et F2 sont les principaux
+indicateurs linguistiques : F1 est surtout lié à l'ouverture de la bouche
+(plus elle est ouverte, plus F1 est haut), F2 à la position de la langue,
+d'avant en arrière. Le tableau ci-dessous donne des ordres de grandeur pour
+un locuteur masculin :
+
+| Voyelle | F1 (Hz) | F2 (Hz) |
+|:---:|:---:|:---:|
+| /a/ (« patte ») | 700 – 900 | 1200 – 1400 |
+| /e/ (« fée ») | 350 – 500 | 2000 – 2500 |
+| /i/ (« vie ») | 250 – 400 | 2300 – 2800 |
+| /o/ (« mot ») | 400 – 600 | 700 – 1000 |
+| /u/ (« vous ») | 300 – 450 | 600 – 900 |
+
+: Formants typiques des voyelles françaises {#tbl-formants}
+
+Ces valeurs varient selon le locuteur (homme, femme, enfant) et l'accent,
+mais la *relation* entre les formants reste stable : le /i/ a toujours un
+F2 beaucoup plus élevé que le /u/, quelle que soit la voix.
+
+## Filtrer le signal réel {#sec-filtrage-reel}
+
+### Appliquer un filtre
+
+L'onglet **Filtrage** du Signal réel reprend exactement les outils du
+Chapitre 5, maintenant appliqués à vos données. Les bornes de fréquence
+s'expriment en Hz si $f_s$ est fourni.
+
+Quelques applications typiques :
+
+**Débruitage d'un ECG** : appliquer un filtre passe-bas à 40 Hz supprime
+le bruit haute fréquence (interférences électriques, artefacts musculaires)
+tout en conservant les ondes P, QRS et T.
+
+**Élimination de la tendance** : un filtre passe-haut à 0,5 Hz élimine la
+dérive lente de la ligne de base dans un ECG, sans affecter les composantes
+cliniquement significatives.
+
+**Isolation d'une bande d'intérêt** : en neurosciences, les rythmes EEG
+sont définis par bandes : delta (0,5–4 Hz), thêta (4–8 Hz), alpha (8–13 Hz),
+bêta (13–30 Hz). Un filtre passe-bande isole chaque rythme.
+
+::: {.callout-tip title="Débruitage d'un signal vocal"}
+Sur votre enregistrement vocal, appliquez un filtre passe-bas à 8000 Hz
+(au-delà, la voix ne contient guère que des sifflantes et du souffle).
+Observez que le signal filtré semble moins « cru » : le bruit de fond haute
+fréquence est réduit. Le résidu contient principalement le souffle et le bruit de la pièce.
+
+Essayez ensuite un filtre passe-haut à 80 Hz pour éliminer la rumeur basse
+fréquence (vibrations du bâtiment). Le signal résultant est nettoyé des deux
+extrémités du spectre.
+
+![Filtrage du signal : passe-bas à 1000 Hz](./images/Chap8/f82.jpg){#fig-filtre-bas width=90%}
+:::
+
+### L'option de fenêtrage
+
+La case **Spectre affiché avec fenêtre de Hanning** est utile pour les
+signaux réels qui ne commencent pas et ne se terminent pas à zéro — c'est-à-dire
+presque tous les signaux pratiques. Sans fenêtre, la discontinuité aux bords
+du segment génère de la fuite spectrale (@sec-fuite) qui peut masquer des
+composantes de faible amplitude. Les amplitudes affichées sont corrigées du
+gain moyen de la fenêtre.
+
+La fenêtre n'est appliquée qu'au **spectre affiché**, jamais au signal
+filtré : elle écraserait ses bords vers zéro, et ce défaut se retrouverait
+dans le résidu. Le filtrage utilise le spectre brut, avec un masque correct
+quelle que soit la parité de $N$.
+
+## Le spectrogramme du signal réel {#sec-spectro-reel}
+
+### Quand utiliser le spectrogramme
+
+Après avoir examiné le spectre global, le spectrogramme révèle l'évolution
+temporelle de la structure fréquentielle. Il est particulièrement informatif
+pour :
+
+- Les signaux vocaux (évolution des formants de phonème en phonème)
+- Les signaux sismiques (arrivée successive des ondes P et S)
+- Les signaux biomédicaux pathologiques (arythmies, crises épileptiques)
+- Les données économiques pendant des régimes de marché changeants
+
+::: {.callout-tip title="Spectrogramme d'un enregistrement vocal"}
+Sur un enregistrement d'une phrase (pas une voyelle seule), le spectrogramme
+révèle les **formants** comme des bandes claires dont la position verticale
+change à chaque phonème. Avec une fenêtre courte (128 points), les
+harmoniques se fondent et les formants ressortent ; avec une fenêtre longue
+(1024 points), on distingue les harmoniques une à une. C'est exactement la représentation
+utilisée par les systèmes de reconnaissance vocale.
+
+Essayez avec différentes tailles de fenêtre (128, 512, 1024) pour trouver
+le meilleur compromis temps-fréquence pour votre signal.
+
+![Spectrogramme d'une voix humaine : phrase complète](./images/Chap8/f83.jpg){#fig-phrase width=90%}
+:::
+
+## L'interprétation automatique {#sec-interpretation}
+
+### Le rapport d'analyse
+
+L'onglet **🔍 Interprétation** génère automatiquement un rapport structuré
+en quatre sections. C'est l'outil de synthèse de tout le manuel — il
+mobilise simultanément les concepts de tous les chapitres précédents.
+
+### Section 1 — Caractéristiques générales
+
+![Interprétation des résultats de l'analyse spectrale : caractéristiques générales](./images/Chap8/f84a.jpg){#fig-interpr-gen width=90%}
+
+Cette section rapporte les statistiques descriptives de base : nombre de
+points, durée, fréquence de Nyquist, moyenne, écart-type, asymétrie et
+kurtosis avec interprétation qualitative.
+
+Un **avertissement de composante continue** est affiché si la moyenne du
+signal est non nulle et représente une fraction significative de l'énergie.
+Une composante DC élevée indique que le signal doit être centré avant
+l'analyse spectrale.
+
+::: {.callout-note title="Asymétrie et kurtosis dans les signaux"}
+Pour une sinusoïde pure : asymétrie ≈ 0 (distribution symétrique) et
+kurtosis ≈ −1,5 (distribution platykurtique — la sinusoïde passe plus de
+temps près de ses extrema qu'autour de zéro).
+
+Pour un bruit gaussien : asymétrie ≈ 0 et kurtosis ≈ 0 (par définition
+de la distribution normale).
+
+Des valeurs d'asymétrie ou de kurtosis élevées dans un signal réel peuvent
+indiquer des artefacts (pics transitoires, saturation du capteur) qu'il faut
+investiguer avant l'analyse spectrale.
+:::
+
+### Section 2 — Structure fréquentielle
+
+![Interprétation des résultats de l'analyse spectrale : structure fréquentielle (voyelle synthétique)](./images/Chap8/f84b.png){#fig-interpr-struct width=90%}
+
+Cette section identifie la fréquence dominante et sa part d'énergie, et le
+nombre de fréquences nécessaires pour expliquer 95 % de l'énergie
+(indicateur de complexité). Quand $f_s$ est connu et qu'une périodicité nette
+est détectée, elle ajoute :
+
+- F0 et la hauteur correspondante (registre typique d'une voix d'homme, de
+  femme ou d'enfant) ;
+- un rappel que les pics sont les harmoniques $k \times F_0$ ;
+- pour un son ($f_s \geq 8000$ Hz), les formants F1 à F3 estimés par LPC,
+  avec l'ordre du modèle utilisé.
+
+Si aucune périodicité n'est détectée entre 60 et 500 Hz (bruit, consonne,
+signal non vocal), la section le signale au lieu d'inventer une
+fondamentale.
+
+::: {.callout-tip title="Retour sur l'exemple fil rouge"}
+Si vous avez analysé votre voix, la Section 2 de l'interprétation situe
+votre hauteur d'après F0. Pour la voyelle synthétique (F0 ≈ 120 Hz),
+l'application indique « grave (registre typique d'une voix d'homme) » ; pour
+F0 = 220 Hz, elle indiquerait « moyenne (registre typique d'une voix de
+femme) ».
+
+:::
+
+### Section 3 — Complexité spectrale
+
+![Interprétation des résultats de l'analyse spectrale : complexité spectrale](./images/Chap8/f84c.jpg){#fig-interpr-complex width=90%}
+
+L'entropie spectrale H est calculée et présentée avec une barre de
+progression colorée (vert → orange → rouge) indiquant le niveau de complexité
+relatif au maximum théorique.
+
+Cette section permet de répondre à des questions comme : « Mon signal est-il
+structuré ou proche du bruit? » et « Quelle fraction du spectre est réellement
+occupée par des composantes significatives? »
+
+### Section 4 — Recommandations
+
+![Interprétation des résultats de l'analyse spectrale : recommandations](./images/Chap8/f84d.jpg){#fig-interpr-recommand width=90%}
+
+La section de recommandations est générée dynamiquement en fonction des
+caractéristiques observées. Elle couvre systématiquement :
+
+**Composante continue** : si la DC est > 2 %, recommande de centrer le signal.
+
+**Stationnarité** : rappelle que la FFT suppose la stationnarité et suggère
+le spectrogramme si le signal évolue dans le temps.
+
+**Résolution fréquentielle** : calcule $\Delta f = f_s / N$ en Hz (si $f_s$
+est fourni) et indique comment l'améliorer.
+
+**Fuite spectrale** : suggère de cocher l'affichage du spectre avec fenêtre
+de Hanning si des lobes secondaires sont visibles autour des pics.
+
+**Reconstruction** : indique le nombre de fréquences qui portent 95 % de
+l'énergie et la plus haute d'entre elles. Ces fréquences ne sont pas
+forcément les plus basses : un passe-bas ne les conserve que si sa coupure
+dépasse cette plus haute fréquence.
+
+**Signal audio** : pour les enregistrements sonores, rappelle la plage de
+Nyquist et si la totalité de la plage audible (20–20 000 Hz) est couverte.
+
+::: {.callout-tip title="Utiliser les recommandations comme liste de vérification"}
+Avant de publier une analyse spectrale dans un article ou un rapport,
+passez en revue les quatre sections du rapport d'interprétation :
+
+1. Y a-t-il une composante DC à retirer?
+2. Le signal est-il stationnaire? Sinon, le spectre global suffit-il?
+3. La résolution fréquentielle est-elle suffisante pour distinguer les
+   composantes d'intérêt?
+4. Ai-je appliqué un fenêtrage approprié?
+
+Ces questions correspondent aux étapes standard d'un protocole d'analyse
+spectrale rigoureux en traitement du signal.
+:::
+
+## Protocole d'analyse recommandé {#sec-protocole}
+
+Voici une séquence d'analyse complète, applicable à n'importe quel signal
+réel avec cette application :
+
+**Étape 1 — Chargement et inspection**
+
+Chargez le signal, vérifiez la card d'information (durée, plage d'amplitude),
+et examinez le graphique temporel. Cherchez les artefacts évidents (pics
+isolés, saturation, segments manquants).
+
+**Étape 2 — Vérification de la stationnarité**
+
+Revenez à l'onglet **Analyse spectrale → Stationnarité**. Si les tests
+concluent à la non-stationnarité, passez directement au spectrogramme pour
+une analyse locale.
+
+**Étape 3 — Analyse spectrale globale**
+
+Examinez les spectres d'amplitude et de puissance. Identifiez les pics
+principaux dans le tableau. Notez les fréquences dominantes et leurs parts
+d'énergie.
+
+**Étape 4 — Filtrage si nécessaire**
+
+Appliquez un filtre pour isoler la bande d'intérêt ou éliminer le bruit.
+Vérifiez que le signal filtré a le comportement attendu et que le résidu
+contient principalement du bruit.
+
+**Étape 5 — Analyse temps-fréquence**
+
+Examinez le spectrogramme pour détecter les évolutions temporelles.
+Complétez avec la décomposition en ondelettes si le signal est multi-échelles.
+
+**Étape 6 — Interprétation**
+
+Lisez le rapport d'interprétation automatique. Complétez avec votre
+connaissance du domaine pour interpréter les fréquences identifiées dans
+leur contexte physique, biologique ou économique.
+
+## À retenir {.unnumbered}
+
+::: {.callout-note title="À retenir"}
+- Renseignez $f_s$ : les axes passent en secondes et en hertz.
+- Pour un son voisé, les pics du spectre sont la fondamentale et ses
+  **harmoniques** ; les **formants** sont les bosses de l'enveloppe (LPC).
+- F0 s'estime mieux par autocorrélation que par le premier pic du spectre.
+- La fenêtre de Hanning sert à afficher un spectre plus propre, pas à filtrer.
+- Suivez le protocole : inspection, stationnarité, spectre, filtrage,
+  temps-fréquence, interprétation.
+:::
+
+::: {.callout-tip title="Testez-vous (cliquez pour afficher les réponses)" collapse="true"}
+1. *F0 = 150 Hz. Où se trouvent les trois premières harmoniques ?* — 150,
+   300 et 450 Hz.
+2. *Un pic à 750 Hz dans le spectre d'une voix à F0 = 150 Hz est-il un
+   formant ?* — C'est l'harmonique k = 5 ; il peut se trouver *dans* un
+   formant, mais le formant se lit sur l'enveloppe.
+3. *Pourquoi ne pas filtrer un signal après l'avoir multiplié par une
+   fenêtre ?* — La fenêtre écrase ses bords : le signal reconstruit serait
+   déformé.
+:::
+
+## Exercices
+
+**Exercice 8.1 — Signal vocal**
+
+Enregistrez 5 secondes de votre voix (voyelle « a » tenue) avec Audacity
+et exportez en WAV.
+
+(a) Chargez le fichier dans l'application. Quelle est la $f_s$ détectée?
+(b) Relevez F0 et les formants F1, F2 dans le tableau des pics. Les pics
+    principaux sont-ils bien des harmoniques de F0 ? Quel est votre registre
+    vocal selon F0 ?
+(c) Appliquez un filtre passe-bas à 4000 Hz. Le signal filtré sonne-t-il
+    différemment à l'oreille si vous l'écoutez dans Audacity?
+(d) Comparez l'entropie spectrale de votre voyelle avec celle d'un segment
+    de silence. Laquelle est plus élevée? Pourquoi?
+
+**Exercice 8.2 — Données financières**
+
+Téléchargez 2 ans de données boursières quotidiennes d'une action de votre
+choix depuis Yahoo Finance (CSV, colonne « Clôture »).
+
+(a) Chargez le CSV. Quelle est la fréquence d'échantillonnage appropriée
+    (1 donnée par jour de bourse)?
+(b) Testez la stationnarité. Résultat des tests ADF et KPSS?
+(c) Si le signal est non-stationnaire, différenciez-le ($\Delta x_t =
+    x_t - x_{t-1}$ — vous pouvez le faire en R et recharger le CSV). Les
+    rendements journaliers sont-ils stationnaires?
+(d) Dans le spectre des rendements, y a-t-il des fréquences dominantes?
+    Correspondent-elles à des cycles économiques connus (semaine, mois,
+    trimestre)?
+
+**Exercice 8.3 — Signal ECG**
+
+Téléchargez un ECG court depuis PhysioNet (physionet.org → MIT-BIH
+Arrhythmia Database → n'importe quel enregistrement en CSV).
+
+(a) Chargez le fichier avec $f_s = 360$ Hz (fréquence standard de cette base).
+(b) Repérez le pic le plus bas du spectre (vers 1 Hz) : c'est la fréquence
+    cardiaque $f_c$. L'estimateur automatique de F0 ne s'applique pas ici,
+    car il cherche une voix (60 à 500 Hz). Calculez la fréquence cardiaque
+    en battements par minute : $\text{BPM} = f_c \times 60$.
+(c) Appliquez un filtre passe-bande [0,5 ; 40] Hz — le filtre standard pour
+    l'ECG clinique. Le complexe QRS est-il encore visible?
+(d) Examinez le spectrogramme avec une fenêtre de 256 points. La structure
+    spectrale est-elle stable dans le temps (stationnarité) ou varie-t-elle?
+
+**Exercice 8.4 — Signal de votre choix**
+
+Choisissez un signal issu de votre domaine de recherche ou d'intérêt. Appliquez
+le **protocole d'analyse complet** en 6 étapes (@sec-protocole). Rédigez un
+paragraphe d'interprétation des résultats comme vous le feriez dans un article
+scientifique, en précisant :
+
+(a) La nature du signal et sa provenance
+(b) Les fréquences dominantes et leur interprétation physique/biologique/économique
+(c) La stationnarité du signal et ses implications
+(d) Les recommandations issues du rapport d'interprétation automatique que
+    vous avez appliquées

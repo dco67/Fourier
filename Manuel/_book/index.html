@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.36">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Daniel Coulombe, Ph.D.">
+
+<title>quarto-inputdae773b22d6878ed</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./ch01_introduction.html" rel="next">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ffc4c3fc79587ee79da4865b6a08975e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Préface</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Recherche" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">La Transformée de Fourier</a> 
+        <div class="sidebar-tools-main">
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./ManuelFFT.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./ManuelFFT.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Recherche"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Préface</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch01_introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch02_concepts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Les concepts fondamentaux</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch03_signal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Construire et reconstruire un signal</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch04_analyse.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">L’analyse spectrale</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch05_filtrage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Le filtrage fréquentiel</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch06_theoremes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Les théorèmes fondamentaux</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch07_avance.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Analyses avancées</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch08_reel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Analyser un signal réel</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Annexes</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Basculer la section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./annexe_solutions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Solutionnaire des exercices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Références</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table des matières</h2>
+   
+  <ul>
+  <li><a href="#préface" id="toc-préface" class="nav-link active" data-scroll-target="#préface">Préface</a>
+  <ul class="collapse">
+  <li><a href="#à-qui-sadresse-ce-manuel" id="toc-à-qui-sadresse-ce-manuel" class="nav-link" data-scroll-target="#à-qui-sadresse-ce-manuel"><span class="header-section-number">0.1</span> À qui s’adresse ce manuel?</a></li>
+  <li><a href="#comment-utiliser-ce-manuel" id="toc-comment-utiliser-ce-manuel" class="nav-link" data-scroll-target="#comment-utiliser-ce-manuel"><span class="header-section-number">0.2</span> Comment utiliser ce manuel?</a></li>
+  <li><a href="#nouveautés-de-la-version-3" id="toc-nouveautés-de-la-version-3" class="nav-link" data-scroll-target="#nouveautés-de-la-version-3">Nouveautés de la version 3</a></li>
+  <li><a href="#conventions-utilisées" id="toc-conventions-utilisées" class="nav-link" data-scroll-target="#conventions-utilisées"><span class="header-section-number">0.3</span> Conventions utilisées</a></li>
+  <li><a href="#note-sur-la-genèse-de-ce-travail" id="toc-note-sur-la-genèse-de-ce-travail" class="nav-link" data-scroll-target="#note-sur-la-genèse-de-ce-travail">Note sur la genèse de ce travail</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<p class="subtitle lead">Guide d’utilisation de l’application Shiny</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Auteur·rice</div>
+    <div class="quarto-title-meta-contents">
+             <p>Daniel Coulombe, Ph.D. </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Date de publication</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">décembre 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<section id="préface" class="level1 unnumbered">
+<h1 class="unnumbered">Préface</h1><p><img src="cover.png" title="La Transformée de Fourier" class="quarto-cover-image nolightbox img-fluid" alt="Couverture du manuel La Transformée de Fourier"></p>
+<p>Ce manuel accompagne l’application interactive <strong>Transformée de Fourier</strong>:</p>
+<div class="callout callout-style-simple callout-note callout-titled" title="Application interactive">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Application interactive
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><a href="https://shiny.dcstats.org/FFT" class="btn btn-primary" target="_blank">🚀 Ouvrir l’application FFT</a></p>
+</div>
+</div>
+<p>L’application a été conçue pour les étudiants de maîtrise et de doctorat ainsi que pour les chercheurs qui souhaitent développer une compréhension approfondie — à la fois intuitive et mathématiquement rigoureuse — de la Transformée de Fourier et de ses applications en traitement du signal.</p>
+<section id="à-qui-sadresse-ce-manuel" class="level2" data-number="0.1">
+<h2 data-number="0.1" class="anchored" data-anchor-id="à-qui-sadresse-ce-manuel"><span class="header-section-number">0.1</span> À qui s’adresse ce manuel?</h2>
+<p>Ce manuel s’adresse à toute personne qui :</p>
+<ul>
+<li>possède des bases en mathématiques (fonctions trigonométriques, algèbre complexe de base) ;</li>
+<li>travaille avec des données temporelles (signaux biologiques, économiques, physiques, audio) ;</li>
+<li>souhaite comprendre le <em>pourquoi</em> derrière les outils spectraux, et pas seulement le <em>comment</em>.</li>
+</ul>
+<p>Aucune connaissance préalable du traitement du signal n’est requise.</p>
+</section>
+<section id="comment-utiliser-ce-manuel" class="level2" data-number="0.2">
+<h2 data-number="0.2" class="anchored" data-anchor-id="comment-utiliser-ce-manuel"><span class="header-section-number">0.2</span> Comment utiliser ce manuel?</h2>
+<p>Chaque chapitre correspond à un onglet de l’application. La progression est intentionnelle : les premiers chapitres posent les bases conceptuelles, les suivants approfondissent progressivement. Il est recommandé de lire chaque chapitre <strong>avec l’application ouverte</strong>, en reproduisant les manipulations décrites.</p>
+<p>Les captures d’écran sont fournies à titre indicatif. Les valeurs numériques citées dans le texte, en revanche, sont calculées par le même moteur que l’application, avec la même graine aléatoire (2026) : si vous gardez les réglages par défaut, vous retrouverez exactement les mêmes nombres à l’écran.</p>
+</section>
+<section id="nouveautés-de-la-version-3" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="nouveautés-de-la-version-3">Nouveautés de la version 3</h2>
+<p>Cette version de l’application et du manuel (décembre 2026) apporte :</p>
+<ul>
+<li>deux nouveaux sous-onglets d’<strong>Analyse spectrale</strong> : la <strong>fuite spectrale</strong> (avec bourrage de zéros) et le <strong>repliement</strong> (<em>aliasing</em>) ;</li>
+<li>deux nouvelles formes de signal, l’<strong>onde carrée</strong> et la <strong>dent de scie</strong>, qui permettent d’observer le <strong>vrai phénomène de Gibbs</strong> et de le mesurer ;</li>
+<li>un masque de filtrage à <strong>transition douce</strong>, remède au phénomène de Gibbs ;</li>
+<li>un <strong>filtre de Wiener</strong> jugé honnêtement, contre le signal pur, avec puissances estimées ou connues (oracle) ;</li>
+<li>dans le <strong>Signal réel</strong> : estimation de la fondamentale F0, repérage des harmoniques et estimation des <strong>formants</strong> par prédiction linéaire (LPC) ;</li>
+<li>une <strong>graine aléatoire</strong> fixe, qui rend les résultats reproductibles ;</li>
+<li>un lien explicite avec la statistique : le périodogramme suit une loi exponentielle (section sur les bruits colorés) ;</li>
+<li>la correction de plusieurs erreurs de la version précédente, dans l’application comme dans le solutionnaire.</li>
+</ul>
+</section>
+<section id="conventions-utilisées" class="level2" data-number="0.3">
+<h2 data-number="0.3" class="anchored" data-anchor-id="conventions-utilisées"><span class="header-section-number">0.3</span> Conventions utilisées</h2>
+<div class="callout callout-style-simple callout-note callout-titled" title="Note pédagogique">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Note pédagogique
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Les encadrés bleus signalent un point conceptuel important à retenir.</p>
+</div>
+</div>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Conseil pratique">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Conseil pratique
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Les encadrés verts proposent une manipulation à effectuer dans l’application.</p>
+</div>
+</div>
+<div class="callout callout-style-simple callout-warning callout-titled" title="Attention">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Avertissement</span>Attention
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Les encadrés oranges signalent une erreur d’interprétation fréquente.</p>
+</div>
+</div>
+</section>
+<section id="note-sur-la-genèse-de-ce-travail" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="note-sur-la-genèse-de-ce-travail">Note sur la genèse de ce travail</h2>
+<p>Cette application et ce manuel ont été développés en collaboration étroite avec <strong>Claude</strong> (Anthropic), un assistant basé sur l’intelligence artificielle. Au départ, mes connaissances en traitement du signal et en analyse de Fourier étaient pour ainsi dire nulles.</p>
+<p>L’objectif initial était précisément de tester une hypothèse : est-il possible, pour un individu sans expertise dans un domaine donné, de produire un travail rigoureux et sophistiqué en s’appuyant sur l’intelligence artificielle? Les résultats, une application Shiny de plus de 3500 lignes et un manuel pédagogique de plus de 100 pages, semblent répondre par l’affirmative.</p>
+<p>Ils appellent toutefois une nuance importante : une révision systématique, menée en décembre 2026, a relevé dans la première version plusieurs erreurs que ni l’auteur ni l’IA n’avaient repérées — un filtre de Wiener évalué contre le mauvais signal, des oscillations de Gibbs qui n’en étaient pas, des formants confondus avec des harmoniques, des solutions d’exercices inexactes. La collaboration avec l’IA est productive, mais elle ne dispense pas de <strong>vérifier</strong> : c’est pourquoi tous les nombres de cette version sont recalculés par le code de l’application lui-même.</p>
+<p>Je tiens cependant à être transparent : cet exercice ne fait pas de moi un spécialiste du traitement du signal. Il illustre plutôt ce que la collaboration humain-IA peut produire lorsqu’elle est guidée par une intention pédagogique claire et une expérience solide en enseignement des méthodes quantitatives. Et je dois admettre qu’au terme de ce projet, j’en sais tout de même un peu plus qu’au départ, ce qui n’était pas l’objectif initial, mais constitue un heureux effet secondaire.</p>
+<p><em>Daniel Coulombe, Ph.D.</em> <em>Université d’Ottawa (retraité) / ISTEAH</em></p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-3blue1brown2018" class="csl-entry" role="listitem">
+3Blue1Brown. 2018. <em>But what is the <span>Fourier</span> Transform? A visual introduction</em>. <a href="https://www.youtube.com/watch?v=spUNpyF58BY">https://www.youtube.com/watch?v=spUNpyF58BY</a>.
+</div>
+<div id="ref-wavelets2021" class="csl-entry" role="listitem">
+Aldrich, Eric. 2021. <em>wavelets: Functions for Computing Wavelet Filters, Wavelet Transforms and Multiresolution Analyses</em>. <a href="https://CRAN.R-project.org/package=wavelets">https://CRAN.R-project.org/package=wavelets</a>.
+</div>
+<div id="ref-bracewell2000" class="csl-entry" role="listitem">
+Bracewell, Ronald N. 2000. <em>The Fourier Transform and Its Applications</em>. 3ᵉ éd. McGraw-Hill.
+</div>
+<div id="ref-shiny2023" class="csl-entry" role="listitem">
+<span class="nocase">Chang, Winston et al.</span> 2023. <em>shiny: Web Application Framework for R</em>. Posit Software, PBC. <a href="https://CRAN.R-project.org/package=shiny">https://CRAN.R-project.org/package=shiny</a>.
+</div>
+<div id="ref-cooley1965" class="csl-entry" role="listitem">
+Cooley, James W., et John W. Tukey. 1965. <span>«&nbsp;An Algorithm for the Machine Calculation of Complex <span>Fourier</span> Series&nbsp;»</span>. <em>Mathematics of Computation</em> 19 (90): 297‑301. <a href="https://doi.org/10.2307/2003354">https://doi.org/10.2307/2003354</a>.
+</div>
+<div id="ref-dcstats2026" class="csl-entry" role="listitem">
+Coulombe, Daniel. 2026. <em><span>DCStats</span> — Portail de formation statistique</em>. <a href="https://dcstats.org">https://dcstats.org</a>.
+</div>
+<div id="ref-dickey1979" class="csl-entry" role="listitem">
+Dickey, David A., et Wayne A. Fuller. 1979. <span>«&nbsp;Distribution of the Estimators for Autoregressive Time Series with a Unit Root&nbsp;»</span>. <em>Journal of the American Statistical Association</em> 74 (366): 427‑31.
+</div>
+<div id="ref-gabor1946" class="csl-entry" role="listitem">
+Gabor, Dennis. 1946. <span>«&nbsp;Theory of Communication&nbsp;»</span>. <em>Journal of the Institution of Electrical Engineers</em> 93 (26): 429‑57.
+</div>
+<div id="ref-physionet2000" class="csl-entry" role="listitem">
+<span class="nocase">Goldberger, Ary L. et al.</span> 2000. <span>«&nbsp;<span>PhysioBank</span>, <span>PhysioToolkit</span>, and <span>PhysioNet</span>: Components of a New Research Resource for Complex Physiologic Signals&nbsp;»</span>. In <em>Circulation</em>, No. 23, vol. 101. <a href="https://physionet.org">https://physionet.org</a>.
+</div>
+<div id="ref-hamilton1994" class="csl-entry" role="listitem">
+Hamilton, James D. 1994. <em>Time Series Analysis</em>. Princeton University Press.
+</div>
+<div id="ref-numpy2020" class="csl-entry" role="listitem">
+<span class="nocase">Harris, Charles R. et al.</span> 2020. <em><span>NumPy</span>: Array Computing for Python</em>. <a href="https://numpy.org/doc/stable/reference/routines.fft.html">https://numpy.org/doc/stable/reference/routines.fft.html</a>.
+</div>
+<div id="ref-harris1978" class="csl-entry" role="listitem">
+Harris, Fredric J. 1978. <span>«&nbsp;On the Use of Windows for Harmonic Analysis with the Discrete <span>F</span>ourier Transform&nbsp;»</span>. <em>Proceedings of the IEEE</em> 66 (1): 51‑83. <a href="https://doi.org/10.1109/PROC.1978.10837">https://doi.org/10.1109/PROC.1978.10837</a>.
+</div>
+<div id="ref-kwiatkowski1992" class="csl-entry" role="listitem">
+Kwiatkowski, Denis, Peter C. B. Phillips, Peter Schmidt, et Yongcheol Shin. 1992. <span>«&nbsp;Testing the Null Hypothesis of Stationarity Against the Alternative of a Unit Root&nbsp;»</span>. <em>Journal of Econometrics</em> 54: 159‑78.
+</div>
+<div id="ref-signal2023" class="csl-entry" role="listitem">
+<span class="nocase">Ligges, Uwe et al.</span> 2023. <em>signal: Signal Processing</em>. <a href="https://CRAN.R-project.org/package=signal">https://CRAN.R-project.org/package=signal</a>.
+</div>
+<div id="ref-tuneR2023" class="csl-entry" role="listitem">
+Ligges, Uwe. 2023. <em>tuneR: Analysis of Music and Speech</em>. <a href="https://CRAN.R-project.org/package=tuneR">https://CRAN.R-project.org/package=tuneR</a>.
+</div>
+<div id="ref-mallat2009" class="csl-entry" role="listitem">
+Mallat, Stéphane. 2009. <em>A Wavelet Tour of Signal Processing : The Sparse Way</em>. 3ᵉ éd. Academic Press.
+</div>
+<div id="ref-markel1976" class="csl-entry" role="listitem">
+Markel, John D., et Augustine H. Gray. 1976. <em>Linear Prediction of Speech</em>. Springer.
+</div>
+<div id="ref-librosa2015" class="csl-entry" role="listitem">
+<span class="nocase">McFee, Brian et al.</span> 2015. <em>librosa: Audio and Music Signal Analysis in Python</em>. <a href="https://librosa.org">https://librosa.org</a>.
+</div>
+<div id="ref-oppenheim2010" class="csl-entry" role="listitem">
+Oppenheim, Alan V., et Ronald W. Schafer. 2010. <em>Discrete-Time Signal Processing</em>. 3ᵉ éd. Prentice Hall.
+</div>
+<div id="ref-percival1993" class="csl-entry" role="listitem">
+Percival, Donald B., et Andrew T. Walden. 1993. <em>Spectral Analysis for Physical Applications</em>. Cambridge University Press.
+</div>
+<div id="ref-proakis2021" class="csl-entry" role="listitem">
+Proakis, John G., et Dimitris G. Manolakis. 2021. <em>Digital Signal Processing : Principles, Algorithms, and Applications</em>. 5ᵉ éd. Prentice Hall.
+</div>
+<div id="ref-rcore2024" class="csl-entry" role="listitem">
+R Core Team. 2024. <em>R: A Language and Environment for Statistical Computing</em>. R Foundation for Statistical Computing. <a href="https://www.R-project.org">https://www.R-project.org</a>.
+</div>
+<div id="ref-shannon1948" class="csl-entry" role="listitem">
+Shannon, Claude E. 1948. <span>«&nbsp;A Mathematical Theory of Communication&nbsp;»</span>. <em>Bell System Technical Journal</em> 27: 379‑423.
+</div>
+<div id="ref-smith1997" class="csl-entry" role="listitem">
+Smith, Steven W. 1997. <em>The Scientist and Engineer’s Guide to Digital Signal Processing</em>. California Technical Publishing. <a href="https://www.dspguide.com">https://www.dspguide.com</a>.
+</div>
+<div id="ref-takens1981" class="csl-entry" role="listitem">
+Takens, Floris. 1981. <span>«&nbsp;Detecting Strange Attractors in Turbulence&nbsp;»</span>. In <em>Dynamical Systems and Turbulence, Warwick 1980</em>, vol. 898. Lecture Notes in Mathematics. Springer.
+</div>
+<div id="ref-tseries2023" class="csl-entry" role="listitem">
+Trapletti, Adrian, et Kurt Hornik. 2023. <em>tseries: Time Series Analysis and Computational Finance</em>. <a href="https://CRAN.R-project.org/package=tseries">https://CRAN.R-project.org/package=tseries</a>.
+</div>
+<div id="ref-scipy2020" class="csl-entry" role="listitem">
+<span class="nocase">Virtanen, Pauli et al.</span> 2020. <em><span>SciPy</span>: Fundamental Algorithms for Scientific Computing in Python</em>. <a href="https://docs.scipy.org/doc/scipy/reference/signal.html">https://docs.scipy.org/doc/scipy/reference/signal.html</a>.
+</div>
+<div id="ref-voss1975" class="csl-entry" role="listitem">
+Voss, Richard F., et John Clarke. 1975. <span>«&nbsp;<span>"</span><span class="math inline">\(1/f\)</span> noise<span>"</span> in Music and Speech&nbsp;»</span>. <em>Nature</em> 258: 317‑18. <a href="https://doi.org/10.1038/258317a0">https://doi.org/10.1038/258317a0</a>.
+</div>
+<div id="ref-welch1967" class="csl-entry" role="listitem">
+Welch, Peter D. 1967. <span>«&nbsp;The Use of Fast <span>F</span>ourier Transform for the Estimation of Power Spectra: A Method Based on Time Averaging over Short, Modified Periodograms&nbsp;»</span>. <em>IEEE Transactions on Audio and Electroacoustics</em> 15 (2): 70‑73. <a href="https://doi.org/10.1109/TAU.1967.1161901">https://doi.org/10.1109/TAU.1967.1161901</a>.
+</div>
+<div id="ref-wiener1949" class="csl-entry" role="listitem">
+Wiener, Norbert. 1949. <em>Extrapolation, Interpolation, and Smoothing of Stationary Time Series</em>. MIT Press.
+</div>
+</div>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./ch01_introduction.html" class="pagination-link" aria-label="Introduction">
+        <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

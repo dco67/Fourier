@@ -1,0 +1,8 @@
+# Références {.unnumbered}
+
+Les ressources suivantes ont guidé le développement de cette application
+et de ce manuel. Elles constituent également des lectures recommandées
+pour approfondir les concepts abordés, organisées par catégorie.
+
+::: {#refs}
+:::

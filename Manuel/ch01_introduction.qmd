@@ -1,0 +1,246 @@
+# Introduction {#sec-introduction}
+
+```{r}
+#| include: false
+source("_common.R")
+fs_v <- 16000
+x_v  <- voyelle(fs_v)[1:8192]
+f0_v <- estimate_f0(x_v, fs_v)
+lpc_v <- lpc_formants(x_v, fs_v)
+sp_v <- compute_spectrum(x_v)
+fq_v <- sp_v$freq * fs_v
+zone <- which(abs(fq_v - f0_v) < 10)
+h1 <- zone[which.max(sp_v$amplitude[zone])]
+```
+
+## Qu'est-ce que la Transformée de Fourier?
+
+Imaginez que vous écoutez un accord de piano. Votre oreille perçoit un son
+complexe, mais votre cerveau l'analyse instantanément en plusieurs notes
+distinctes : un do, un mi, un sol. Sans le savoir, votre système auditif
+effectue une opération mathématique que Joseph Fourier a formalisée en 1822 :
+la **décomposition d'un signal complexe en ses composantes sinusoïdales
+élémentaires**.
+
+C'est exactement ce que fait la Transformée de Fourier (TF).
+
+::: {.callout-note title="Idée centrale"}
+Tout signal physique, aussi complexe soit-il, peut être écrit comme une
+somme (possiblement infinie) de sinusoïdes pures de fréquences, amplitudes
+et phases différentes. La Transformée de Fourier calcule cette décomposition.
+:::
+
+Cette idée, apparemment simple, est l'une des plus puissantes de toute la
+physique mathématique. Elle sous-tend le traitement du signal audio, les
+communications sans fil, l'imagerie médicale (IRM), la sismologie, la finance
+quantitative et des dizaines d'autres domaines.
+
+## Pourquoi une approche interactive?
+
+La TF est un sujet où l'intuition visuelle est indispensable. On peut mémoriser
+la formule
+
+$$X(f) = \int_{-\infty}^{+\infty} x(t)\, e^{-2\pi i f t}\, dt$$
+
+sans jamais vraiment *comprendre* ce qu'elle fait. À l'inverse, observer en
+temps réel comment un signal se décompose en fréquences, comment un filtre
+modifie le spectre, ou comment la reconstruction progressive reconstitue un
+signal à partir de ses composantes, ces expériences ancrent la compréhension
+d'une manière que les équations seules ne peuvent pas atteindre.
+
+C'est le pari de cette application : **voir pour comprendre**.
+
+## L'exemple fil rouge : votre voix
+
+Tout au long de ce manuel, nous utiliserons un enregistrement vocal comme
+exemple fil rouge. La voix humaine est un signal riche pédagogiquement. Une
+voyelle tenue contient :
+
+- une **fréquence fondamentale** F0 — la hauteur de la voix, fixée par la
+  vibration des cordes vocales ;
+- ses **harmoniques**, aux multiples entiers de F0 (2 F0, 3 F0, …) : ce sont
+  elles qui forment les pics du spectre ;
+- des **formants** — les résonances du conduit vocal. Ce ne sont pas des pics
+  isolés, mais des *zones* du spectre où les harmoniques sont renforcées ; ils
+  donnent le timbre et distinguent les voyelles ;
+- du bruit (le souffle).
+
+Le tableau suivant résume l'analyse, par l'application, d'une voyelle /a/
+synthétique imitant une voix d'homme (fondamentale à 120 Hz, résonances
+placées à 700, 1200 et 2600 Hz) :
+
+| Élément | Fréquence (Hz) | Comment l'application l'obtient |
+|:---|---:|:---|
+| F0 — fondamentale | `r fr(f0_v, 1)` | Autocorrélation du signal |
+| Harmonique k = 1 | `r fr(fq_v[h1], 1)` | Pic du spectre le plus proche de F0 |
+| Formant F1 | `r fr(lpc_v$formants[1], 0)` | Enveloppe par prédiction linéaire (LPC) |
+| Formant F2 | `r fr(lpc_v$formants[2], 0)` | Enveloppe LPC |
+| Formant F3 | `r fr(lpc_v$formants[3], 0)` | Enveloppe LPC |
+
+: Décomposition spectrale d'une voyelle /a/ synthétique {#tbl-voix-intro}
+
+La fondamentale et les formants sont deux choses distinctes : on peut chanter
+un /a/ sur des notes différentes (F0 change, les formants restent) ou
+prononcer des voyelles différentes sur la même note (F0 reste, les formants
+changent). Le @sec-reel montre comment l'application les sépare.
+
+::: {.callout-tip title="Pour suivre avec votre propre voix"}
+Enregistrez 3 à 5 secondes de votre voix (une voyelle tenue, comme « aaa »)
+avec Audacity (logiciel gratuit), exportez en format WAV, et chargez le
+fichier dans l'onglet **📂 Signal réel** de l'application. Vous verrez
+immédiatement votre propre décomposition spectrale.
+:::
+
+## Structure de l'application
+
+L'application est organisée en **sept onglets principaux**, conçus pour être
+parcourus dans l'ordre lors d'une première utilisation.
+
+### 📖 Démarrage
+
+Point d'entrée de l'application. Contient deux sous-onglets :
+
+- **Introduction** : présentation générale et mode d'emploi
+- **Concepts** : exploration interactive des fondements mathématiques: la
+  sinusoïde, ses trois paramètres, la somme de sinusoïdes, et la TF qui
+  retrouve les composantes
+  
+Les activités interactives proposées sous l'onglet Concepts introduisent les notions de base de l'analyse des signaux. Faites varier l'amplitude, la fréquence et la phase d'une sinusoïde afin d'en observer les effets. Ajoutez ensuite une seconde sinusoïde et visualisez le signal résultant, ainsi que son spectre de fréquences obtenu par transformée de Fourier rapide (FFT), révélant les composantes qui le constituent.
+
+### 📡 Signal
+
+Ici on construit et on analyse le signal simulé :
+
+- **Construction** : visualisation de chaque composante séparément et de
+  leur somme
+- **Reconstruction** : ajout progressif des composantes par ordre de puissance
+  décroissante, avec vérification du théorème de Parseval
+
+### 📊 Analyse spectrale
+
+L'analyse fréquentielle du signal :
+
+- Spectres d'amplitude, de puissance et de phase
+- Détection automatique des pics
+- **Fuite spectrale** : pourquoi une sinusoïde pure donne une « bosse » plutôt
+  qu'un pic unique, et ce que changent les fenêtres et le bourrage de zéros
+- **Repliement** : ce qui arrive à une fréquence supérieure à la fréquence de
+  Nyquist
+- **Stationnarité** : tests ADF et KPSS pour vérifier si la TF est applicable
+
+### 🎛 Filtrage
+
+Démonstration du filtrage fréquentiel :
+
+- Masque rectangulaire ou à transition douce, et phénomène de Gibbs
+- Fenêtrage spectral (Hanning, Hamming, Blackman)
+- Filtre de Wiener, jugé par son écart au signal pur
+
+### 📐 Théorèmes
+
+Cinq propriétés fondamentales illustrées interactivement :
+décalage temporel, dualité temps-fréquence, convolution = multiplication,
+Parseval, et linéarité.
+
+### 🔬 Avancé
+
+Pour les utilisateurs plus avancés : spectrogramme (TFCT), principe
+d'incertitude de Gabor-Heisenberg, ondelettes, attracteur de Takens,
+entropie spectrale, bruits colorés, et mode comparaison.
+
+### 📂 Signal réel
+
+Chargez vos propres données (CSV, WAV, RDS) et appliquez l'analyse complète
+avec interprétation automatique des résultats : fondamentale, harmoniques et
+formants pour un son, filtrage, spectrogramme.
+
+## Le panneau de gauche (sidebar)
+
+Le panneau de gauche est présent dans la plupart des onglets. Il contient
+deux sections permanentes :
+
+**📂 Exemples prédéfinis** — sept signaux types :
+
+| Exemple | Caractéristique |
+|:---|:---|
+| Simple (2 composantes) | Deux sinusoïdes : idéal pour débuter |
+| ECG (électrocardiogramme) | Cinq composantes évoquant les ondes P, QRS et T |
+| Signal sismique | Cinq bandes de fréquences, de 0,03 à 0,30 |
+| Marché boursier | Composante très lente, cycles et forte volatilité |
+| Signal chaotique | Six fréquences non harmoniques (quasi périodique) |
+| Onde carrée (Gibbs) | Créneau ±1 : l'exemple classique du phénomène de Gibbs |
+| Dent de scie | Rampe répétée : toutes les harmoniques |
+
+: Exemples prédéfinis disponibles {#tbl-presets}
+
+Les exemples « Simple » à « Signal chaotique » sont tous des **sommes de
+sinusoïdes d'amplitudes constantes** : leurs noms évoquent un domaine, mais
+ils sont stationnaires par construction. Leurs fréquences ne sont pas
+toujours alignées sur la grille de la FFT, ce qui produit de la fuite
+spectrale (@sec-fuite) — un phénomène que vous rencontrerez aussi avec des
+données réelles.
+
+**⚙ Signal** — paramètres du signal simulé :
+
+- **Forme** : somme de sinusoïdes, onde carrée ou dent de scie (pour ces
+  deux dernières, seule la composante C1 est utilisée : elle fixe la
+  fréquence fondamentale, l'amplitude et la phase)
+- **Points** : nombre d'observations, de 128 à 2048 (préférez les
+  puissances de 2 : 128, 256, 512, 1024, 2048)
+- **Composantes** : nombre de sinusoïdes constituant le signal (1 à 6)
+- **Bruit** : niveau du bruit gaussien ajouté ; son écart-type vaut ce niveau
+  multiplié par la valeur absolue maximale du signal pur (0 = pur,
+  0,3 = bruit marqué, > 0,5 = signal fortement bruité)
+- **Graine** : fixe le tirage du bruit (par défaut 2026) ; 0 donne un nouveau
+  tirage à chaque modification
+- **Aligner les fréquences sur la grille FFT** : arrondit chaque fréquence au
+  multiple de $1/N$ le plus proche, ce qui supprime la fuite spectrale
+- **A, f, φ** : amplitude, fréquence normalisée et phase de chaque composante
+
+::: {.callout-note title="Fréquences normalisées"}
+Dans l'application, les fréquences sont exprimées en **cycles par point**
+(fréquence normalisée ∈ [0 ; 0,5]). La valeur 0,5 correspond à la
+**fréquence de Nyquist**, la fréquence maximale représentable pour un
+signal discret. Pour convertir en Hz, multipliez par la fréquence
+d'échantillonnage $f_s$ de votre signal.
+:::
+
+Les contrôles spécifiques à chaque onglet (filtrage, avancé) sont intégrés
+directement dans l'onglet concerné, ce qui évite de chercher dans le panneau
+de gauche.
+
+## Première utilisation, démarrage rapide
+
+Voici la séquence recommandée pour une première session :
+
+1. **Chargez un exemple prédéfini**: commencez par *Simple (2 composantes)*
+   et cliquez **Charger**.
+
+2. **Visitez 📖 Démarrage → Concepts**: jouez avec les sliders de la
+   sinusoïde interactive. Observez comment A, f et φ modifient la forme de
+   la courbe.
+
+3. **Allez dans 📊 Analyse spectrale** : identifiez les deux pics
+   correspondant aux deux composantes. Vérifiez que leur fréquence correspond
+   à ce que vous avez défini dans le panneau de gauche.
+
+4. **Expérimentez le filtrage** : supprimez l'une des deux fréquences et
+   observez que le signal reconstruit ne contient plus qu'une seule sinusoïde.
+
+5. **Animez la reconstruction** dans 📡 Signal → Reconstruction : regardez
+   le signal se reconstruire fréquence par fréquence.
+
+Une fois à l'aise avec ces étapes, chargez progressivement les exemples
+plus complexes (ECG, sismique) et explorez les onglets Théorèmes et Avancé.
+
+## Note sur la reproductibilité
+
+Les signaux simulés contiennent une composante aléatoire (le bruit). Avec la
+**graine** par défaut (2026), le tirage est toujours le même : deux
+chargements du même exemple donnent exactement le même signal, et les nombres
+cités dans ce manuel sont ceux que vous verrez à l'écran.
+
+Pour observer la variabilité d'échantillonnage inhérente à toute mesure
+réelle, changez la graine (2027, 2028…) ou mettez-la à 0 : chaque
+modification produit alors un nouveau tirage. Pour éliminer le bruit,
+réglez le paramètre **Bruit** à 0.

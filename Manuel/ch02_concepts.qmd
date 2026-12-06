@@ -1,0 +1,301 @@
+# Les concepts fondamentaux {#sec-concepts}
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+Ce chapitre correspond à l'onglet **📖 Démarrage → Concepts** de l'application.
+Ouvrez cet onglet et gardez-le sous la main pendant votre lecture.
+
+## La sinusoïde — brique élémentaire du signal
+
+Tout commence avec une courbe simple : la sinusoïde. C'est le signal le plus
+fondamental qui existe, et toute la théorie de Fourier repose sur elle.
+
+![Une sinusoïde et ses paramètres: A=1, f=0,05, φ=0](./images/Chap2/f21.jpg){#fig-sinus width=80%}
+  
+Une sinusoïde est entièrement décrite par trois paramètres :
+
+$$x(t) = A \sin(2\pi f t + \phi)$$
+
+où :
+
+- $A$ est l'**amplitude** — la hauteur de la courbe (en unités du signal)
+- $f$ est la **fréquence** — le nombre de cycles par unité de temps
+- $\phi$ est la **phase** — le décalage de départ en radians
+
+::: {.callout-tip title="Manipulation interactive — la sinusoïde"}
+Dans l'onglet **Concepts**, déplacez les trois sliders ($A$, $f$, $\phi$)
+et observez l'effet sur le graphique :
+
+- Augmentez $A$ : la courbe s'élève et s'abaisse davantage (portez attention à l'échelle de l'axe x(t), qui s'étire ou se rétrécit selon le cas)
+- Augmentez $f$ : les oscillations se rapprochent (le signal « va plus vite »)
+- Modifiez $\phi$ : la courbe se décale vers la gauche ou la droite
+  **sans changer de forme**
+
+![Contrôle des paramètres d'une sinusoïde, dans la barre latérale (onglet Concepts)](./images/Chap2/f22.jpg){#fig-Ctrl1 width=80%}
+:::
+
+### L'amplitude $A$
+
+L'amplitude contrôle l'intensité du signal. Pour un signal audio, une grande
+amplitude correspond à un son fort. Pour un signal ECG, elle correspond à
+l'intensité de l'impulsion électrique. L'amplitude est toujours positive —
+elle mesure l'écart maximal par rapport à zéro.
+
+### La fréquence $f$
+
+La fréquence mesure la vitesse d'oscillation. Dans l'application, les
+fréquences sont **normalisées** : exprimées en cycles par point, elles
+varient entre 0 et 0,5. La valeur maximale (0,5) correspond à la
+**fréquence de Nyquist** — la limite au-delà de laquelle un signal discret
+ne peut plus être représenté fidèlement.
+
+::: {.callout-note title="Fréquence normalisée et fréquence en Hz"}
+Si votre signal est échantillonné à $f_s$ Hz (par exemple 44 100 Hz pour
+l'audio CD), la conversion est :
+
+$$f_{\text{Hz}} = f_{\text{normalisée}} \times f_s$$
+
+Exemple : $f = 0{,}05$ avec $f_s = 44100$ Hz donne
+$0{,}05 \times 44100 = 2205$ Hz.
+
+Dans l'onglet **📂 Signal réel**, si vous précisez $f_s$, l'application
+effectue cette conversion automatiquement et affiche les axes en Hz.
+:::
+
+### La phase $\phi$
+
+La phase est le paramètre le moins intuitif. Elle indique *où* la sinusoïde
+commence dans son cycle. Deux sinusoïdes de même amplitude et fréquence mais
+de phases différentes ont la même forme — elles sont simplement décalées
+dans le temps.
+
+::: {.callout-warning title="Erreur fréquente — la phase et l'amplitude"}
+Il est tentant de penser que la phase affecte l'amplitude ou la « force »
+du signal. Ce n'est pas le cas. La phase est purement un décalage temporel.
+Dans le spectre d'amplitude, deux signaux qui diffèrent uniquement par leur
+phase ont des spectres **identiques** — seul le spectre de phase différencie.
+C'est ce que démontre l'onglet **Théorèmes → Décalage temporel**.
+:::
+
+## De la sinusoïde au signal complexe
+
+Un signal réel est rarement une sinusoïde pure. Il est généralement la
+**somme de plusieurs sinusoïdes** à des fréquences différentes.
+
+Dans l'application, le panneau 2 de l'onglet Concepts illustre ce principe.
+Deux sinusoïdes $x_1(t)$ et $x_2(t)$ sont additionnées :
+
+$$x(t) = A_1 \sin(2\pi f_1 t + \phi_1) + A_2 \sin(2\pi f_2 t + \phi_2)$$
+
+::: {.callout-tip title="Manipulation interactive — la somme"}
+Dans le panneau 2 de l'onglet Concepts, réglez $f_1 = 0{,}05$ et $f_2 = 0{,}13$.
+Observez les trois courbes :
+
+- Bleu ($x_1$) : sinusoïde lente
+- Orange ($x_2$) : sinusoïde plus rapide
+- Rouge (somme) : signal composite qui semble plus complexe
+
+Maintenant réglez $f_2 = f_1$ : les deux sinusoïdes sont identiques et leur
+somme a exactement le double de l'amplitude. C'est la **superposition**.
+
+![Signal complexe résultant de l'ajout d'une seconde sinusoïde, avec ses propres paramètres](./images/Chap2/f23.jpg){#fig-CompSig width=80%}
+:::
+
+### Le théorème de Fourier
+
+Joseph Fourier a démontré en 1822 que la réciproque est aussi vraie : tout
+signal *périodique* peut s'écrire comme une somme (possiblement infinie) de
+sinusoïdes. C'est le **théorème de Fourier** :
+
+$$x(t) = \sum_{k=0}^{\infty} A_k \sin(2\pi f_k t + \phi_k)$$
+
+Ce résultat est remarquable : quelle que soit la complexité d'un signal
+— un battement de cœur, une réplique sismique, une phrase musicale — il
+existe une décomposition en sinusoïdes. La Transformée de Fourier calcule
+cette décomposition.
+
+::: {.callout-warning title="Une somme infinie… et ses limites"}
+Pour un signal qui présente un **saut** (une onde carrée, par exemple), il
+faut une infinité de sinusoïdes. Si l'on n'en garde qu'un nombre fini, la
+somme oscille près du saut et le dépasse d'environ 9 % de sa hauteur, quel
+que soit le nombre de termes retenus : c'est le **phénomène de Gibbs**, que
+l'exemple « Onde carrée (Gibbs) » de l'application permet de mesurer
+(@sec-gibbs).
+:::
+
+## La Transformée de Fourier — de $x(t)$ à $X(f)$
+
+La Transformée de Fourier (TF) est l'opération mathématique qui, à partir
+d'un signal $x(t)$ dans le domaine **temporel**, produit sa représentation
+$X(f)$ dans le domaine **fréquentiel** :
+
+$$X(f) = \int_{-\infty}^{+\infty} x(t)\, e^{-2\pi i f t}\, dt$$
+
+Pour chaque fréquence $f$, $X(f)$ est un **nombre complexe** qui encode :
+
+- Son **module** $|X(f)|$ : l'amplitude de la composante à la fréquence $f$
+- Son **argument** $\arg X(f)$ : la phase de cette composante
+
+::: {.callout-note title="Intuition géométrique"}
+L'exponentielle complexe $e^{-2\pi i f t} = \cos(2\pi ft) - i\sin(2\pi ft)$
+représente une rotation dans le plan complexe. Intégrer $x(t)$ multiplié
+par cette rotation, c'est « chercher » dans $x(t)$ combien de la fréquence
+$f$ est présente. Si $x(t)$ oscille exactement à la fréquence $f$, les deux
+signaux sont en phase et le produit est grand. Sinon, les contributions
+positives et négatives s'annulent et le résultat est proche de zéro.
+:::
+
+### Le spectre d'amplitude
+
+Le **spectre d'amplitude** est le graphique de $|X(f)|$ en fonction de $f$.
+C'est la représentation la plus utile en pratique :
+
+- Chaque **pic** dans le spectre correspond à une composante sinusoïdale du signal
+- La **position** du pic sur l'axe $f$ donne la fréquence de cette composante
+- La **hauteur** du pic est proportionnelle à l'amplitude de cette composante
+
+::: {.callout-tip title="La TF retrouve les composantes"}
+Dans le panneau 3 de l'onglet Concepts, le spectre de la somme $x_1 + x_2$
+est affiché. Deux pics apparaissent, exactement aux fréquences $f_1$ et $f_2$
+définies par vos sliders.
+
+Déplacez $f_2$ vers $f_1$ : les deux pics se rapprochent. Notez qu'ils
+restent distincts tant qu'ils sont suffisamment éloignés — c'est la
+**résolution fréquentielle**, qui dépend de la longueur du signal. Vous
+remarquerez aussi que chaque pic n'est pas une barre unique, mais une petite
+bosse : c'est la **fuite spectrale**, expliquée au @sec-fuite.
+
+![Décomposition du signal complexe par la transformation de Fourier](./images/Chap2/f24.jpg){#fig-decomp width=80%}
+:::
+
+## La Transformée de Fourier Discrète (TFD)
+
+En pratique, on travaille avec des signaux discrets : des suites de mesures
+$x_0, x_1, \ldots, x_{N-1}$ prises à intervalles réguliers. La
+**Transformée de Fourier Discrète** (TFD) est l'analogue de la TF pour
+les signaux discrets :
+
+$$X_k = \sum_{n=0}^{N-1} x_n\, e^{-2\pi i kn/N}, \quad k = 0, 1, \ldots, N-1$$
+
+La TFD produit $N$ coefficients complexes $X_k$, correspondant aux fréquences
+normalisées $f_k = k/N$.
+
+### L'algorithme FFT
+
+Le calcul direct de la TFD nécessite $O(N^2)$ opérations — prohibitif pour
+de grands $N$. L'algorithme **FFT** (Fast Fourier Transform, Cooley et Tukey,
+1965) ramène ce coût à $O(N \log N)$ en exploitant la symétrie de
+l'exponentielle complexe. Pour $N = 1024$, c'est 100 fois plus rapide.
+
+::: {.callout-note title="Pourquoi les puissances de 2?"}
+L'algorithme FFT de Cooley-Tukey est le plus efficace quand $N$ est une
+puissance de 2 (128, 256, 512, 1024, 2048…). C'est pourquoi le paramètre
+**Points** du panneau de gauche avance par pas de 128 et recommande ces
+valeurs. R utilise une version
+généralisée qui accepte d'autres tailles, mais les puissances de 2 restent
+optimales.
+:::
+
+## La Transformée de Fourier Inverse
+
+La TF est une opération **réversible**. Connaître le spectre $X(f)$ permet
+de reconstruire exactement le signal original $x(t)$ par la
+**Transformée de Fourier Inverse** (TFI) :
+
+$$x(t) = \int_{-\infty}^{+\infty} X(f)\, e^{+2\pi i f t}\, df$$
+
+La seule différence avec la TF directe est le signe de l'exposant : $+2\pi$
+au lieu de $-2\pi$.
+
+Cette propriété est fondamentale pour le **filtrage** : modifier $X(f)$
+(supprimer ou amplifier certaines fréquences), puis appliquer la TFI
+reconstruit un signal modifié. C'est exactement ce que démontre l'onglet
+**🎛 Filtrage** que nous verrons au Chapitre 5.
+
+::: {.callout-note title="Résumé du flux d'analyse"}
+$$x(t) \xrightarrow{\text{TF}} X(f) \xrightarrow{\text{modifier}} X'(f)
+\xrightarrow{\text{TFI}} x'(t)$$
+
+Ce flux — signal temporel → spectre → modification → signal modifié — est
+au cœur de tout le traitement du signal moderne.
+:::
+
+## Le spectre de phase — l'information cachée
+
+Le spectre d'amplitude $|X(f)|$ est le plus utilisé, mais il ne capture
+qu'une partie de l'information. Le **spectre de phase** $\arg X(f)$ encode
+le décalage temporel de chaque composante sinusoïdale.
+
+Dans l'onglet **📊 Analyse spectrale → Phase**, deux graphiques illustrent
+cet aspect souvent négligé :
+
+- Le spectre de phase $\arg X(f)$ : les valeurs sont dans $[-\pi, \pi]$
+- La représentation polaire de $X(f)$ : chaque fréquence est un point dans
+  le plan complexe, à une distance $|X(f)|$ de l'origine et à un angle
+  $\arg X(f)$
+
+::: {.callout-warning title="Le spectre d'amplitude ne suffit pas"}
+Deux signaux ayant le même spectre d'amplitude mais des phases différentes
+peuvent avoir des formes temporelles très différentes. La reconstruction
+parfaite du signal original nécessite à la fois l'amplitude ET la phase.
+
+C'est pourquoi la compression audio (MP3, AAC) exploite la
+**psychoacoustique** — l'oreille humaine est peu sensible à la phase — pour
+compresser sans dégradation audible perceptible, même en modifiant le
+spectre de phase.
+:::
+
+## À retenir {.unnumbered}
+
+::: {.callout-note title="À retenir"}
+- Une sinusoïde est décrite par son amplitude $A$, sa fréquence $f$ et sa phase $\phi$.
+- La TF décompose un signal en sinusoïdes ; chaque $X(f)$ est un nombre complexe
+  (module = amplitude, argument = phase).
+- La TFD d'un signal de $N$ points donne les fréquences $k/N$, de 0 à la fréquence
+  de Nyquist 0,5 ; la FFT la calcule en $O(N \log N)$.
+- La TFI reconstruit exactement le signal : filtrer, c'est modifier le spectre puis
+  revenir au temps.
+- Le spectre d'amplitude ignore la phase ; il faut les deux pour reconstruire le signal.
+:::
+
+::: {.callout-tip title="Testez-vous (cliquez pour afficher les réponses)" collapse="true"}
+1. *Deux sinusoïdes ne diffèrent que par leur phase. Leurs spectres d'amplitude
+   sont-ils différents ?* — Non : seul le spectre de phase les distingue.
+2. *Un signal de 512 points : quelle est la plus haute fréquence représentable,
+   et l'écart entre deux fréquences de la grille ?* — 0,5 cycle par point
+   (Nyquist) ; $1/512 \approx 0{,}002$.
+3. *Avec $f_s = 8000$ Hz, à combien de Hz correspond $f = 0{,}05$ ?* —
+   $0{,}05 \times 8000 = 400$ Hz.
+:::
+
+## Exercices
+
+**Exercice 2.1 — Explorer les paramètres**
+
+Dans l'onglet Concepts, créez une sinusoïde avec $A = 2$, $f = 0{,}10$,
+$\phi = \pi/2$. Quelle est la valeur de $x(0)$ ? Expliquez votre réponse
+à partir de la formule $x(t) = A\sin(2\pi ft + \phi)$.
+
+**Exercice 2.2 — Superposition**
+
+Chargez l'exemple *Simple (2 composantes)* (panneau de gauche → Charger).
+Dans l'onglet Analyse spectrale, identifiez les deux pics. Leurs positions
+correspondent-elles aux fréquences $f_1$ et $f_2$ définies dans le panneau de
+gauche ? Que se passe-t-il si vous augmentez le niveau de bruit à 0,5 ?
+
+**Exercice 2.3 — La phase dans le spectre**
+
+Dans l'onglet Théorèmes → Décalage temporel, réglez le décalage $\tau = 50$.
+Comparez les spectres d'amplitude du signal original et du signal décalé.
+Comparez maintenant les spectres de phase. Qu'observez-vous? Qu'est-ce que
+cela vous apprend sur la relation entre décalage temporel et phase?
+
+**Exercice 2.4 — Résolution fréquentielle**
+
+Créez un signal avec deux composantes très proches : $f_1 = 0{,}10$ et
+$f_2 = 0{,}11$. Les deux pics sont-ils visibles dans le spectre ? Réduisez
+maintenant le nombre de points à 128 (le minimum permis). Que se passe-t-il
+et pourquoi ?

@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.36">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>3&nbsp; Les concepts fondamentaux – La Transformée de Fourier</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./ch03_signal.html" rel="next">
+<link href="./ch01_introduction.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ffc4c3fc79587ee79da4865b6a08975e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch02_concepts.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Les concepts fondamentaux</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Basculer la barre latérale" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Recherche" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">La Transformée de Fourier</a> 
+        <div class="sidebar-tools-main">
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./ManuelFFT.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./ManuelFFT.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Recherche"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Préface</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch01_introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch02_concepts.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Les concepts fondamentaux</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch03_signal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Construire et reconstruire un signal</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch04_analyse.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">L’analyse spectrale</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch05_filtrage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Le filtrage fréquentiel</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch06_theoremes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Les théorèmes fondamentaux</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch07_avance.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Analyses avancées</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch08_reel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Analyser un signal réel</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Annexes</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Basculer la section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./annexe_solutions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Solutionnaire des exercices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Références</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table des matières</h2>
+   
+  <ul>
+  <li><a href="#la-sinusoïde-brique-élémentaire-du-signal" id="toc-la-sinusoïde-brique-élémentaire-du-signal" class="nav-link active" data-scroll-target="#la-sinusoïde-brique-élémentaire-du-signal"><span class="header-section-number">3.1</span> La sinusoïde — brique élémentaire du signal</a>
+  <ul class="collapse">
+  <li><a href="#lamplitude-a" id="toc-lamplitude-a" class="nav-link" data-scroll-target="#lamplitude-a"><span class="header-section-number">3.1.1</span> L’amplitude <span class="math inline">\(A\)</span></a></li>
+  <li><a href="#la-fréquence-f" id="toc-la-fréquence-f" class="nav-link" data-scroll-target="#la-fréquence-f"><span class="header-section-number">3.1.2</span> La fréquence <span class="math inline">\(f\)</span></a></li>
+  <li><a href="#la-phase-phi" id="toc-la-phase-phi" class="nav-link" data-scroll-target="#la-phase-phi"><span class="header-section-number">3.1.3</span> La phase <span class="math inline">\(\phi\)</span></a></li>
+  </ul></li>
+  <li><a href="#de-la-sinusoïde-au-signal-complexe" id="toc-de-la-sinusoïde-au-signal-complexe" class="nav-link" data-scroll-target="#de-la-sinusoïde-au-signal-complexe"><span class="header-section-number">3.2</span> De la sinusoïde au signal complexe</a>
+  <ul class="collapse">
+  <li><a href="#le-théorème-de-fourier" id="toc-le-théorème-de-fourier" class="nav-link" data-scroll-target="#le-théorème-de-fourier"><span class="header-section-number">3.2.1</span> Le théorème de Fourier</a></li>
+  </ul></li>
+  <li><a href="#la-transformée-de-fourier-de-xt-à-xf" id="toc-la-transformée-de-fourier-de-xt-à-xf" class="nav-link" data-scroll-target="#la-transformée-de-fourier-de-xt-à-xf"><span class="header-section-number">3.3</span> La Transformée de Fourier — de <span class="math inline">\(x(t)\)</span> à <span class="math inline">\(X(f)\)</span></a>
+  <ul class="collapse">
+  <li><a href="#le-spectre-damplitude" id="toc-le-spectre-damplitude" class="nav-link" data-scroll-target="#le-spectre-damplitude"><span class="header-section-number">3.3.1</span> Le spectre d’amplitude</a></li>
+  </ul></li>
+  <li><a href="#la-transformée-de-fourier-discrète-tfd" id="toc-la-transformée-de-fourier-discrète-tfd" class="nav-link" data-scroll-target="#la-transformée-de-fourier-discrète-tfd"><span class="header-section-number">3.4</span> La Transformée de Fourier Discrète (TFD)</a>
+  <ul class="collapse">
+  <li><a href="#lalgorithme-fft" id="toc-lalgorithme-fft" class="nav-link" data-scroll-target="#lalgorithme-fft"><span class="header-section-number">3.4.1</span> L’algorithme FFT</a></li>
+  </ul></li>
+  <li><a href="#la-transformée-de-fourier-inverse" id="toc-la-transformée-de-fourier-inverse" class="nav-link" data-scroll-target="#la-transformée-de-fourier-inverse"><span class="header-section-number">3.5</span> La Transformée de Fourier Inverse</a></li>
+  <li><a href="#le-spectre-de-phase-linformation-cachée" id="toc-le-spectre-de-phase-linformation-cachée" class="nav-link" data-scroll-target="#le-spectre-de-phase-linformation-cachée"><span class="header-section-number">3.6</span> Le spectre de phase — l’information cachée</a></li>
+  <li><a href="#à-retenir" id="toc-à-retenir" class="nav-link" data-scroll-target="#à-retenir">À retenir</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices"><span class="header-section-number">3.7</span> Exercices</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-concepts" class="quarto-section-identifier"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Les concepts fondamentaux</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Ce chapitre correspond à l’onglet <strong>📖 Démarrage → Concepts</strong> de l’application. Ouvrez cet onglet et gardez-le sous la main pendant votre lecture.</p>
+<section id="la-sinusoïde-brique-élémentaire-du-signal" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="la-sinusoïde-brique-élémentaire-du-signal"><span class="header-section-number">3.1</span> La sinusoïde — brique élémentaire du signal</h2>
+<p>Tout commence avec une courbe simple : la sinusoïde. C’est le signal le plus fondamental qui existe, et toute la théorie de Fourier repose sur elle.</p>
+<div id="fig-sinus" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sinus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap2/f21.jpg" class="img-fluid figure-img" style="width:80.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sinus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3.1: Une sinusoïde et ses paramètres: A=1, f=0,05, φ=0
+</figcaption>
+</figure>
+</div>
+<p>Une sinusoïde est entièrement décrite par trois paramètres :</p>
+<p><span class="math display">\[x(t) = A \sin(2\pi f t + \phi)\]</span></p>
+<p>où :</p>
+<ul>
+<li><span class="math inline">\(A\)</span> est l’<strong>amplitude</strong> — la hauteur de la courbe (en unités du signal)</li>
+<li><span class="math inline">\(f\)</span> est la <strong>fréquence</strong> — le nombre de cycles par unité de temps</li>
+<li><span class="math inline">\(\phi\)</span> est la <strong>phase</strong> — le décalage de départ en radians</li>
+</ul>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Manipulation interactive — la sinusoïde">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Manipulation interactive — la sinusoïde
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Dans l’onglet <strong>Concepts</strong>, déplacez les trois sliders (<span class="math inline">\(A\)</span>, <span class="math inline">\(f\)</span>, <span class="math inline">\(\phi\)</span>) et observez l’effet sur le graphique :</p>
+<ul>
+<li>Augmentez <span class="math inline">\(A\)</span> : la courbe s’élève et s’abaisse davantage (portez attention à l’échelle de l’axe x(t), qui s’étire ou se rétrécit selon le cas)</li>
+<li>Augmentez <span class="math inline">\(f\)</span> : les oscillations se rapprochent (le signal « va plus vite »)</li>
+<li>Modifiez <span class="math inline">\(\phi\)</span> : la courbe se décale vers la gauche ou la droite <strong>sans changer de forme</strong></li>
+</ul>
+<div id="fig-Ctrl1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-Ctrl1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap2/f22.jpg" class="img-fluid figure-img" style="width:80.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-Ctrl1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3.2: Contrôle des paramètres d’une sinusoïde, dans la barre latérale (onglet Concepts)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<section id="lamplitude-a" class="level3" data-number="3.1.1">
+<h3 data-number="3.1.1" class="anchored" data-anchor-id="lamplitude-a"><span class="header-section-number">3.1.1</span> L’amplitude <span class="math inline">\(A\)</span></h3>
+<p>L’amplitude contrôle l’intensité du signal. Pour un signal audio, une grande amplitude correspond à un son fort. Pour un signal ECG, elle correspond à l’intensité de l’impulsion électrique. L’amplitude est toujours positive — elle mesure l’écart maximal par rapport à zéro.</p>
+</section>
+<section id="la-fréquence-f" class="level3" data-number="3.1.2">
+<h3 data-number="3.1.2" class="anchored" data-anchor-id="la-fréquence-f"><span class="header-section-number">3.1.2</span> La fréquence <span class="math inline">\(f\)</span></h3>
+<p>La fréquence mesure la vitesse d’oscillation. Dans l’application, les fréquences sont <strong>normalisées</strong> : exprimées en cycles par point, elles varient entre 0 et 0,5. La valeur maximale (0,5) correspond à la <strong>fréquence de Nyquist</strong> — la limite au-delà de laquelle un signal discret ne peut plus être représenté fidèlement.</p>
+<div class="callout callout-style-simple callout-note callout-titled" title="Fréquence normalisée et fréquence en Hz">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Fréquence normalisée et fréquence en Hz
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Si votre signal est échantillonné à <span class="math inline">\(f_s\)</span> Hz (par exemple 44 100 Hz pour l’audio CD), la conversion est :</p>
+<p><span class="math display">\[f_{\text{Hz}} = f_{\text{normalisée}} \times f_s\]</span></p>
+<p>Exemple : <span class="math inline">\(f = 0{,}05\)</span> avec <span class="math inline">\(f_s = 44100\)</span> Hz donne <span class="math inline">\(0{,}05 \times 44100 = 2205\)</span> Hz.</p>
+<p>Dans l’onglet <strong>📂 Signal réel</strong>, si vous précisez <span class="math inline">\(f_s\)</span>, l’application effectue cette conversion automatiquement et affiche les axes en Hz.</p>
+</div>
+</div>
+</section>
+<section id="la-phase-phi" class="level3" data-number="3.1.3">
+<h3 data-number="3.1.3" class="anchored" data-anchor-id="la-phase-phi"><span class="header-section-number">3.1.3</span> La phase <span class="math inline">\(\phi\)</span></h3>
+<p>La phase est le paramètre le moins intuitif. Elle indique <em>où</em> la sinusoïde commence dans son cycle. Deux sinusoïdes de même amplitude et fréquence mais de phases différentes ont la même forme — elles sont simplement décalées dans le temps.</p>
+<div class="callout callout-style-simple callout-warning callout-titled" title="Erreur fréquente — la phase et l'amplitude">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Avertissement</span>Erreur fréquente — la phase et l’amplitude
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Il est tentant de penser que la phase affecte l’amplitude ou la « force » du signal. Ce n’est pas le cas. La phase est purement un décalage temporel. Dans le spectre d’amplitude, deux signaux qui diffèrent uniquement par leur phase ont des spectres <strong>identiques</strong> — seul le spectre de phase différencie. C’est ce que démontre l’onglet <strong>Théorèmes → Décalage temporel</strong>.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="de-la-sinusoïde-au-signal-complexe" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="de-la-sinusoïde-au-signal-complexe"><span class="header-section-number">3.2</span> De la sinusoïde au signal complexe</h2>
+<p>Un signal réel est rarement une sinusoïde pure. Il est généralement la <strong>somme de plusieurs sinusoïdes</strong> à des fréquences différentes.</p>
+<p>Dans l’application, le panneau 2 de l’onglet Concepts illustre ce principe. Deux sinusoïdes <span class="math inline">\(x_1(t)\)</span> et <span class="math inline">\(x_2(t)\)</span> sont additionnées :</p>
+<p><span class="math display">\[x(t) = A_1 \sin(2\pi f_1 t + \phi_1) + A_2 \sin(2\pi f_2 t + \phi_2)\]</span></p>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Manipulation interactive — la somme">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Manipulation interactive — la somme
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Dans le panneau 2 de l’onglet Concepts, réglez <span class="math inline">\(f_1 = 0{,}05\)</span> et <span class="math inline">\(f_2 = 0{,}13\)</span>. Observez les trois courbes :</p>
+<ul>
+<li>Bleu (<span class="math inline">\(x_1\)</span>) : sinusoïde lente</li>
+<li>Orange (<span class="math inline">\(x_2\)</span>) : sinusoïde plus rapide</li>
+<li>Rouge (somme) : signal composite qui semble plus complexe</li>
+</ul>
+<p>Maintenant réglez <span class="math inline">\(f_2 = f_1\)</span> : les deux sinusoïdes sont identiques et leur somme a exactement le double de l’amplitude. C’est la <strong>superposition</strong>.</p>
+<div id="fig-CompSig" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-CompSig-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap2/f23.jpg" class="img-fluid figure-img" style="width:80.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-CompSig-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3.3: Signal complexe résultant de l’ajout d’une seconde sinusoïde, avec ses propres paramètres
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<section id="le-théorème-de-fourier" class="level3" data-number="3.2.1">
+<h3 data-number="3.2.1" class="anchored" data-anchor-id="le-théorème-de-fourier"><span class="header-section-number">3.2.1</span> Le théorème de Fourier</h3>
+<p>Joseph Fourier a démontré en 1822 que la réciproque est aussi vraie : tout signal <em>périodique</em> peut s’écrire comme une somme (possiblement infinie) de sinusoïdes. C’est le <strong>théorème de Fourier</strong> :</p>
+<p><span class="math display">\[x(t) = \sum_{k=0}^{\infty} A_k \sin(2\pi f_k t + \phi_k)\]</span></p>
+<p>Ce résultat est remarquable : quelle que soit la complexité d’un signal — un battement de cœur, une réplique sismique, une phrase musicale — il existe une décomposition en sinusoïdes. La Transformée de Fourier calcule cette décomposition.</p>
+<div class="callout callout-style-simple callout-warning callout-titled" title="Une somme infinie… et ses limites">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Avertissement</span>Une somme infinie… et ses limites
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Pour un signal qui présente un <strong>saut</strong> (une onde carrée, par exemple), il faut une infinité de sinusoïdes. Si l’on n’en garde qu’un nombre fini, la somme oscille près du saut et le dépasse d’environ 9 % de sa hauteur, quel que soit le nombre de termes retenus : c’est le <strong>phénomène de Gibbs</strong>, que l’exemple « Onde carrée (Gibbs) » de l’application permet de mesurer (<a href="ch05_filtrage.html#sec-gibbs" class="quarto-xref"><span>Section 6.3</span></a>).</p>
+</div>
+</div>
+</section>
+</section>
+<section id="la-transformée-de-fourier-de-xt-à-xf" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="la-transformée-de-fourier-de-xt-à-xf"><span class="header-section-number">3.3</span> La Transformée de Fourier — de <span class="math inline">\(x(t)\)</span> à <span class="math inline">\(X(f)\)</span></h2>
+<p>La Transformée de Fourier (TF) est l’opération mathématique qui, à partir d’un signal <span class="math inline">\(x(t)\)</span> dans le domaine <strong>temporel</strong>, produit sa représentation <span class="math inline">\(X(f)\)</span> dans le domaine <strong>fréquentiel</strong> :</p>
+<p><span class="math display">\[X(f) = \int_{-\infty}^{+\infty} x(t)\, e^{-2\pi i f t}\, dt\]</span></p>
+<p>Pour chaque fréquence <span class="math inline">\(f\)</span>, <span class="math inline">\(X(f)\)</span> est un <strong>nombre complexe</strong> qui encode :</p>
+<ul>
+<li>Son <strong>module</strong> <span class="math inline">\(|X(f)|\)</span> : l’amplitude de la composante à la fréquence <span class="math inline">\(f\)</span></li>
+<li>Son <strong>argument</strong> <span class="math inline">\(\arg X(f)\)</span> : la phase de cette composante</li>
+</ul>
+<div class="callout callout-style-simple callout-note callout-titled" title="Intuition géométrique">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Intuition géométrique
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>L’exponentielle complexe <span class="math inline">\(e^{-2\pi i f t} = \cos(2\pi ft) - i\sin(2\pi ft)\)</span> représente une rotation dans le plan complexe. Intégrer <span class="math inline">\(x(t)\)</span> multiplié par cette rotation, c’est « chercher » dans <span class="math inline">\(x(t)\)</span> combien de la fréquence <span class="math inline">\(f\)</span> est présente. Si <span class="math inline">\(x(t)\)</span> oscille exactement à la fréquence <span class="math inline">\(f\)</span>, les deux signaux sont en phase et le produit est grand. Sinon, les contributions positives et négatives s’annulent et le résultat est proche de zéro.</p>
+</div>
+</div>
+<section id="le-spectre-damplitude" class="level3" data-number="3.3.1">
+<h3 data-number="3.3.1" class="anchored" data-anchor-id="le-spectre-damplitude"><span class="header-section-number">3.3.1</span> Le spectre d’amplitude</h3>
+<p>Le <strong>spectre d’amplitude</strong> est le graphique de <span class="math inline">\(|X(f)|\)</span> en fonction de <span class="math inline">\(f\)</span>. C’est la représentation la plus utile en pratique :</p>
+<ul>
+<li>Chaque <strong>pic</strong> dans le spectre correspond à une composante sinusoïdale du signal</li>
+<li>La <strong>position</strong> du pic sur l’axe <span class="math inline">\(f\)</span> donne la fréquence de cette composante</li>
+<li>La <strong>hauteur</strong> du pic est proportionnelle à l’amplitude de cette composante</li>
+</ul>
+<div class="callout callout-style-simple callout-tip callout-titled" title="La TF retrouve les composantes">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>La TF retrouve les composantes
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Dans le panneau 3 de l’onglet Concepts, le spectre de la somme <span class="math inline">\(x_1 + x_2\)</span> est affiché. Deux pics apparaissent, exactement aux fréquences <span class="math inline">\(f_1\)</span> et <span class="math inline">\(f_2\)</span> définies par vos sliders.</p>
+<p>Déplacez <span class="math inline">\(f_2\)</span> vers <span class="math inline">\(f_1\)</span> : les deux pics se rapprochent. Notez qu’ils restent distincts tant qu’ils sont suffisamment éloignés — c’est la <strong>résolution fréquentielle</strong>, qui dépend de la longueur du signal. Vous remarquerez aussi que chaque pic n’est pas une barre unique, mais une petite bosse : c’est la <strong>fuite spectrale</strong>, expliquée au <a href="ch04_analyse.html#sec-fuite" class="quarto-xref"><span>Section 5.2</span></a>.</p>
+<div id="fig-decomp" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-decomp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="./images/Chap2/f24.jpg" class="img-fluid figure-img" style="width:80.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-decomp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3.4: Décomposition du signal complexe par la transformation de Fourier
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="la-transformée-de-fourier-discrète-tfd" class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="la-transformée-de-fourier-discrète-tfd"><span class="header-section-number">3.4</span> La Transformée de Fourier Discrète (TFD)</h2>
+<p>En pratique, on travaille avec des signaux discrets : des suites de mesures <span class="math inline">\(x_0, x_1, \ldots, x_{N-1}\)</span> prises à intervalles réguliers. La <strong>Transformée de Fourier Discrète</strong> (TFD) est l’analogue de la TF pour les signaux discrets :</p>
+<p><span class="math display">\[X_k = \sum_{n=0}^{N-1} x_n\, e^{-2\pi i kn/N}, \quad k = 0, 1, \ldots, N-1\]</span></p>
+<p>La TFD produit <span class="math inline">\(N\)</span> coefficients complexes <span class="math inline">\(X_k\)</span>, correspondant aux fréquences normalisées <span class="math inline">\(f_k = k/N\)</span>.</p>
+<section id="lalgorithme-fft" class="level3" data-number="3.4.1">
+<h3 data-number="3.4.1" class="anchored" data-anchor-id="lalgorithme-fft"><span class="header-section-number">3.4.1</span> L’algorithme FFT</h3>
+<p>Le calcul direct de la TFD nécessite <span class="math inline">\(O(N^2)\)</span> opérations — prohibitif pour de grands <span class="math inline">\(N\)</span>. L’algorithme <strong>FFT</strong> (Fast Fourier Transform, Cooley et Tukey, 1965) ramène ce coût à <span class="math inline">\(O(N \log N)\)</span> en exploitant la symétrie de l’exponentielle complexe. Pour <span class="math inline">\(N = 1024\)</span>, c’est 100 fois plus rapide.</p>
+<div class="callout callout-style-simple callout-note callout-titled" title="Pourquoi les puissances de 2?">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Pourquoi les puissances de 2?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>L’algorithme FFT de Cooley-Tukey est le plus efficace quand <span class="math inline">\(N\)</span> est une puissance de 2 (128, 256, 512, 1024, 2048…). C’est pourquoi le paramètre <strong>Points</strong> du panneau de gauche avance par pas de 128 et recommande ces valeurs. R utilise une version généralisée qui accepte d’autres tailles, mais les puissances de 2 restent optimales.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="la-transformée-de-fourier-inverse" class="level2" data-number="3.5">
+<h2 data-number="3.5" class="anchored" data-anchor-id="la-transformée-de-fourier-inverse"><span class="header-section-number">3.5</span> La Transformée de Fourier Inverse</h2>
+<p>La TF est une opération <strong>réversible</strong>. Connaître le spectre <span class="math inline">\(X(f)\)</span> permet de reconstruire exactement le signal original <span class="math inline">\(x(t)\)</span> par la <strong>Transformée de Fourier Inverse</strong> (TFI) :</p>
+<p><span class="math display">\[x(t) = \int_{-\infty}^{+\infty} X(f)\, e^{+2\pi i f t}\, df\]</span></p>
+<p>La seule différence avec la TF directe est le signe de l’exposant : <span class="math inline">\(+2\pi\)</span> au lieu de <span class="math inline">\(-2\pi\)</span>.</p>
+<p>Cette propriété est fondamentale pour le <strong>filtrage</strong> : modifier <span class="math inline">\(X(f)\)</span> (supprimer ou amplifier certaines fréquences), puis appliquer la TFI reconstruit un signal modifié. C’est exactement ce que démontre l’onglet <strong>🎛 Filtrage</strong> que nous verrons au Chapitre 5.</p>
+<div class="callout callout-style-simple callout-note callout-titled" title="Résumé du flux d'analyse">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Résumé du flux d’analyse
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><span class="math display">\[x(t) \xrightarrow{\text{TF}} X(f) \xrightarrow{\text{modifier}} X'(f)
+\xrightarrow{\text{TFI}} x'(t)\]</span></p>
+<p>Ce flux — signal temporel → spectre → modification → signal modifié — est au cœur de tout le traitement du signal moderne.</p>
+</div>
+</div>
+</section>
+<section id="le-spectre-de-phase-linformation-cachée" class="level2" data-number="3.6">
+<h2 data-number="3.6" class="anchored" data-anchor-id="le-spectre-de-phase-linformation-cachée"><span class="header-section-number">3.6</span> Le spectre de phase — l’information cachée</h2>
+<p>Le spectre d’amplitude <span class="math inline">\(|X(f)|\)</span> est le plus utilisé, mais il ne capture qu’une partie de l’information. Le <strong>spectre de phase</strong> <span class="math inline">\(\arg X(f)\)</span> encode le décalage temporel de chaque composante sinusoïdale.</p>
+<p>Dans l’onglet <strong>📊 Analyse spectrale → Phase</strong>, deux graphiques illustrent cet aspect souvent négligé :</p>
+<ul>
+<li>Le spectre de phase <span class="math inline">\(\arg X(f)\)</span> : les valeurs sont dans <span class="math inline">\([-\pi, \pi]\)</span></li>
+<li>La représentation polaire de <span class="math inline">\(X(f)\)</span> : chaque fréquence est un point dans le plan complexe, à une distance <span class="math inline">\(|X(f)|\)</span> de l’origine et à un angle <span class="math inline">\(\arg X(f)\)</span></li>
+</ul>
+<div class="callout callout-style-simple callout-warning callout-titled" title="Le spectre d'amplitude ne suffit pas">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Avertissement</span>Le spectre d’amplitude ne suffit pas
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Deux signaux ayant le même spectre d’amplitude mais des phases différentes peuvent avoir des formes temporelles très différentes. La reconstruction parfaite du signal original nécessite à la fois l’amplitude ET la phase.</p>
+<p>C’est pourquoi la compression audio (MP3, AAC) exploite la <strong>psychoacoustique</strong> — l’oreille humaine est peu sensible à la phase — pour compresser sans dégradation audible perceptible, même en modifiant le spectre de phase.</p>
+</div>
+</div>
+</section>
+<section id="à-retenir" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="à-retenir">À retenir</h2>
+<div class="callout callout-style-simple callout-note callout-titled" title="À retenir">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>À retenir
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Une sinusoïde est décrite par son amplitude <span class="math inline">\(A\)</span>, sa fréquence <span class="math inline">\(f\)</span> et sa phase <span class="math inline">\(\phi\)</span>.</li>
+<li>La TF décompose un signal en sinusoïdes ; chaque <span class="math inline">\(X(f)\)</span> est un nombre complexe (module = amplitude, argument = phase).</li>
+<li>La TFD d’un signal de <span class="math inline">\(N\)</span> points donne les fréquences <span class="math inline">\(k/N\)</span>, de 0 à la fréquence de Nyquist 0,5 ; la FFT la calcule en <span class="math inline">\(O(N \log N)\)</span>.</li>
+<li>La TFI reconstruit exactement le signal : filtrer, c’est modifier le spectre puis revenir au temps.</li>
+<li>Le spectre d’amplitude ignore la phase ; il faut les deux pour reconstruire le signal.</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-simple callout-tip callout-titled" title="Testez-vous (cliquez pour afficher les réponses)">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Testez-vous (cliquez pour afficher les réponses)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><em>Deux sinusoïdes ne diffèrent que par leur phase. Leurs spectres d’amplitude sont-ils différents ?</em> — Non : seul le spectre de phase les distingue.</li>
+<li><em>Un signal de 512 points : quelle est la plus haute fréquence représentable, et l’écart entre deux fréquences de la grille ?</em> — 0,5 cycle par point (Nyquist) ; <span class="math inline">\(1/512 \approx 0{,}002\)</span>.</li>
+<li><em>Avec <span class="math inline">\(f_s = 8000\)</span> Hz, à combien de Hz correspond <span class="math inline">\(f = 0{,}05\)</span> ?</em> — <span class="math inline">\(0{,}05 \times 8000 = 400\)</span> Hz.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+<section id="exercices" class="level2" data-number="3.7">
+<h2 data-number="3.7" class="anchored" data-anchor-id="exercices"><span class="header-section-number">3.7</span> Exercices</h2>
+<p><strong>Exercice 2.1 — Explorer les paramètres</strong></p>
+<p>Dans l’onglet Concepts, créez une sinusoïde avec <span class="math inline">\(A = 2\)</span>, <span class="math inline">\(f = 0{,}10\)</span>, <span class="math inline">\(\phi = \pi/2\)</span>. Quelle est la valeur de <span class="math inline">\(x(0)\)</span> ? Expliquez votre réponse à partir de la formule <span class="math inline">\(x(t) = A\sin(2\pi ft + \phi)\)</span>.</p>
+<p><strong>Exercice 2.2 — Superposition</strong></p>
+<p>Chargez l’exemple <em>Simple (2 composantes)</em> (panneau de gauche → Charger). Dans l’onglet Analyse spectrale, identifiez les deux pics. Leurs positions correspondent-elles aux fréquences <span class="math inline">\(f_1\)</span> et <span class="math inline">\(f_2\)</span> définies dans le panneau de gauche ? Que se passe-t-il si vous augmentez le niveau de bruit à 0,5 ?</p>
+<p><strong>Exercice 2.3 — La phase dans le spectre</strong></p>
+<p>Dans l’onglet Théorèmes → Décalage temporel, réglez le décalage <span class="math inline">\(\tau = 50\)</span>. Comparez les spectres d’amplitude du signal original et du signal décalé. Comparez maintenant les spectres de phase. Qu’observez-vous? Qu’est-ce que cela vous apprend sur la relation entre décalage temporel et phase?</p>
+<p><strong>Exercice 2.4 — Résolution fréquentielle</strong></p>
+<p>Créez un signal avec deux composantes très proches : <span class="math inline">\(f_1 = 0{,}10\)</span> et <span class="math inline">\(f_2 = 0{,}11\)</span>. Les deux pics sont-ils visibles dans le spectre ? Réduisez maintenant le nombre de points à 128 (le minimum permis). Que se passe-t-il et pourquoi ?</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-3blue1brown2018" class="csl-entry" role="listitem">
+3Blue1Brown. 2018. <em>But what is the <span>Fourier</span> Transform? A visual introduction</em>. <a href="https://www.youtube.com/watch?v=spUNpyF58BY">https://www.youtube.com/watch?v=spUNpyF58BY</a>.
+</div>
+<div id="ref-wavelets2021" class="csl-entry" role="listitem">
+Aldrich, Eric. 2021. <em>wavelets: Functions for Computing Wavelet Filters, Wavelet Transforms and Multiresolution Analyses</em>. <a href="https://CRAN.R-project.org/package=wavelets">https://CRAN.R-project.org/package=wavelets</a>.
+</div>
+<div id="ref-bracewell2000" class="csl-entry" role="listitem">
+Bracewell, Ronald N. 2000. <em>The Fourier Transform and Its Applications</em>. 3ᵉ éd. McGraw-Hill.
+</div>
+<div id="ref-shiny2023" class="csl-entry" role="listitem">
+<span class="nocase">Chang, Winston et al.</span> 2023. <em>shiny: Web Application Framework for R</em>. Posit Software, PBC. <a href="https://CRAN.R-project.org/package=shiny">https://CRAN.R-project.org/package=shiny</a>.
+</div>
+<div id="ref-cooley1965" class="csl-entry" role="listitem">
+Cooley, James W., et John W. Tukey. 1965. <span>«&nbsp;An Algorithm for the Machine Calculation of Complex <span>Fourier</span> Series&nbsp;»</span>. <em>Mathematics of Computation</em> 19 (90): 297‑301. <a href="https://doi.org/10.2307/2003354">https://doi.org/10.2307/2003354</a>.
+</div>
+<div id="ref-dcstats2026" class="csl-entry" role="listitem">
+Coulombe, Daniel. 2026. <em><span>DCStats</span> — Portail de formation statistique</em>. <a href="https://dcstats.org">https://dcstats.org</a>.
+</div>
+<div id="ref-dickey1979" class="csl-entry" role="listitem">
+Dickey, David A., et Wayne A. Fuller. 1979. <span>«&nbsp;Distribution of the Estimators for Autoregressive Time Series with a Unit Root&nbsp;»</span>. <em>Journal of the American Statistical Association</em> 74 (366): 427‑31.
+</div>
+<div id="ref-gabor1946" class="csl-entry" role="listitem">
+Gabor, Dennis. 1946. <span>«&nbsp;Theory of Communication&nbsp;»</span>. <em>Journal of the Institution of Electrical Engineers</em> 93 (26): 429‑57.
+</div>
+<div id="ref-physionet2000" class="csl-entry" role="listitem">
+<span class="nocase">Goldberger, Ary L. et al.</span> 2000. <span>«&nbsp;<span>PhysioBank</span>, <span>PhysioToolkit</span>, and <span>PhysioNet</span>: Components of a New Research Resource for Complex Physiologic Signals&nbsp;»</span>. In <em>Circulation</em>, No. 23, vol. 101. <a href="https://physionet.org">https://physionet.org</a>.
+</div>
+<div id="ref-hamilton1994" class="csl-entry" role="listitem">
+Hamilton, James D. 1994. <em>Time Series Analysis</em>. Princeton University Press.
+</div>
+<div id="ref-numpy2020" class="csl-entry" role="listitem">
+<span class="nocase">Harris, Charles R. et al.</span> 2020. <em><span>NumPy</span>: Array Computing for Python</em>. <a href="https://numpy.org/doc/stable/reference/routines.fft.html">https://numpy.org/doc/stable/reference/routines.fft.html</a>.
+</div>
+<div id="ref-harris1978" class="csl-entry" role="listitem">
+Harris, Fredric J. 1978. <span>«&nbsp;On the Use of Windows for Harmonic Analysis with the Discrete <span>F</span>ourier Transform&nbsp;»</span>. <em>Proceedings of the IEEE</em> 66 (1): 51‑83. <a href="https://doi.org/10.1109/PROC.1978.10837">https://doi.org/10.1109/PROC.1978.10837</a>.
+</div>
+<div id="ref-kwiatkowski1992" class="csl-entry" role="listitem">
+Kwiatkowski, Denis, Peter C. B. Phillips, Peter Schmidt, et Yongcheol Shin. 1992. <span>«&nbsp;Testing the Null Hypothesis of Stationarity Against the Alternative of a Unit Root&nbsp;»</span>. <em>Journal of Econometrics</em> 54: 159‑78.
+</div>
+<div id="ref-signal2023" class="csl-entry" role="listitem">
+<span class="nocase">Ligges, Uwe et al.</span> 2023. <em>signal: Signal Processing</em>. <a href="https://CRAN.R-project.org/package=signal">https://CRAN.R-project.org/package=signal</a>.
+</div>
+<div id="ref-tuneR2023" class="csl-entry" role="listitem">
+Ligges, Uwe. 2023. <em>tuneR: Analysis of Music and Speech</em>. <a href="https://CRAN.R-project.org/package=tuneR">https://CRAN.R-project.org/package=tuneR</a>.
+</div>
+<div id="ref-mallat2009" class="csl-entry" role="listitem">
+Mallat, Stéphane. 2009. <em>A Wavelet Tour of Signal Processing : The Sparse Way</em>. 3ᵉ éd. Academic Press.
+</div>
+<div id="ref-markel1976" class="csl-entry" role="listitem">
+Markel, John D., et Augustine H. Gray. 1976. <em>Linear Prediction of Speech</em>. Springer.
+</div>
+<div id="ref-librosa2015" class="csl-entry" role="listitem">
+<span class="nocase">McFee, Brian et al.</span> 2015. <em>librosa: Audio and Music Signal Analysis in Python</em>. <a href="https://librosa.org">https://librosa.org</a>.
+</div>
+<div id="ref-oppenheim2010" class="csl-entry" role="listitem">
+Oppenheim, Alan V., et Ronald W. Schafer. 2010. <em>Discrete-Time Signal Processing</em>. 3ᵉ éd. Prentice Hall.
+</div>
+<div id="ref-percival1993" class="csl-entry" role="listitem">
+Percival, Donald B., et Andrew T. Walden. 1993. <em>Spectral Analysis for Physical Applications</em>. Cambridge University Press.
+</div>
+<div id="ref-proakis2021" class="csl-entry" role="listitem">
+Proakis, John G., et Dimitris G. Manolakis. 2021. <em>Digital Signal Processing : Principles, Algorithms, and Applications</em>. 5ᵉ éd. Prentice Hall.
+</div>
+<div id="ref-rcore2024" class="csl-entry" role="listitem">
+R Core Team. 2024. <em>R: A Language and Environment for Statistical Computing</em>. R Foundation for Statistical Computing. <a href="https://www.R-project.org">https://www.R-project.org</a>.
+</div>
+<div id="ref-shannon1948" class="csl-entry" role="listitem">
+Shannon, Claude E. 1948. <span>«&nbsp;A Mathematical Theory of Communication&nbsp;»</span>. <em>Bell System Technical Journal</em> 27: 379‑423.
+</div>
+<div id="ref-smith1997" class="csl-entry" role="listitem">
+Smith, Steven W. 1997. <em>The Scientist and Engineer’s Guide to Digital Signal Processing</em>. California Technical Publishing. <a href="https://www.dspguide.com">https://www.dspguide.com</a>.
+</div>
+<div id="ref-takens1981" class="csl-entry" role="listitem">
+Takens, Floris. 1981. <span>«&nbsp;Detecting Strange Attractors in Turbulence&nbsp;»</span>. In <em>Dynamical Systems and Turbulence, Warwick 1980</em>, vol. 898. Lecture Notes in Mathematics. Springer.
+</div>
+<div id="ref-tseries2023" class="csl-entry" role="listitem">
+Trapletti, Adrian, et Kurt Hornik. 2023. <em>tseries: Time Series Analysis and Computational Finance</em>. <a href="https://CRAN.R-project.org/package=tseries">https://CRAN.R-project.org/package=tseries</a>.
+</div>
+<div id="ref-scipy2020" class="csl-entry" role="listitem">
+<span class="nocase">Virtanen, Pauli et al.</span> 2020. <em><span>SciPy</span>: Fundamental Algorithms for Scientific Computing in Python</em>. <a href="https://docs.scipy.org/doc/scipy/reference/signal.html">https://docs.scipy.org/doc/scipy/reference/signal.html</a>.
+</div>
+<div id="ref-voss1975" class="csl-entry" role="listitem">
+Voss, Richard F., et John Clarke. 1975. <span>«&nbsp;<span>"</span><span class="math inline">\(1/f\)</span> noise<span>"</span> in Music and Speech&nbsp;»</span>. <em>Nature</em> 258: 317‑18. <a href="https://doi.org/10.1038/258317a0">https://doi.org/10.1038/258317a0</a>.
+</div>
+<div id="ref-welch1967" class="csl-entry" role="listitem">
+Welch, Peter D. 1967. <span>«&nbsp;The Use of Fast <span>F</span>ourier Transform for the Estimation of Power Spectra: A Method Based on Time Averaging over Short, Modified Periodograms&nbsp;»</span>. <em>IEEE Transactions on Audio and Electroacoustics</em> 15 (2): 70‑73. <a href="https://doi.org/10.1109/TAU.1967.1161901">https://doi.org/10.1109/TAU.1967.1161901</a>.
+</div>
+<div id="ref-wiener1949" class="csl-entry" role="listitem">
+Wiener, Norbert. 1949. <em>Extrapolation, Interpolation, and Smoothing of Stationary Time Series</em>. MIT Press.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./ch01_introduction.html" class="pagination-link" aria-label="Introduction">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./ch03_signal.html" class="pagination-link" aria-label="Construire et reconstruire un signal">
+        <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Construire et reconstruire un signal</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
